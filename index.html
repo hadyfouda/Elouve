@@ -103,6 +103,13 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 
 .row{--g:clamp(10px,1.6vw,24px);display:flex;gap:var(--g);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:8px}
 .row .card{flex:0 0 calc((100% - 3*var(--g))/4);min-width:0;scroll-snap-align:start}
+.marquee{container-type:inline-size;--g:clamp(10px,1.6vw,24px);overflow:hidden;overflow:clip}
+.marquee-track{display:flex;width:max-content;animation:marquee 24s linear infinite;will-change:transform}
+.marquee-group{display:flex;gap:var(--g);padding-right:var(--g)}
+.marquee .card{width:clamp(200px,22vw,330px);width:calc((100cqi - 3*var(--g))/4);flex:0 0 auto;min-width:0}
+.marquee:focus-within .marquee-track,.marquee.paused .marquee-track{animation-play-state:paused}
+@media (hover:hover){.marquee:hover .marquee-track{animation-play-state:paused}}
+@keyframes marquee{to{transform:translateX(-50%)}}
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,24px)}
 .cat{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;text-decoration:none;background:var(--mist)}
 .cat img{height:100%;object-fit:cover;transition:transform .8s}
@@ -231,6 +238,8 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .shapes{grid-template-columns:repeat(3,minmax(0,1fr))}
   .row .card{flex-basis:calc((100% - var(--g))/2.3)}
+  .marquee .card{width:calc((100cqi - var(--g))/2.3)}
+  .marquee-track{animation-duration:18s}
   .hero{display:block}
   .hero-img{aspect-ratio:4/4.2;height:auto}
   .hero-panel{margin:-64px 16px 0 0;position:relative}
@@ -243,7 +252,7 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
   .form .row{grid-template-columns:minmax(0,1fr)}
   .announce{letter-spacing:.16em}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}.marquee-group[aria-hidden="true"]{display:none}.marquee{overflow-x:auto}.marquee-group{padding-right:0}}
 /* Best sellers panel */
 .bestpanel{background:linear-gradient(rgba(29,33,32,.5),rgba(29,33,32,.5)),#92826F url(img/story.webp) center/cover;color:var(--on-ink);border-radius:var(--r);padding:clamp(20px,4vw,56px)}
 .bestpanel .price s{color:var(--on-ink-muted)}
@@ -336,12 +345,12 @@ const qty=()=>bag.reduce((a,l)=>a+l.q,0), subtotal=()=>bag.reduce((a,l)=>a+by(l.
 function updateCount(){const c=$('#cartCount'),n=qty();c.textContent=n;c.hidden=!n;$('#cartBtn').setAttribute('aria-label',`Open bag, ${n} item${n===1?'':'s'}`)}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 const price=p=>`<div class="price">${p.was?`<s aria-label="Was ${money(p.was)}">${money(p.was)}</s>`:''}<span>${money(p.price)}</span></div>`;
-function card(p){return `<a class="card" href="#${p.id}"><span class="pic">${p.soldOut?'<span class="badge out">Sold out</span>':p.was?'<span class="badge">Sale</span>':p.isNew?'<span class="badge">New</span>':''}<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt=""><img loading="lazy" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(p.name)} in ${COLORS[p.colors[0]][0]}"></span><h3>${esc(p.name)}</h3>${price(p)}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${COLORS[c][0]}"></span>`).join('')}</span></a>`}
+function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.soldOut?'<span class="badge out">Sold out</span>':p.was?'<span class="badge">Sale</span>':p.isNew?'<span class="badge">New</span>':''}<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt=""><img loading="${dup?'eager':'lazy'}" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(p.name)} in ${COLORS[p.colors[0]][0]}"></span><h3>${esc(p.name)}</h3>${price(p)}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${COLORS[c][0]}"></span>`).join('')}</span></a>`}
 
 /* Views */
-function home(){const feat=['wide-trouser','column-dress','long-shirt','soft-blazer'].map(by);
+function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
 return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" alt="Folds of sand-coloured cloth"><div class="hero-panel on-ink"><h1>Clothes that outlast the season</h1><p>Considered shapes in linen, poplin and satin, in colours that work together year after year.</p><a class="btn light" href="#shop">Shop the collection</a></div></div></div>
-<section class="block wrap"><div class="head"><h2>The essentials</h2><a class="textlink" href="#shop">View all</a></div><div class="grid">${feat.map(card).join('')}</div></section>
+<section class="block wrap"><div class="head"><h2>New Arrivals</h2><a class="textlink" href="#new-arrivals">View all</a></div><div class="marquee" role="region" aria-label="New arrivals"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
 <section class="block wrap"><div class="head"><h2>On Sale</h2><a class="textlink" href="#on-sale">View all</a></div><div class="row" role="region" aria-label="Products on sale" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(card).join('')}</div></section>
 <section class="block wrap"><div class="bestpanel on-ink"><div class="head"><h2>Best Sellers</h2><a class="textlink" href="#shop">Shop all</a></div><div class="row" role="region" aria-label="Best sellers" tabindex="0">${P.filter(p=>p.best&&!p.soldOut).map(card).join('')}</div></div></section>
 <section class="block wrap story"><div class="text"><span class="caps">About Elouve</span><h2>Less to choose, more to keep</h2><p>Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.</p><a class="btn ghost" href="#about">Read our story</a></div></section>`}
@@ -438,6 +447,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#shop"]'
  else if(!a.closest('.filters'))Object.assign(F,{cat:'All',color:'All',col:'All',sale:false,q:''});
  keepF=true;if(location.hash==='#shop'){e.preventDefault();route()}
 });
+let mqTimer;
+app.addEventListener('touchstart',e=>{const m=e.target.closest('.marquee');if(!m)return;clearTimeout(mqTimer);m.classList.add('paused')},{passive:true});
+const resumeMq=e=>{const m=e.target.closest?.('.marquee')||$('.marquee',app);if(!m)return;clearTimeout(mqTimer);mqTimer=setTimeout(()=>m.classList.remove('paused'),1500)};
+app.addEventListener('touchend',resumeMq,{passive:true});
+app.addEventListener('touchcancel',resumeMq,{passive:true});
 $$('#mainNav [data-tog]').forEach(b=>b.onclick=e=>{e.stopPropagation();const d=document.getElementById(b.dataset.tog),o=d.hidden;closeDD();d.hidden=!o;b.setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(!e.target.closest('.navgrp')||e.target.closest('.dd a'))closeDD()});
 addEventListener('hashchange',route);updateCount();route();
