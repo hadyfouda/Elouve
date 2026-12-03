@@ -157,7 +157,8 @@ legend b{font-weight:500}
 .opts input:disabled{cursor:not-allowed}
 .size span{display:grid;place-items:center;min-width:52px;height:42px;padding:0 12px;border:1px solid var(--line);font-size:.85rem}
 .size input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.size input:disabled+span{color:var(--muted);text-decoration:line-through;background:var(--mist);border-color:var(--mist)}
+.size input:disabled+span,.size input[data-out]+span{color:var(--muted);text-decoration:line-through;background:var(--mist);border-color:var(--mist)}
+.size input[data-out]:checked+span{border-color:var(--ink);color:var(--ink)}
 .size input:focus-visible+span,.swatch input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .swatch span{display:block;width:34px;height:34px;border-radius:50%;border:1px solid rgba(29,33,32,.3);box-shadow:0 0 0 3px var(--paper)}
 .swatch input:checked+span{box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--ink)}
@@ -268,6 +269,17 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
 footer.site{border-radius:var(--r) var(--r) 0 0}
 .stepper button{border-radius:var(--r-ctl)}
 @media (max-width:430px){.drawer{border-radius:0}}
+/* Pre-order */
+.eta{font-size:.82rem;color:var(--muted)}
+.badge.pre{background:var(--paper);color:var(--ink);border:1px solid var(--ink)}
+.head .sub{color:var(--muted);max-width:52ch;margin-top:6px}
+.prenote{background:var(--mist);border-radius:var(--r-ctl);padding:12px 14px;font-size:.9rem}
+.sheet{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--paper);border-radius:var(--r);padding:clamp(20px,4vw,32px);display:grid;gap:16px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet h2{font-size:1.8rem}
+.sheet .lede{color:var(--muted);font-size:.92rem}
+.sheet .done{display:grid;gap:14px;justify-items:start}
+@media (max-width:600px){.sheet{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:92%;border-radius:var(--r) var(--r) 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
 /* Language */
 .lang-btn{background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 13px;min-height:32px;font-size:.8rem;font-weight:500;margin-inline-end:4px}
 .lang-btn:hover{border-color:var(--ink)}
@@ -312,7 +324,7 @@ input[type=tel],input[type=email]{direction:ltr}
       <div class="navgrp"><button class="grpbtn" data-g="policies" data-tog="dd-policies" aria-expanded="false" aria-controls="dd-policies"><span data-i>Policies</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="dd" id="dd-policies" hidden><a href="#exchange" data-i>Exchange &amp; Refund</a><a href="#shipping" data-i>Shipping &amp; Delivery</a><a href="#privacy" data-i>Privacy Policy</a></div></div>
     </nav>
-    <nav class="subnav" id="subNav" data-ia="Shop collections" aria-label="Shop collections"><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a></nav>
+    <nav class="subnav" id="subNav" data-ia="Shop collections" aria-label="Shop collections"><a href="#pre-order" data-i>Pre-order</a><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a></nav>
   </div>
   <div class="searchbar wrap" id="searchBar" hidden><form id="searchForm" role="search"><input id="searchInput" type="search" data-ip="Search the collection" placeholder="Search the collection" data-ia="Search the collection" aria-label="Search the collection"><button class="btn ghost" style="min-height:40px;padding:0 18px" data-i>Search</button></form></div>
 </header>
@@ -321,7 +333,7 @@ input[type=tel],input[type=email]{direction:ltr}
   <div class="wrap">
     <div class="fgrid">
       <div><img src="img/logo.png" alt="Elouve"><p class="tag" data-i>The Art of Timeless Elegance</p></div>
-      <div><span class="caps" data-i>Explore</span><a href="#shop" data-i>Shop</a><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a><a href="#about" data-i>About Elouve</a><a href="#contact" data-i>Contact</a></div>
+      <div><span class="caps" data-i>Explore</span><a href="#shop" data-i>Shop</a><a href="#pre-order" data-i>Pre-order</a><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a><a href="#about" data-i>About Elouve</a><a href="#contact" data-i>Contact</a></div>
       <div><span class="caps" data-i>Policies</span><a href="#exchange" data-i>Exchange &amp; Refund</a><a href="#shipping" data-i>Shipping &amp; Delivery</a><a href="#privacy" data-i>Privacy Policy</a></div>
       <div><span class="caps" data-i>First to know</span><p data-i>New pieces and private sales, by email.</p>
         <form class="news" id="newsForm"><input id="newsEmail" type="email" required data-ip="Email address" placeholder="Email address" data-ia="Email address" aria-label="Email address"><button data-i>Join</button></form></div>
@@ -365,7 +377,17 @@ const AR={
 'Full name':'الاسم بالكامل','Mobile number':'رقم الموبايل','Address':'العنوان','Governorate':'المحافظة','Choose':'اختر','City or area':'المدينة أو المنطقة','Payment':'الدفع','Cash on delivery':'الدفع عند الاستلام',
 'Card or wallet, once a payment provider is connected':'بطاقة أو محفظة إلكترونية، بعد ربط بوابة دفع','Place order':'تأكيد الطلب','Order summary':'ملخص الطلب','Your order':'طلبك','Qty':'الكمية','Subtotal':'المجموع الفرعي','Set your fees':'تُحدَّد لاحقًا','Total before delivery':'الإجمالي قبل التوصيل',
 'The order flow works':'خطوات الطلب تعمل','This is a preview, so no order was placed and nothing was sent. Connecting a store backend makes this step real.':'هذه نسخة تجريبية، فلم يتم تسجيل طلب ولم يُرسل شيء. ربط نظام للمتجر يجعل هذه الخطوة حقيقية.','Back to the collection':'العودة إلى المجموعة',
-'Your bag':'حقيبتك','Close bag':'إغلاق الحقيبة','Remove':'إزالة','Delivery is added at checkout.':'تُضاف مصاريف التوصيل عند إتمام الطلب.','Nothing here yet. Your selections will appear in this bag.':'الحقيبة فارغة حاليًا. ستظهر اختياراتك هنا.','Menu':'القائمة'
+'Your bag':'حقيبتك','Close bag':'إغلاق الحقيبة','Remove':'إزالة','Delivery is added at checkout.':'تُضاف مصاريف التوصيل عند إتمام الطلب.','Nothing here yet. Your selections will appear in this bag.':'الحقيبة فارغة حاليًا. ستظهر اختياراتك هنا.','Menu':'القائمة',
+'Pre-order':'طلب مسبق','Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.':'قطع قادمة قريبًا. احجز مقاسك وسنرسل لك رسالة فور توفرها.',
+'mid-January':'منتصف يناير','late January':'أواخر يناير','early February':'أوائل فبراير',
+'Pre-order this size':'اطلب هذا المقاس مسبقًا','WhatsApp number':'رقم الواتساب','Notify me when it\'s available':'أبلغني عند التوفر','Done':'تم','Close':'إغلاق',
+'We\'ll message you on WhatsApp as soon as this piece is available, so you can order it.':'سنرسل لك رسالة على واتساب فور توفر القطعة، لتتمكن من طلبها.',
+'Preview only: no message will be sent until a store backend is connected.':'نسخة تجريبية: لن تُرسل أي رسالة حتى يتم ربط نظام للمتجر.',
+'You\'re on the list':'تم تسجيل طلبك',
+'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
+'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
+'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
+'The Maxi Skirt':'الجيبة الماكسي','A floor-length skirt with deep pleats that open as you walk.':'جيبة طويلة حتى الأرض بكسرات عميقة تنفتح مع المشي.','Heavy satin. Dry clean only.':'ساتان ثقيل. تنظيف جاف فقط.'
 };
 const GOV=['Cairo','Giza','Alexandria','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','North Sinai','South Sinai','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh'];
 const GOV_AR=['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
@@ -385,10 +407,14 @@ const P=[
  {id:'evening-dress',name:'The Evening Dress',cat:'Dresses',shape:'dress',price:2600,colors:['clay'],soldOut:true,soldSizes:[],desc:'The same long line as our column dress, in a warmer shade for after dark.',fabric:'Heavy cotton poplin. Cool wash, line dry.'},
  {id:'wool-trouser',name:'The Wool Trouser',cat:'Trousers',shape:'trouser',price:1950,colors:['ink','olive'],soldSizes:[],desc:'A warmer take on the wide trouser, with the same high waist and a heavier drape for cold mornings.',fabric:'Wool-blend suiting. Dry clean only.'},
  {id:'wool-skirt',name:'The Wool Skirt',cat:'Skirts',shape:'skirt',price:1700,was:2100,colors:['taupe','olive'],soldSizes:['S'],desc:'A long skirt in a brushed wool blend that flares softly from the hip.',fabric:'Brushed wool blend. Dry clean only.'},
- {id:'knit-dress',name:'The Knit Dress',cat:'Dresses',shape:'dress',price:2400,colors:['clay','ink'],soldSizes:[],desc:'A close, long dress in fine knit, made to wear under a coat all winter.',fabric:'Fine wool-blend jersey. Hand wash cool, dry flat.'}
+ {id:'knit-dress',name:'The Knit Dress',cat:'Dresses',shape:'dress',price:2400,colors:['clay','ink'],soldSizes:[],desc:'A close, long dress in fine knit, made to wear under a coat all winter.',fabric:'Fine wool-blend jersey. Hand wash cool, dry flat.'},
+ {id:'belted-blazer',name:'The Belted Blazer',cat:'Outerwear',shape:'blazer',price:3400,colors:['ink'],soldSizes:[],pre:true,eta:'mid-January',desc:'A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.',fabric:'Wool-blend suiting, fully lined. Dry clean only.'},
+ {id:'wrap-dress',name:'The Wrap Dress',cat:'Dresses',shape:'dress',price:2600,colors:['ink'],soldSizes:[],pre:true,eta:'late January',desc:'A long dress that wraps and ties at the side, with a soft V neck and a full skirt.',fabric:'Fluid viscose crepe. Hand wash, hang to dry.'},
+ {id:'silk-shirt',name:'The Silk Shirt',cat:'Tops',shape:'shirt',price:2100,colors:['sand'],soldSizes:[],pre:true,eta:'early February',desc:'A relaxed shirt in washed silk with a soft collar and covered buttons.',fabric:'Washed silk. Hand wash cold, iron on low.'},
+ {id:'maxi-skirt',name:'The Maxi Skirt',cat:'Skirts',shape:'skirt',price:1900,colors:['taupe'],soldSizes:[],pre:true,eta:'mid-January',desc:'A floor-length skirt with deep pleats that open as you walk.',fabric:'Heavy satin. Dry clean only.'}
 ];
 const SEASON={'wide-trouser':'Summer','column-dress':'Summer','long-shirt':'Summer','bias-skirt':'Summer','shell-top':'Summer','pleated-trouser':'Summer','evening-dress':'Summer','soft-blazer':'Winter','wool-trouser':'Winter','wool-skirt':'Winter','knit-dress':'Winter'};
-P.forEach(p=>p.season=SEASON[p.id]||'Summer');
+P.forEach(p=>p.season=p.pre?'Upcoming':(SEASON[p.id]||'Summer'));
 const BEST=['column-dress','soft-blazer','wool-trouser','knit-dress'];
 P.forEach(p=>p.best=BEST.includes(p.id));
 const NEW=['soft-blazer','wool-trouser','wool-skirt','knit-dress'];
@@ -409,12 +435,14 @@ const qty=()=>bag.reduce((a,l)=>a+l.q,0), subtotal=()=>bag.reduce((a,l)=>a+by(l.
 function updateCount(){const c=$('#cartCount'),n=qty();c.textContent=n;c.hidden=!n;$('#cartBtn').setAttribute('aria-label',AR_ON()?`فتح الحقيبة، ${n} قطعة`:`Open bag, ${n} item${n===1?'':'s'}`)}
 function toast(m){const e=$('#toast');e.textContent=t(m);e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 const price=p=>`<div class="price">${p.was?`<s aria-label="${AR_ON()?'السعر قبل الخصم':'Was'} ${money(p.was)}">${money(p.was)}</s>`:''}<span>${money(p.price)}</span></div>`;
-function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.soldOut?`<span class="badge out">${t('Sold out')}</span>`:p.was?`<span class="badge">${t('Sale')}</span>`:p.isNew?`<span class="badge">${t('New')}</span>`:''}<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt=""><img loading="${dup?'eager':'lazy'}" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></span><h3>${esc(t(p.name))}</h3>${price(p)}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${cn(c)}"></span>`).join('')}</span></a>`}
+const etaText=p=>AR_ON()?`يصل ${t(p.eta)}`:`Arrives ${p.eta}`;
+function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.pre?`<span class="badge pre">${t('Pre-order')}</span>`:p.soldOut?`<span class="badge out">${t('Sold out')}</span>`:p.was?`<span class="badge">${t('Sale')}</span>`:p.isNew?`<span class="badge">${t('New')}</span>`:''}<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt=""><img loading="${dup?'eager':'lazy'}" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></span><h3>${esc(t(p.name))}</h3>${price(p)}${p.pre?`<span class="eta">${etaText(p)}</span>`:''}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${cn(c)}"></span>`).join('')}</span></a>`}
 function piece(p){return `<a class="piece" href="#${p.id}" aria-label="${esc(t(p.name))}"><img loading="lazy" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></a>`}
 
 /* Views */
 function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
 return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink"><h1>${t('Clothes that outlast the season')}</h1><p>${t('Considered shapes in linen, poplin and satin, in colours that work together year after year.')}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
+<section class="block wrap"><div class="head"><div><h2>${t('Pre-order')}</h2><p class="sub">${t('Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.')}</p></div><a class="textlink" href="#pre-order">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Pre-order')}" tabindex="0">${P.filter(p=>p.pre).map(p=>card(p)).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
 <section class="block wrap"><div class="bestpanel"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="pieces" role="region" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).map(piece).join('')}</div></div></section>
 <section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>
@@ -422,7 +450,7 @@ return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.
 
 const F={cat:'All',color:'All',col:'All',sale:false,sort:'featured',q:''};
 const SHAPES=[['Trousers','trouser-sand'],['Dresses','dress-clay'],['Tops','top-chalk'],['Skirts','skirt-olive'],['Outerwear','blazer-taupe']];
-const COLL={shop:{t:'The collection'},'summer-collection':{t:'Summer Collection',col:'Summer'},'winter-collection':{t:'Winter Collection',col:'Winter'},'on-sale':{t:'On Sale',sale:true},'new-arrivals':{t:'New Arrivals',col:'New'}};
+const COLL={shop:{t:'The collection'},'summer-collection':{t:'Summer Collection',col:'Summer'},'winter-collection':{t:'Winter Collection',col:'Winter'},'on-sale':{t:'On Sale',sale:true},'new-arrivals':{t:'New Arrivals',col:'New'},'pre-order':{t:'Pre-order',col:'Pre'}};
 let curR='shop',lastShopR=null,keepF=false;
 function closeDD(){$$('#mainNav .dd').forEach(d=>d.hidden=true);$$('#mainNav [data-tog]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 function shop(){
@@ -432,27 +460,32 @@ return `<div class="wrap"><div class="page-head"><h1>${F.q?(AR_ON()?`نتائج 
 <div class="filters"><span class="small tnum" id="resultCount"></span><div class="end"><label class="small" for="sort">${t('Sort')} <select id="sort"><option value="featured">${t('Featured')}</option><option value="low">${t('Price, low to high')}</option><option value="high">${t('Price, high to low')}</option><option value="az">${t('A to Z')}</option></select></label></div></div>
 <div id="results" style="padding-bottom:clamp(56px,8vw,112px)"></div></div>`}
 function renderResults(){const q=F.q.toLowerCase();
- let r=P.filter(p=>(F.cat==='All'||p.cat===F.cat)&&(F.col==='All'||(F.col==='New'?p.isNew:p.season===F.col))&&(F.color==='All'||p.colors.includes(F.color))&&(!F.sale||p.was)&&(!q||[p.name,AR[p.name],p.cat,AR[p.cat],...p.colors.flatMap(c=>[COLORS[c][0],AR[COLORS[c][0]]])].join(' ').toLowerCase().includes(q)));
+ let r=P.filter(p=>(F.cat==='All'||p.cat===F.cat)&&(F.col==='All'||(F.col==='New'?p.isNew:F.col==='Pre'?p.pre:p.season===F.col))&&(F.color==='All'||p.colors.includes(F.color))&&(!F.sale||p.was)&&(!q||[p.name,AR[p.name],p.cat,AR[p.cat],...p.colors.flatMap(c=>[COLORS[c][0],AR[COLORS[c][0]]])].join(' ').toLowerCase().includes(q)));
  if(F.sort==='low')r=[...r].sort((a,b)=>a.price-b.price);if(F.sort==='high')r=[...r].sort((a,b)=>b.price-a.price);if(F.sort==='az')r=[...r].sort((a,b)=>t(a.name).localeCompare(t(b.name),lang));
  $('#resultCount').textContent=nProd(r.length);
  $('#results').innerHTML=r.length?`<div class="grid">${r.map(p=>card(p)).join('')}</div>`:`<div class="empty"><h2>${t('Nothing matches those filters')}</h2><button class="btn ghost" id="clearF">${t('Clear filters')}</button></div>`;
  const c=$('#clearF');if(c)c.onclick=()=>{Object.assign(F,{cat:'All',color:'All',sale:false,q:''});route()};
 }
-function product(p){const st={c:p.colors[0],s:SIZES.find(s=>!p.soldSizes.includes(s)),q:1};
+function product(p){const isOut=s=>!p.pre&&(p.soldOut||p.soldSizes.includes(s));const st={c:p.colors[0],s:SIZES.find(s=>!isOut(s))||'M',q:1};
  app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery"><img id="pdpMain" src="${img(p,st.c)}" alt=""><img id="pdpFabric" src="img/fabric-${st.c}.webp" alt=""></div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
- <fieldset><legend>${t('Size')}</legend><div class="opts">${SIZES.map(s=>{const off=p.soldOut||p.soldSizes.includes(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'disabled':''} ${s===st.s&&!off?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div></fieldset>
- <div class="buy"><div class="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
- <button class="btn" id="add" ${p.soldOut?'disabled':''}>${p.soldOut?t('Sold out'):t('Add to bag')}</button><button class="btn ghost full" id="now" ${p.soldOut?'disabled':''}>${t('Buy it now')}</button></div>
+ <fieldset><legend>${t('Size')}</legend><div class="opts">${SIZES.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div></fieldset>
+ <p class="prenote" id="preNote" hidden></p>
+ <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
+ <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
  <div><details open><summary>${t('Fabric & care')}</summary><p>${esc(t(p.fabric))}</p></details><details><summary>${t('Delivery')}</summary><p><span class="draft">${t('Sample')}</span> ${t('Delivered across Egypt. Add your real timing and fees here.')}</p></details><details><summary>${t('Exchange')}</summary><p><span class="draft">${t('Sample')}</span> ${t('See the <a href="#exchange">exchange policy</a>.')}</p></details></div></div></div>
- <section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${P.filter(x=>x.id!==p.id&&!x.soldOut&&x.cat!==p.cat).slice(0,4).map(x=>card(x)).join('')}</div></section></div>`;
+ <section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${P.filter(x=>x.id!==p.id&&!x.soldOut&&!x.pre&&x.cat!==p.cat).slice(0,4).map(x=>card(x)).join('')}</div></section></div>`;
  const setAlt=()=>{$('#pdpMain').alt=inColour(p,st.c);$('#pdpFabric').alt=AR_ON()?`قماش ${cn(st.c)} عن قرب`:`${cn(st.c)} fabric, close up`};setAlt();
  $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#pdpMain').src=img(p,st.c);$('#pdpFabric').src=`img/fabric-${st.c}.webp`;$('#colorName').textContent=cn(st.c);setAlt()});
- $$('input[name=ps]').forEach(i=>i.onchange=()=>st.s=i.value);
+ const sync=()=>{const pre=p.pre||isOut(st.s),add=$('#add'),note=$('#preNote');
+  $('#stepper').hidden=pre;$('#now').hidden=pre;add.classList.toggle('full',pre);
+  add.textContent=pre?((p.pre||p.soldOut)?t('Pre-order'):t('Pre-order this size')):t('Add to bag');
+  note.hidden=!pre;note.textContent=!pre?'':p.pre?(AR_ON()?`غير متوفر بعد، ومتوقع وصوله ${t(p.eta)}. احجز مقاسك وسنرسل لك رسالة عند وصوله.`:`Not in stock yet. Expected ${p.eta}. Reserve your size and we'll message you when it arrives.`):p.soldOut?(AR_ON()?'هذا الموديل نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This piece is sold out. Pre-order it and we'll message you when it's back.`):(AR_ON()?'هذا المقاس نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This size is sold out. Pre-order it and we'll message you when it's back.`)};
+ $$('input[name=ps]').forEach(i=>i.onchange=()=>{st.s=i.value;sync()});sync();
  $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);$('#qv').textContent=st.q};$('#qp').onclick=()=>{st.q=Math.min(9,st.q+1);$('#qv').textContent=st.q};
  const add=()=>{const l=bag.find(x=>x.id===p.id&&x.c===st.c&&x.s===st.s);if(l)l.q=Math.min(9,l.q+st.q);else bag.push({id:p.id,c:st.c,s:st.s,q:st.q});save()};
- $('#add').onclick=()=>{add();openBag()};$('#now').onclick=()=>{add();location.hash='checkout'};
+ $('#add').onclick=()=>{if(p.pre||isOut(st.s))openPre(p,st.c,st.s);else{add();openBag()}};$('#now').onclick=()=>{add();location.hash='checkout'};
 }
 const page=(h,body)=>`<div class="wrap"><div class="page-head"><h1>${h}</h1></div><div class="prose">${body}</div></div>`;
 const about=()=>AR_ON()
@@ -512,6 +545,20 @@ function bagHTML(){return `<div class="scrim" data-close></div><aside class="dra
  ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(t(p.name))}</a><div class="small">${cn(l.c)} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="${t('Decrease quantity')}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="${t('Increase quantity')}">+</button></div><button class="linkbtn" data-rm="${i}">${t('Remove')}</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
  <div class="totals tnum"><div class="grand"><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div><p class="small">${t('Delivery is added at checkout.')}</p></div><a class="btn" href="#checkout">${t('Checkout')}</a>`
  :`<div class="lines"><p class="small">${t('Nothing here yet. Your selections will appear in this bag.')}</p></div><a class="btn ghost" href="#shop">${t('Shop the collection')}</a>`}</aside>`}
+function openPre(p,c,s){lastFocus=document.activeElement;
+ overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('Pre-order')}"><header><h2>${t('Pre-order')}</h2><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+ <div class="sumline"><img src="${img(p,c)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(c)} / ${s}${p.pre?' · '+etaText(p):''}</div></div><span class="tnum">${money(p.price)}</span></div>
+ <div id="preBody"><form class="form" id="preForm"><p class="lede">${t('We\'ll message you on WhatsApp as soon as this piece is available, so you can order it.')}</p>
+ <div class="field"><label for="pn">${t('Name')}</label><input id="pn" required autocomplete="name"></div>
+ <div class="field"><label for="pp">${t('WhatsApp number')}</label><input id="pp" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+ <button class="btn">${t('Notify me when it\'s available')}</button><p class="small">${t('Preview only: no message will be sent until a store backend is connected.')}</p></form></div></div>`;
+ $('#pn',overlays).focus();
+ $('#preForm',overlays).onsubmit=e=>{e.preventDefault();const name=$('#pn').value.trim(),phone=$('#pp').value.trim();
+  try{const l=JSON.parse(localStorage.getItem('elouve-preorders')||'[]');l.push({id:p.id,c,s,name,phone,at:Date.now()});localStorage.setItem('elouve-preorders',JSON.stringify(l))}catch(err){}
+  $('#preBody').innerHTML=`<div class="done"><h3 style="font-family:var(--display);font-weight:400;font-size:1.5rem">${t('You\'re on the list')}</h3><p></p><p class="small">${t('Preview only: no message will be sent until a store backend is connected.')}</p><button class="btn" data-close>${t('Done')}</button></div>`;
+  $('#preBody p').textContent=AR_ON()?`سنرسل رسالة إلى ${phone} عند توفر ${t(p.name)} مقاس ${s}.`:`We'll message ${phone} when ${p.name} in size ${s} is available.`;
+  $('#preBody .btn').focus()};
+}
 function openBag(){lastFocus=lastFocus||document.activeElement;overlays.innerHTML=bagHTML();$('.drawer button',overlays).focus()}
 overlays.addEventListener('click',e=>{const tg=e.target.closest('[data-close],[data-inc],[data-dec],[data-rm],[data-tog],a');if(!tg)return;
  if(tg.dataset.tog){const d=document.getElementById(tg.dataset.tog),o=d.hidden;d.hidden=!o;tg.setAttribute('aria-expanded',o);return}
@@ -521,7 +568,7 @@ overlays.addEventListener('click',e=>{const tg=e.target.closest('[data-close],[d
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDD();if(overlays.innerHTML)closeOverlays()}});
 $('#cartBtn').onclick=openBag;
-$('#menuBtn').onclick=()=>{lastFocus=$('#menuBtn');overlays.innerHTML=`<nav class="mobile-nav" aria-label="${t('Menu')}"><button class="icon-btn" data-close aria-label="${t('Close menu')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><a href="#">${t('Home')}</a><a href="#shop">${t('Shop')}</a><div class="msub"><a href="#summer-collection">${t('Summer Collection')}</a><a href="#winter-collection">${t('Winter Collection')}</a><a href="#on-sale">${t('On Sale')}</a><a href="#new-arrivals">${t('New Arrivals')}</a></div><a href="#about">${t('About Elouve')}</a><a href="#contact">${t('Contact')}</a><div class="mrow"><button class="mtoggle" data-tog="m-policies" aria-expanded="false" aria-controls="m-policies">${t('Policies')} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="msub" id="m-policies" hidden><a href="#exchange">${t('Exchange & Refund')}</a><a href="#shipping">${t('Shipping & Delivery')}</a><a href="#privacy">${t('Privacy Policy')}</a></div></nav>`};
+$('#menuBtn').onclick=()=>{lastFocus=$('#menuBtn');overlays.innerHTML=`<nav class="mobile-nav" aria-label="${t('Menu')}"><button class="icon-btn" data-close aria-label="${t('Close menu')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><a href="#">${t('Home')}</a><a href="#shop">${t('Shop')}</a><div class="msub"><a href="#pre-order">${t('Pre-order')}</a><a href="#summer-collection">${t('Summer Collection')}</a><a href="#winter-collection">${t('Winter Collection')}</a><a href="#on-sale">${t('On Sale')}</a><a href="#new-arrivals">${t('New Arrivals')}</a></div><a href="#about">${t('About Elouve')}</a><a href="#contact">${t('Contact')}</a><div class="mrow"><button class="mtoggle" data-tog="m-policies" aria-expanded="false" aria-controls="m-policies">${t('Policies')} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="msub" id="m-policies" hidden><a href="#exchange">${t('Exchange & Refund')}</a><a href="#shipping">${t('Shipping & Delivery')}</a><a href="#privacy">${t('Privacy Policy')}</a></div></nav>`};
 $('#searchBtn').onclick=()=>{const s=$('#searchBar'),open=s.hidden;s.hidden=!open;$('#searchBtn').setAttribute('aria-expanded',open);if(open)$('#searchInput').focus()};
 $('#searchForm').onsubmit=e=>{e.preventDefault();Object.assign(F,{q:$('#searchInput').value.trim(),cat:'All',color:'All',col:'All',sale:false});keepF=true;$('#searchBar').hidden=true;$('#searchBtn').setAttribute('aria-expanded',false);if(location.hash==='#shop')route();else location.hash='shop'};
 $('#newsForm').onsubmit=e=>{e.preventDefault();toast('Preview only: this email was not saved.');e.target.reset()};
