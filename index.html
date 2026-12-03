@@ -280,6 +280,20 @@ footer.site{border-radius:var(--r) var(--r) 0 0}
 .sheet .lede{color:var(--muted);font-size:.92rem}
 .sheet .done{display:grid;gap:14px;justify-items:start}
 @media (max-width:600px){.sheet{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:92%;border-radius:var(--r) var(--r) 0 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+/* Reviews */
+.reviews .row .rcard{flex:0 0 calc((100% - 2*var(--g))/3);min-width:0;scroll-snap-align:start;background:var(--mist);border-radius:var(--r);padding:clamp(18px,2.4vw,28px);display:grid;gap:12px;align-content:start}
+.rcard .stars{font-size:1.05rem;letter-spacing:.12em;color:var(--ink)}
+.rcard blockquote{margin:0;font-family:var(--display);font-size:clamp(1.1rem,1.6vw,1.3rem);line-height:1.4}
+.rcard .meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.85rem;color:var(--muted)}
+.rcard .meta a{color:var(--ink)}
+.rcard.mine{background:var(--paper);border:1px solid var(--line)}
+.reviews .actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:clamp(18px,2.4vw,28px)}
+.starpick{display:flex;gap:4px}
+.starpick label{position:relative;font-size:1.7rem;line-height:1;cursor:pointer;color:var(--line)}
+.starpick label.on{color:var(--ink)}
+.starpick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.starpick input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:860px){.reviews .row .rcard{flex-basis:calc((100% - var(--g))/1.25)}}
 /* Language */
 .lang-btn{background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 13px;min-height:32px;font-size:.8rem;font-weight:500;margin-inline-end:4px}
 .lang-btn:hover{border-color:var(--ink)}
@@ -387,6 +401,14 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
+'Reviews':'آراء العملاء','Write a review':'اكتب رأيك','Your review':'رأيك','Rating':'التقييم','Product':'المنتج','Publish review':'نشر الرأي',
+'These are sample reviews that show the layout. Replace them with real reviews from your customers before launch.':'هذه آراء تجريبية لعرض الشكل فقط. استبدلها بآراء عملائكم الحقيقية قبل الإطلاق.',
+'Sample review':'رأي تجريبي','Your review, visible only on this device':'رأيك، يظهر على هذا الجهاز فقط',
+'Preview only: your review is saved on this device and is not published.':'نسخة تجريبية: رأيك محفوظ على هذا الجهاز فقط ولم يُنشر.','Thanks for your review':'شكرًا على رأيك',
+'The fit is exactly as described, and the linen got softer after the first wash.':'المقاس مطابق للوصف تمامًا، والكتان أصبح أنعم بعد أول غسلة.',
+'I wore it to a wedding, then to work the week after. It suits both.':'ارتديته في حفل زفاف، ثم في العمل الأسبوع التالي، وكان مناسبًا للمناسبتين.',
+'Beautiful cut. I ordered my usual size and the sleeves are a little long.':'قصّة جميلة. طلبت مقاسي المعتاد والأكمام أطول قليلًا.',
+'Simple, well made and easy to style. I ended up ordering it in two colours.':'بسيط ومتقن وسهل التنسيق. انتهى بي الأمر بطلبه بلونين.',
 'The Maxi Skirt':'الجيبة الماكسي','A floor-length skirt with deep pleats that open as you walk.':'جيبة طويلة حتى الأرض بكسرات عميقة تنفتح مع المشي.','Heavy satin. Dry clean only.':'ساتان ثقيل. تنظيف جاف فقط.'
 };
 const GOV=['Cairo','Giza','Alexandria','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','North Sinai','South Sinai','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh'];
@@ -420,6 +442,13 @@ P.forEach(p=>p.best=BEST.includes(p.id));
 const NEW=['soft-blazer','wool-trouser','wool-skirt','knit-dress'];
 P.forEach(p=>p.isNew=NEW.includes(p.id));
 const SIZES=['XS','S','M','L','XL'];
+const REVIEWS=[
+ {id:'wide-trouser',r:5,text:'The fit is exactly as described, and the linen got softer after the first wash.'},
+ {id:'column-dress',r:5,text:'I wore it to a wedding, then to work the week after. It suits both.'},
+ {id:'soft-blazer',r:4,text:'Beautiful cut. I ordered my usual size and the sleeves are a little long.'},
+ {id:'shell-top',r:5,text:'Simple, well made and easy to style. I ended up ordering it in two colours.'}
+];
+const loadRev=()=>{try{const v=JSON.parse(localStorage.getItem('elouve-reviews')||'[]');return Array.isArray(v)?v.filter(x=>by(x.id)&&x.r>=1&&x.r<=5):[]}catch(e){return[]}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const app=$('#app'), overlays=$('#overlays');
 const money=n=>AR_ON()?n.toLocaleString('en-US')+' ج.م':'LE '+n.toLocaleString('en-US');
@@ -446,7 +475,17 @@ return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.
 <section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
 <section class="block wrap"><div class="bestpanel"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="pieces" role="region" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).map(piece).join('')}</div></div></section>
 <section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>
-<section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${t('Less to choose, more to keep')}</h2><p>${t('Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.')}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>`}
+<section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${t('Less to choose, more to keep')}</h2><p>${t('Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.')}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>
+${reviewsHTML()}`}
+const starTxt=r=>'★'.repeat(r)+'☆'.repeat(5-r);
+const starLabel=r=>AR_ON()?`${r} من 5`:`${r} out of 5`;
+function rcard(x,mine){const p=by(x.id);return `<article class="rcard${mine?' mine':''}"><div class="stars" role="img" aria-label="${starLabel(x.r)}">${starTxt(x.r)}</div><blockquote></blockquote><div class="meta">${mine?`<span>${esc(x.name)}</span>`:''}<a href="#${p.id}">${esc(t(p.name))}</a><span class="draft">${mine?t('Your review, visible only on this device'):t('Sample review')}</span></div></article>`}
+function reviewsHTML(){const mine=loadRev().slice().reverse();
+ return `<section class="block wrap reviews" id="reviews"><div class="head"><div><h2>${t('Reviews')}</h2><p class="sub">${t('These are sample reviews that show the layout. Replace them with real reviews from your customers before launch.')}</p></div></div>
+ <div class="row" role="region" aria-label="${t('Reviews')}" tabindex="0">${mine.map(x=>rcard(x,true)).join('')}${REVIEWS.map(x=>rcard(x,false)).join('')}</div>
+ <div class="actions"><button class="btn ghost" id="writeRev">${t('Write a review')}</button></div></section>`}
+function fillReviews(){const mine=loadRev().slice().reverse();const all=[...mine.map(x=>x.text),...REVIEWS.map(x=>t(x.text))];
+ $$('.reviews blockquote',app).forEach((q,i)=>q.textContent=AR_ON()?'«'+all[i]+'»':'“'+all[i]+'”');const b=$('#writeRev',app);if(b)b.onclick=openReview}
 
 const F={cat:'All',color:'All',col:'All',sale:false,sort:'featured',q:''};
 const SHAPES=[['Trousers','trouser-sand'],['Dresses','dress-clay'],['Tops','top-chalk'],['Skirts','skirt-olive'],['Outerwear','blazer-taupe']];
@@ -526,7 +565,7 @@ function route(keep){const r=location.hash.slice(1);const p=by(r);const c=COLL[r
  else if(r==='exchange')app.innerHTML=exchange();
  else if(r==='contact'){app.innerHTML=contact();$('#contactForm').onsubmit=e=>{e.preventDefault();toast('Preview only: this message was not sent.')}}
  else if(r==='checkout'){app.innerHTML=checkout();const f=$('#coForm');if(f)f.onsubmit=e=>{e.preventDefault();bag=[];save();app.innerHTML=`<div class="wrap empty" style="padding-block:90px"><h1 style="font-size:2.8rem">${t('The order flow works')}</h1><p style="max-width:48ch">${t('This is a preview, so no order was placed and nothing was sent. Connecting a store backend makes this step real.')}</p><a class="btn" href="#shop">${t('Back to the collection')}</a></div>`;scrollTo(0,0)}}
- else app.innerHTML=home();
+ else{app.innerHTML=home();fillReviews()}
  closeOverlays();closeDD();keepF=false;if(!keep)scrollTo({top:0,behavior:'auto'});initMarquee();
 }
 /* Language */
@@ -545,6 +584,24 @@ function bagHTML(){return `<div class="scrim" data-close></div><aside class="dra
  ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(t(p.name))}</a><div class="small">${cn(l.c)} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="${t('Decrease quantity')}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="${t('Increase quantity')}">+</button></div><button class="linkbtn" data-rm="${i}">${t('Remove')}</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
  <div class="totals tnum"><div class="grand"><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div><p class="small">${t('Delivery is added at checkout.')}</p></div><a class="btn" href="#checkout">${t('Checkout')}</a>`
  :`<div class="lines"><p class="small">${t('Nothing here yet. Your selections will appear in this bag.')}</p></div><a class="btn ghost" href="#shop">${t('Shop the collection')}</a>`}</aside>`}
+function openReview(){lastFocus=document.activeElement;const opts=P.filter(p=>!p.pre);
+ overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('Write a review')}"><header><h2>${t('Write a review')}</h2><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+ <div id="revBody"><form class="form" id="revForm">
+ <div class="field"><label for="rp">${t('Product')}</label><select id="rp" required>${opts.map(p=>`<option value="${p.id}">${esc(t(p.name))}</option>`).join('')}</select></div>
+ <fieldset><legend>${t('Rating')}</legend><div class="starpick">${[1,2,3,4,5].map(n=>`<label class="${n<=5?'on':''}"><input type="radio" name="rr" value="${n}" ${n===5?'checked':''} aria-label="${starLabel(n)}"><span>★</span></label>`).join('')}</div></fieldset>
+ <div class="field"><label for="rt">${t('Your review')}</label><textarea id="rt" rows="4" required maxlength="400"></textarea></div>
+ <div class="field"><label for="rn">${t('Name')}</label><input id="rn" required maxlength="60" autocomplete="given-name"></div>
+ <button class="btn">${t('Publish review')}</button><p class="small">${t('Preview only: your review is saved on this device and is not published.')}</p></form></div></div>`;
+ const hl=v=>$$('.starpick label',overlays).forEach((l,i)=>l.classList.toggle('on',i<v));
+ $$('input[name=rr]',overlays).forEach(i=>i.onchange=()=>hl(+i.value));
+ $('#rp',overlays).focus();
+ $('#revForm',overlays).onsubmit=e=>{e.preventDefault();const x={id:$('#rp').value,r:+$('input[name=rr]:checked').value,text:$('#rt').value.trim(),name:$('#rn').value.trim(),at:Date.now()};
+  if(!x.text||!x.name)return;
+  try{const l=loadRev();l.push(x);localStorage.setItem('elouve-reviews',JSON.stringify(l))}catch(err){}
+  $('#revBody').innerHTML=`<div class="done"><h3 style="font-family:var(--display);font-weight:400;font-size:1.5rem">${t('Thanks for your review')}</h3><p class="small">${t('Preview only: your review is saved on this device and is not published.')}</p><button class="btn" data-close>${t('Done')}</button></div>`;
+  $('#revBody .btn').focus();
+  if(!location.hash||location.hash==='#'){const y=scrollY;app.innerHTML=home();fillReviews();initMarquee();scrollTo(0,y)}};
+}
 function openPre(p,c,s){lastFocus=document.activeElement;
  overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('Pre-order')}"><header><h2>${t('Pre-order')}</h2><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
  <div class="sumline"><img src="${img(p,c)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(c)} / ${s}${p.pre?' · '+etaText(p):''}</div></div><span class="tnum">${money(p.price)}</span></div>
