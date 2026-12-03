@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Elouve. The art of timeless elegance.">
 <style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 <title>Elouve</title>
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.gstatic.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
 /* Layout: a calm rail of tall 4:5 garments on the logo's paper; one ink panel overlaps the hero. Square corners throughout, single brand theme. */
 :root{
@@ -52,8 +51,8 @@ button{cursor:pointer}
 .announce{background:var(--ink);color:var(--on-ink);text-align:center;padding:9px 16px;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase}
 header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--line)}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:14px}
-.bar .left{display:flex;margin-left:-10px}
-.bar .right{display:flex;justify-content:flex-end;margin-right:-10px}
+.bar .left{display:flex;margin-inline-start:-10px}
+.bar .right{display:flex;justify-content:flex-end;align-items:center;margin-inline-end:-10px}
 .logo{display:block;width:clamp(116px,12vw,158px)}
 nav.main{display:flex;justify-content:center;gap:clamp(20px,3vw,44px);padding-bottom:13px}
 nav.main a{text-decoration:none;font-size:.75rem;letter-spacing:.17em;text-transform:uppercase;padding:4px 0;border-bottom:1px solid transparent}
@@ -70,7 +69,7 @@ nav.main .dd a:hover{background:var(--mist);border-bottom-color:transparent}
 .subnav{display:flex;justify-content:center;gap:clamp(18px,2.6vw,36px);padding-bottom:13px;margin-top:-2px}
 .subnav a{text-decoration:none;font-size:.68rem;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);padding:3px 0;border-bottom:1px solid transparent}
 .subnav a:hover,.subnav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
-.count{position:absolute;top:2px;right:0;min-width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.64rem;display:grid;place-items:center}
+.count{position:absolute;top:2px;inset-inline-end:0;min-width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.64rem;display:grid;place-items:center}
 .searchbar{border-top:1px solid var(--line);padding-block:12px}
 .searchbar form{display:flex;gap:12px;max-width:640px;margin:auto}
 .searchbar input{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid var(--ink);padding:8px 2px;border-radius:0}
@@ -93,7 +92,7 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .card .pic img{position:absolute;inset:0;height:100%;object-fit:cover;transition:opacity .45s}
 .card .pic img.alt{opacity:0}
 .card:hover .pic img.alt{opacity:1}
-.badge{position:absolute;z-index:1;top:10px;left:10px;background:var(--ink);color:var(--paper);padding:3px 9px;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase}
+.badge{position:absolute;z-index:1;top:10px;inset-inline-start:10px;background:var(--ink);color:var(--paper);padding:3px 9px;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase}
 .badge.out{background:var(--paper);color:var(--ink)}
 .card h3{font-family:var(--body);font-size:.95rem;font-weight:500;line-height:1.35}
 .price{display:flex;gap:9px;flex-wrap:wrap;font-size:.92rem;font-variant-numeric:tabular-nums}
@@ -114,7 +113,7 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .cat{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;text-decoration:none;background:var(--mist)}
 .cat img{height:100%;object-fit:cover;transition:transform .8s}
 .cat:hover img{transform:scale(1.035)}
-.cat span{position:absolute;left:0;bottom:0;background:var(--paper);padding:6px 14px 2px 0;font-family:var(--display);font-size:clamp(1.05rem,2.4vw,2rem)}
+.cat span{position:absolute;inset-inline-start:0;bottom:0;background:var(--paper);padding-block:6px 2px;padding-inline:0 14px;font-family:var(--display);font-size:clamp(1.05rem,2.4vw,2rem)}
 
 
 .story{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -132,12 +131,12 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,20px);margin-bottom:clamp(20px,3vw,32px)}
-.shape{position:relative;display:block;padding:0;border:0;background:var(--mist);aspect-ratio:5/6;overflow:hidden;text-align:left}
+.shape{position:relative;display:block;padding:0;border:0;background:var(--mist);aspect-ratio:5/6;overflow:hidden;text-align:start}
 .shape img{height:100%;object-fit:cover;transition:transform .8s}
 .shape:hover img{transform:scale(1.035)}
-.shape span{position:absolute;left:0;bottom:0;background:var(--paper);padding:6px 14px 2px 0;font-family:var(--display);font-size:clamp(1rem,2vw,1.6rem)}
+.shape span{position:absolute;inset-inline-start:0;bottom:0;background:var(--paper);padding-block:6px 2px;padding-inline:0 14px;font-family:var(--display);font-size:clamp(1rem,2vw,1.6rem)}
 .shape[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:3px}
-.filters .end{margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.filters .end{margin-inline-start:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .filters select{background:none;border:0;border-bottom:1px solid var(--ink);padding:5px 2px;border-radius:0}
 .empty{padding-block:60px;text-align:center;display:grid;gap:16px;justify-items:center}
 
@@ -196,7 +195,7 @@ details p{padding-top:9px;color:var(--muted);font-size:.92rem}
 
 /* Drawer */
 .scrim{position:fixed;inset:0;background:rgba(29,33,32,.42);z-index:20}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--paper);z-index:21;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) max(22px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) 22px;gap:16px}
+.drawer{position:fixed;top:0;inset-inline-end:0;bottom:0;width:min(440px,100%);background:var(--paper);z-index:21;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) max(22px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) 22px;gap:16px}
 .drawer header{display:flex;justify-content:space-between;align-items:center}
 .drawer h2{font-size:1.8rem}
 .lines{flex:1;overflow:auto;display:grid;gap:18px;align-content:start;padding-right:2px}
@@ -212,10 +211,10 @@ details p{padding-top:9px;color:var(--muted);font-size:.92rem}
 .mobile-nav .mrow a{flex:1;border-bottom:0}
 .mobile-nav .mchev{background:none;border:0;border-left:1px solid var(--line);padding:0 20px;display:grid;place-items:center}
 .mobile-nav .mchev svg,.mobile-nav .mtoggle svg{width:18px;height:18px}
-.mobile-nav .mtoggle{flex:1;background:none;border:0;padding:7px 0;display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-size:2.2rem;text-align:left}
-.mobile-nav .mtoggle svg{margin-right:20px}
+.mobile-nav .mtoggle{flex:1;background:none;border:0;padding:7px 0;display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-size:2.2rem;text-align:start}
+.mobile-nav .mtoggle svg{margin-inline-end:20px}
 .mobile-nav .msub{display:grid;border-bottom:1px solid var(--line);padding-bottom:6px}
-.mobile-nav .msub a{font-family:var(--body);font-size:1rem;letter-spacing:.14em;text-transform:uppercase;padding:12px 0 12px 18px;border-bottom:0}
+.mobile-nav .msub a{font-family:var(--body);font-size:1rem;letter-spacing:.14em;text-transform:uppercase;padding-block:12px;padding-inline:18px 0;border-bottom:0}
 
 /* Footer */
 footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6vw,80px) 28px}
@@ -242,11 +241,11 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
   .marquee-track{animation-duration:18s}
   .hero{display:block}
   .hero-img{aspect-ratio:4/4.2;height:auto}
-  .hero-panel{margin:-64px 16px 0 0;position:relative}
+  .hero-panel{margin:-64px 0 0;margin-inline-end:16px;position:relative}
   .story,.pdp,.twoc{grid-template-columns:minmax(0,1fr)}
   .info{position:static}
   .fgrid{grid-template-columns:minmax(0,1fr)}
-  .filters .end{margin-left:auto}
+  .filters .end{margin-inline-start:auto}
 }
 @media (max-width:430px){
   .form .row{grid-template-columns:minmax(0,1fr)}
@@ -265,11 +264,25 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
 .chip,.badge,.draft{border-radius:var(--r-pill)}
 .hero-img,.hero-panel,.card .pic,.shape,.story img,.gallery img,.sum,.dd,.cat{border-radius:var(--r);overflow:hidden}
 .sumline img,.cartline img{border-radius:8px}
-.shape span,.cat span{border-top-right-radius:var(--r-ctl)}
-.drawer{border-radius:var(--r) 0 0 var(--r)}
+.shape span,.cat span{border-start-end-radius:var(--r-ctl)}
+.drawer{border-start-start-radius:var(--r);border-end-start-radius:var(--r)}
 footer.site{border-radius:var(--r) var(--r) 0 0}
 .stepper button{border-radius:var(--r-ctl)}
 @media (max-width:430px){.drawer{border-radius:0}}
+/* Language */
+.lang-btn{background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 13px;min-height:32px;font-size:.8rem;font-weight:500;margin-inline-end:4px}
+.lang-btn:hover{border-color:var(--ink)}
+.lang-btn:lang(ar){font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+.lang-btn:lang(en){font-family:"Hanken Grotesk",Arial,sans-serif}
+:root[lang="ar"]{--display:"Amiri","Noto Naskh Arabic",Georgia,serif;--body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+:root[lang="ar"] body *{letter-spacing:normal!important}
+:root[lang="ar"] h1,:root[lang="ar"] h2,:root[lang="ar"] h3{line-height:1.35}
+:root[lang="ar"] .caps,:root[lang="ar"] nav.main a,:root[lang="ar"] nav.main .grpbtn,:root[lang="ar"] .subnav a,:root[lang="ar"] .btn,:root[lang="ar"] .textlink,:root[lang="ar"] .announce,:root[lang="ar"] .badge,:root[lang="ar"] .news button,:root[lang="ar"] .fgrid .tag{font-size:.88rem}
+:root[lang="ar"] .subnav a{font-size:.82rem}
+:root[dir="rtl"] .marquee{direction:ltr}
+:root[dir="rtl"] .marquee .card{direction:rtl}
+input[type=tel],input[type=email]{direction:ltr}
+:root[dir="rtl"] input[type=tel],:root[dir="rtl"] input[type=email]{text-align:right}
 </style>
 
 <svg width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none" aria-hidden="true">
@@ -282,46 +295,86 @@ footer.site{border-radius:var(--r) var(--r) 0 0}
     </filter>
   </defs>
 </svg>
-<div class="announce">The Art of Timeless Elegance</div>
+<div class="announce" data-i>The Art of Timeless Elegance</div>
 <header class="site">
   <div class="wrap">
     <div class="bar">
       <div class="left">
-        <button class="icon-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-        <button class="icon-btn" id="searchBtn" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
+        <button class="icon-btn" id="menuBtn" data-ia="Open menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+        <button class="icon-btn" id="searchBtn" data-ia="Search" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
       </div>
-      <a href="#" aria-label="Elouve home"><img class="logo" src="img/logo.png" alt="Elouve"></a>
-      <div class="right"><button class="icon-btn" id="cartBtn" aria-label="Open bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count tnum" id="cartCount" hidden>0</span></button></div>
+      <a href="#" data-ia="Elouve home" aria-label="Elouve home"><img class="logo" src="img/logo.png" alt="Elouve"></a>
+      <div class="right"><button class="lang-btn" id="langBtn" lang="ar" aria-label="التبديل إلى العربية">عربي</button><button class="icon-btn" id="cartBtn" aria-label="Open bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count tnum" id="cartCount" hidden>0</span></button></div>
     </div>
-    <nav class="main" id="mainNav" aria-label="Main">
-      <a href="#" data-g="">Home</a>
-      <a href="#shop" data-g="shop">Shop</a>
-      <a href="#about" data-g="about">About Elouve</a><a href="#contact" data-g="contact">Contact</a>
-      <div class="navgrp"><button class="grpbtn" data-g="policies" data-tog="dd-policies" aria-expanded="false" aria-controls="dd-policies">Policies <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="dd" id="dd-policies" hidden><a href="#exchange">Exchange &amp; Refund</a><a href="#shipping">Shipping &amp; Delivery</a><a href="#privacy">Privacy Policy</a></div></div>
+    <nav class="main" id="mainNav" data-ia="Main" aria-label="Main">
+      <a href="#" data-g="" data-i>Home</a>
+      <a href="#shop" data-g="shop" data-i>Shop</a>
+      <a href="#about" data-g="about" data-i>About Elouve</a><a href="#contact" data-g="contact" data-i>Contact</a>
+      <div class="navgrp"><button class="grpbtn" data-g="policies" data-tog="dd-policies" aria-expanded="false" aria-controls="dd-policies"><span data-i>Policies</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="dd" id="dd-policies" hidden><a href="#exchange" data-i>Exchange &amp; Refund</a><a href="#shipping" data-i>Shipping &amp; Delivery</a><a href="#privacy" data-i>Privacy Policy</a></div></div>
     </nav>
-    <nav class="subnav" id="subNav" aria-label="Shop collections"><a href="#summer-collection">Summer Collection</a><a href="#winter-collection">Winter Collection</a><a href="#on-sale">On Sale</a><a href="#new-arrivals">New Arrivals</a></nav>
+    <nav class="subnav" id="subNav" data-ia="Shop collections" aria-label="Shop collections"><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a></nav>
   </div>
-  <div class="searchbar wrap" id="searchBar" hidden><form id="searchForm" role="search"><input id="searchInput" type="search" placeholder="Search the collection" aria-label="Search the collection"><button class="btn ghost" style="min-height:40px;padding:0 18px">Search</button></form></div>
+  <div class="searchbar wrap" id="searchBar" hidden><form id="searchForm" role="search"><input id="searchInput" type="search" data-ip="Search the collection" placeholder="Search the collection" data-ia="Search the collection" aria-label="Search the collection"><button class="btn ghost" style="min-height:40px;padding:0 18px" data-i>Search</button></form></div>
 </header>
 <main id="app"></main>
 <footer class="site on-ink">
   <div class="wrap">
     <div class="fgrid">
-      <div><img src="img/logo.png" alt="Elouve"><p class="tag">The Art of Timeless Elegance</p></div>
-      <div><span class="caps">Explore</span><a href="#shop">Shop</a><a href="#summer-collection">Summer Collection</a><a href="#winter-collection">Winter Collection</a><a href="#on-sale">On Sale</a><a href="#new-arrivals">New Arrivals</a><a href="#about">About Elouve</a><a href="#contact">Contact</a></div>
-      <div><span class="caps">Policies</span><a href="#exchange">Exchange &amp; Refund</a><a href="#shipping">Shipping &amp; Delivery</a><a href="#privacy">Privacy Policy</a></div>
-      <div><span class="caps">First to know</span><p>New pieces and private sales, by email.</p>
-        <form class="news" id="newsForm"><input id="newsEmail" type="email" required placeholder="Email address" aria-label="Email address"><button>Join</button></form></div>
+      <div><img src="img/logo.png" alt="Elouve"><p class="tag" data-i>The Art of Timeless Elegance</p></div>
+      <div><span class="caps" data-i>Explore</span><a href="#shop" data-i>Shop</a><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a><a href="#about" data-i>About Elouve</a><a href="#contact" data-i>Contact</a></div>
+      <div><span class="caps" data-i>Policies</span><a href="#exchange" data-i>Exchange &amp; Refund</a><a href="#shipping" data-i>Shipping &amp; Delivery</a><a href="#privacy" data-i>Privacy Policy</a></div>
+      <div><span class="caps" data-i>First to know</span><p data-i>New pieces and private sales, by email.</p>
+        <form class="news" id="newsForm"><input id="newsEmail" type="email" required data-ip="Email address" placeholder="Email address" data-ia="Email address" aria-label="Email address"><button data-i>Join</button></form></div>
     </div>
-    <div class="legal"><span>© 2026 Elouve</span><span>Preview build: products, prices, images and policies are samples.</span></div>
+    <div class="legal"><span>© 2026 Elouve</span><span data-i>Preview build: products, prices, images and policies are samples.</span></div>
   </div>
 </footer>
 <div id="overlays"></div>
 <div class="toast" id="toast" role="status" hidden></div>
-
 <script>
+const AR={
+'The Art of Timeless Elegance':'فن الأناقة الخالدة','Open menu':'فتح القائمة','Close menu':'إغلاق القائمة','Search':'بحث','Elouve home':'الصفحة الرئيسية لـ Elouve','Main':'القائمة الرئيسية','Shop collections':'مجموعات المتجر',
+'Home':'الرئيسية','Shop':'المتجر','About Elouve':'عن Elouve','Contact':'تواصل معنا','Policies':'السياسات','Exchange & Refund':'الاستبدال والاسترجاع','Shipping & Delivery':'الشحن والتوصيل','Privacy Policy':'سياسة الخصوصية',
+'Summer Collection':'مجموعة الصيف','Winter Collection':'مجموعة الشتاء','On Sale':'التخفيضات','New Arrivals':'وصل حديثًا','Search the collection':'ابحث في المجموعة',
+'Explore':'تصفّح','First to know':'كن أول من يعرف','New pieces and private sales, by email.':'قطع جديدة وتخفيضات خاصة على بريدك الإلكتروني.','Email address':'البريد الإلكتروني','Join':'اشترك',
+'Preview build: products, prices, images and policies are samples.':'نسخة تجريبية: المنتجات والأسعار والصور والسياسات أمثلة.',
+'Clothes that outlast the season':'ملابس تعيش أطول من موسمها','Considered shapes in linen, poplin and satin, in colours that work together year after year.':'قصّات مدروسة من الكتان والبوبلين والساتان، بألوان تتناسق معًا سنة بعد سنة.',
+'Folds of sand-coloured cloth':'ثنيات قماش بلون الرمل','Shop the collection':'تسوّق المجموعة','View all':'عرض الكل','Best Sellers':'الأكثر مبيعًا','Shop all':'تسوّق الكل','Products on sale':'منتجات عليها تخفيض',
+'Less to choose, more to keep':'اختيارات أقل، وقطع تدوم أكثر','Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.':'تصنع Elouve خزانة صغيرة من قطع تكمّل بعضها. كل قطعة تبدأ بخط بسيط وقماش يزداد جمالًا مع الاستخدام.','Read our story':'اقرأ قصتنا',
+'Sold out':'نفدت الكمية','Sale':'خصم','New':'جديد',
+'The collection':'المجموعة','Sample products and prices, ready to swap for your real catalogue.':'منتجات وأسعار تجريبية، جاهزة للاستبدال بمنتجاتكم الحقيقية.','Shop by shape':'تسوّق حسب القطعة',
+'Sort':'ترتيب','Featured':'المميز','Price, low to high':'السعر: من الأقل للأعلى','Price, high to low':'السعر: من الأعلى للأقل','A to Z':'أبجديًا','Nothing matches those filters':'لا توجد منتجات مطابقة','Clear filters':'مسح الفلاتر',
+'Trousers':'بناطيل','Dresses':'فساتين','Tops':'بلوزات','Skirts':'جيبات','Outerwear':'جواكت',
+'Sand':'رملي','Ink':'أسود','Chalk':'أوف وايت','Olive':'زيتي','Taupe':'بني رمادي','Clay':'طوبي',
+'Colour':'اللون','Size':'المقاس','Decrease quantity':'تقليل الكمية','Increase quantity':'زيادة الكمية','Add to bag':'أضف إلى الحقيبة','Buy it now':'اشترِ الآن','Fabric & care':'الخامة والعناية','Delivery':'التوصيل','Sample':'مثال',
+'Delivered across Egypt. Add your real timing and fees here.':'التوصيل لكل محافظات مصر. أضف هنا المدة والمصاريف الحقيقية.','Exchange':'الاستبدال','See the <a href="#exchange">exchange policy</a>.':'راجع <a href="#exchange">سياسة الاستبدال</a>.','Wear it with':'أكمل الإطلالة',
+'The Wide Trouser':'البنطلون الواسع','High at the waist and straight through the leg, with a pressed crease that holds its line all day.':'خصر عالٍ ورجل مستقيمة، بكسرة مكوية تحافظ على شكلها طوال اليوم.','Mid-weight linen. Cool wash, dry flat, warm iron.':'كتان متوسط الوزن. غسيل بارد، تجفيف مفرود، كي على حرارة دافئة.',
+'The Column Dress':'الفستان المستقيم','A long, narrow dress with a square neckline and a seam at the waist. It needs very little else.':'فستان طويل وضيق بفتحة رقبة مربعة وخياطة عند الخصر. لا يحتاج إلى إضافات تقريبًا.','Heavy cotton poplin. Cool wash, line dry.':'بوبلين قطن ثقيل. غسيل بارد، تجفيف على حبل.',
+'The Long Shirt':'القميص الطويل','A generous collared shirt, long enough to wear open as a layer or tucked into a high waist.':'قميص واسع بياقة، طويل بما يكفي ليُلبس مفتوحًا كطبقة أو داخل خصر عالٍ.','Crisp cotton poplin. Cool wash, iron while damp.':'بوبلين قطن متماسك. غسيل بارد، كي وهو رطب.',
+'The Bias Skirt':'الجيبة المائلة','Cut on the bias so it moves when you do, falling to a soft flare at the ankle.':'مقصوصة على الورب لتتحرك مع حركتك، وتنزل باتساع ناعم عند الكاحل.','Fluid viscose satin. Hand wash, hang to dry.':'ساتان فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
+'The Soft Blazer':'البليزر الناعم','One button, soft shoulders and a long lapel. Structured enough for work, easy enough for everything after.':'زر واحد وأكتاف ناعمة وياقة طويلة. رسمي بما يكفي للعمل، ومريح لكل ما بعده.','Wool-blend suiting, half lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن جزئيًا. تنظيف جاف فقط.',
+'The Shell Top':'التوب الكلاسيكي','A clean sleeveless top with a high round neck, made to sit under tailoring or alone.':'توب بسيط بدون أكمام برقبة دائرية عالية، يُلبس تحت البليزر أو وحده.','Washed cotton. Cool wash, dry flat.':'قطن مغسول. غسيل بارد، تجفيف مفرود.',
+'The Pleated Trouser':'البنطلون بالكسرات','A fuller trouser with a deep front pleat and a clean waistband.':'بنطلون أوسع بكسرة أمامية عميقة وحزام بسيط.','Linen-viscose blend. Cool wash, warm iron.':'كتان مخلوط بالفيسكوز. غسيل بارد، كي على حرارة دافئة.',
+'The Evening Dress':'فستان السهرة','The same long line as our column dress, in a warmer shade for after dark.':'نفس الخط الطويل لفستاننا المستقيم، بلون أدفأ للمساء.',
+'The Wool Trouser':'البنطلون الصوف','A warmer take on the wide trouser, with the same high waist and a heavier drape for cold mornings.':'نسخة أدفأ من البنطلون الواسع، بنفس الخصر العالي وانسدال أثقل للصباحات الباردة.','Wool-blend suiting. Dry clean only.':'قماش بدل مخلوط بالصوف. تنظيف جاف فقط.',
+'The Wool Skirt':'الجيبة الصوف','A long skirt in a brushed wool blend that flares softly from the hip.':'جيبة طويلة من صوف مخلوط ناعم، تتسع بنعومة من الوسط.','Brushed wool blend. Dry clean only.':'صوف مخلوط ناعم. تنظيف جاف فقط.',
+'The Knit Dress':'الفستان التريكو','A close, long dress in fine knit, made to wear under a coat all winter.':'فستان طويل ملاصق من تريكو ناعم، يُلبس تحت البالطو طوال الشتاء.','Fine wool-blend jersey. Hand wash cool, dry flat.':'جيرسيه ناعم مخلوط بالصوف. غسيل يدوي بارد، تجفيف مفرود.',
+'Name':'الاسم','Email or phone':'البريد الإلكتروني أو رقم الموبايل','Message':'الرسالة','Send message':'إرسال الرسالة','Questions on sizing, orders or anything else.':'لأي استفسار عن المقاسات أو الطلبات أو غيرها.',
+'Preview only: this message was not sent.':'نسخة تجريبية: لم يتم إرسال الرسالة.','Preview only: this email was not saved.':'نسخة تجريبية: لم يتم حفظ البريد.',
+'Your bag is empty':'حقيبتك فارغة','Checkout':'إتمام الطلب','Preview only. Placing an order here won\'t send it anywhere until a store backend is connected.':'نسخة تجريبية. تأكيد الطلب هنا لن يرسله لأي مكان حتى يتم ربط نظام للمتجر.',
+'Full name':'الاسم بالكامل','Mobile number':'رقم الموبايل','Address':'العنوان','Governorate':'المحافظة','Choose':'اختر','City or area':'المدينة أو المنطقة','Payment':'الدفع','Cash on delivery':'الدفع عند الاستلام',
+'Card or wallet, once a payment provider is connected':'بطاقة أو محفظة إلكترونية، بعد ربط بوابة دفع','Place order':'تأكيد الطلب','Order summary':'ملخص الطلب','Your order':'طلبك','Qty':'الكمية','Subtotal':'المجموع الفرعي','Set your fees':'تُحدَّد لاحقًا','Total before delivery':'الإجمالي قبل التوصيل',
+'The order flow works':'خطوات الطلب تعمل','This is a preview, so no order was placed and nothing was sent. Connecting a store backend makes this step real.':'هذه نسخة تجريبية، فلم يتم تسجيل طلب ولم يُرسل شيء. ربط نظام للمتجر يجعل هذه الخطوة حقيقية.','Back to the collection':'العودة إلى المجموعة',
+'Your bag':'حقيبتك','Close bag':'إغلاق الحقيبة','Remove':'إزالة','Delivery is added at checkout.':'تُضاف مصاريف التوصيل عند إتمام الطلب.','Nothing here yet. Your selections will appear in this bag.':'الحقيبة فارغة حاليًا. ستظهر اختياراتك هنا.','Menu':'القائمة'
+};
+const GOV=['Cairo','Giza','Alexandria','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','North Sinai','South Sinai','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh'];
+const GOV_AR=['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
+let lang='en';try{if(localStorage.getItem('elouve-lang')==='ar')lang='ar'}catch(e){}
+const t=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
+const AR_ON=()=>lang==='ar';
 const COLORS={sand:['Sand','#CDBDA5'],ink:['Ink','#1B1F1E'],chalk:['Chalk','#F0ECE4'],olive:['Olive','#74755A'],taupe:['Taupe','#92826F'],clay:['Clay','#AC8F7A']};
+const cn=c=>t(COLORS[c][0]);
 const P=[
  {id:'wide-trouser',name:'The Wide Trouser',cat:'Trousers',shape:'trouser',price:1650,colors:['sand','ink','olive'],soldSizes:['XS'],desc:'High at the waist and straight through the leg, with a pressed crease that holds its line all day.',fabric:'Mid-weight linen. Cool wash, dry flat, warm iron.'},
  {id:'column-dress',name:'The Column Dress',cat:'Dresses',shape:'dress',price:2200,colors:['ink','clay'],soldSizes:[],desc:'A long, narrow dress with a square neckline and a seam at the waist. It needs very little else.',fabric:'Heavy cotton poplin. Cool wash, line dry.'},
@@ -330,8 +383,8 @@ const P=[
  {id:'soft-blazer',name:'The Soft Blazer',cat:'Outerwear',shape:'blazer',price:2900,colors:['taupe','ink'],soldSizes:[],desc:'One button, soft shoulders and a long lapel. Structured enough for work, easy enough for everything after.',fabric:'Wool-blend suiting, half lined. Dry clean only.'},
  {id:'shell-top',name:'The Shell Top',cat:'Tops',shape:'top',price:950,was:1200,colors:['ink','chalk','clay'],soldSizes:['XS'],desc:'A clean sleeveless top with a high round neck, made to sit under tailoring or alone.',fabric:'Washed cotton. Cool wash, dry flat.'},
  {id:'pleated-trouser',name:'The Pleated Trouser',cat:'Trousers',shape:'trouser',price:1500,was:1850,colors:['olive','ink'],soldSizes:['M'],desc:'A fuller trouser with a deep front pleat and a clean waistband.',fabric:'Linen-viscose blend. Cool wash, warm iron.'},
- {id:'evening-dress',name:'The Evening Dress',cat:'Dresses',shape:'dress',price:2600,colors:['clay'],soldOut:true,soldSizes:[],desc:'The same long line as our column dress, in a warmer shade for after dark.',fabric:'Heavy cotton poplin. Cool wash, line dry.'}
-,{id:'wool-trouser',name:'The Wool Trouser',cat:'Trousers',shape:'trouser',price:1950,colors:['ink','olive'],soldSizes:[],desc:'A warmer take on the wide trouser, with the same high waist and a heavier drape for cold mornings.',fabric:'Wool-blend suiting. Dry clean only.'},
+ {id:'evening-dress',name:'The Evening Dress',cat:'Dresses',shape:'dress',price:2600,colors:['clay'],soldOut:true,soldSizes:[],desc:'The same long line as our column dress, in a warmer shade for after dark.',fabric:'Heavy cotton poplin. Cool wash, line dry.'},
+ {id:'wool-trouser',name:'The Wool Trouser',cat:'Trousers',shape:'trouser',price:1950,colors:['ink','olive'],soldSizes:[],desc:'A warmer take on the wide trouser, with the same high waist and a heavier drape for cold mornings.',fabric:'Wool-blend suiting. Dry clean only.'},
  {id:'wool-skirt',name:'The Wool Skirt',cat:'Skirts',shape:'skirt',price:1700,was:2100,colors:['taupe','olive'],soldSizes:['S'],desc:'A long skirt in a brushed wool blend that flares softly from the hip.',fabric:'Brushed wool blend. Dry clean only.'},
  {id:'knit-dress',name:'The Knit Dress',cat:'Dresses',shape:'dress',price:2400,colors:['clay','ink'],soldSizes:[],desc:'A close, long dress in fine knit, made to wear under a coat all winter.',fabric:'Fine wool-blend jersey. Hand wash cool, dry flat.'}
 ];
@@ -342,10 +395,11 @@ P.forEach(p=>p.best=BEST.includes(p.id));
 const NEW=['soft-blazer','wool-trouser','wool-skirt','knit-dress'];
 P.forEach(p=>p.isNew=NEW.includes(p.id));
 const SIZES=['XS','S','M','L','XL'];
-const GOV=['Cairo','Giza','Alexandria','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','North Sinai','South Sinai','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh'];
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const app=$('#app'), overlays=$('#overlays');
-const money=n=>'LE '+n.toLocaleString('en-US');
+const money=n=>AR_ON()?n.toLocaleString('en-US')+' ج.م':'LE '+n.toLocaleString('en-US');
+const nProd=n=>AR_ON()?(n===0?'لا توجد منتجات':n===1?'منتج واحد':n===2?'منتجان':n<=10?n+' منتجات':n+' منتج'):n+(n===1?' product':' products');
+const inColour=(p,c)=>AR_ON()?`${t(p.name)} باللون ${cn(c)}`:`${p.name} in ${cn(c)}`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const img=(p,c)=>`img/${p.shape}-${c}.webp`;
 const by=id=>P.find(p=>p.id===id);
@@ -353,74 +407,83 @@ const load=()=>{try{const v=JSON.parse(localStorage.getItem('elouve-bag')||'[]')
 let bag=load();
 const save=()=>{try{localStorage.setItem('elouve-bag',JSON.stringify(bag))}catch(e){}updateCount()};
 const qty=()=>bag.reduce((a,l)=>a+l.q,0), subtotal=()=>bag.reduce((a,l)=>a+by(l.id).price*l.q,0);
-function updateCount(){const c=$('#cartCount'),n=qty();c.textContent=n;c.hidden=!n;$('#cartBtn').setAttribute('aria-label',`Open bag, ${n} item${n===1?'':'s'}`)}
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
-const price=p=>`<div class="price">${p.was?`<s aria-label="Was ${money(p.was)}">${money(p.was)}</s>`:''}<span>${money(p.price)}</span></div>`;
-function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.soldOut?'<span class="badge out">Sold out</span>':p.was?'<span class="badge">Sale</span>':p.isNew?'<span class="badge">New</span>':''}<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt=""><img loading="${dup?'eager':'lazy'}" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(p.name)} in ${COLORS[p.colors[0]][0]}"></span><h3>${esc(p.name)}</h3>${price(p)}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${COLORS[c][0]}"></span>`).join('')}</span></a>`}
-function piece(p){return `<a class="piece" href="#${p.id}" aria-label="${esc(p.name)}"><img loading="lazy" src="${img(p,p.colors[0])}" alt="${esc(p.name)} in ${COLORS[p.colors[0]][0]}"></a>`}
+function updateCount(){const c=$('#cartCount'),n=qty();c.textContent=n;c.hidden=!n;$('#cartBtn').setAttribute('aria-label',AR_ON()?`فتح الحقيبة، ${n} قطعة`:`Open bag, ${n} item${n===1?'':'s'}`)}
+function toast(m){const e=$('#toast');e.textContent=t(m);e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+const price=p=>`<div class="price">${p.was?`<s aria-label="${AR_ON()?'السعر قبل الخصم':'Was'} ${money(p.was)}">${money(p.was)}</s>`:''}<span>${money(p.price)}</span></div>`;
+function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.soldOut?`<span class="badge out">${t('Sold out')}</span>`:p.was?`<span class="badge">${t('Sale')}</span>`:p.isNew?`<span class="badge">${t('New')}</span>`:''}<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt=""><img loading="${dup?'eager':'lazy'}" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></span><h3>${esc(t(p.name))}</h3>${price(p)}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${cn(c)}"></span>`).join('')}</span></a>`}
+function piece(p){return `<a class="piece" href="#${p.id}" aria-label="${esc(t(p.name))}"><img loading="lazy" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></a>`}
 
 /* Views */
 function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
-return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" alt="Folds of sand-coloured cloth"><div class="hero-panel on-ink"><h1>Clothes that outlast the season</h1><p>Considered shapes in linen, poplin and satin, in colours that work together year after year.</p><a class="btn light" href="#shop">Shop the collection</a></div></div></div>
-<section class="block wrap"><div class="head"><h2>New Arrivals</h2><a class="textlink" href="#new-arrivals">View all</a></div><div class="marquee" role="region" aria-label="New arrivals"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
-<section class="block wrap"><div class="bestpanel"><div class="head"><h2>Best Sellers</h2><a class="textlink" href="#shop">Shop all</a></div><div class="pieces" role="region" aria-label="Best sellers">${P.filter(p=>p.best&&!p.soldOut).map(piece).join('')}</div></div></section>
-<section class="block wrap"><div class="head"><h2>On Sale</h2><a class="textlink" href="#on-sale">View all</a></div><div class="row" role="region" aria-label="Products on sale" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(card).join('')}</div></section>
-<section class="block wrap story"><div class="text"><span class="caps">About Elouve</span><h2>Less to choose, more to keep</h2><p>Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.</p><a class="btn ghost" href="#about">Read our story</a></div></section>`}
+return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink"><h1>${t('Clothes that outlast the season')}</h1><p>${t('Considered shapes in linen, poplin and satin, in colours that work together year after year.')}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
+<section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
+<section class="block wrap"><div class="bestpanel"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="pieces" role="region" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).map(piece).join('')}</div></div></section>
+<section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>
+<section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${t('Less to choose, more to keep')}</h2><p>${t('Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.')}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>`}
 
 const F={cat:'All',color:'All',col:'All',sale:false,sort:'featured',q:''};
 const SHAPES=[['Trousers','trouser-sand'],['Dresses','dress-clay'],['Tops','top-chalk'],['Skirts','skirt-olive'],['Outerwear','blazer-taupe']];
 const COLL={shop:{t:'The collection'},'summer-collection':{t:'Summer Collection',col:'Summer'},'winter-collection':{t:'Winter Collection',col:'Winter'},'on-sale':{t:'On Sale',sale:true},'new-arrivals':{t:'New Arrivals',col:'New'}};
 let curR='shop',lastShopR=null,keepF=false;
 function closeDD(){$$('#mainNav .dd').forEach(d=>d.hidden=true);$$('#mainNav [data-tog]').forEach(b=>b.setAttribute('aria-expanded','false'))}
-function shop(){const cats=['All',...new Set(P.map(p=>p.cat))];
-return `<div class="wrap"><div class="page-head"><h1>${F.q?`Results for “${esc(F.q)}”`:COLL[curR].t}</h1><p>Sample products and prices, ready to swap for your real catalogue.</p></div>
-<span class="caps" style="display:block;margin-bottom:14px">Shop by shape</span>
-<div class="shapes" role="group" aria-label="Shop by shape">${SHAPES.map(([c,i])=>`<button class="shape" data-cat="${c}" aria-pressed="${F.cat===c}"><img loading="lazy" src="img/${i}.webp" alt=""><span>${c}</span></button>`).join('')}</div>
-<div class="filters"><span class="small tnum" id="resultCount"></span><div class="end"><label class="small" for="sort">Sort <select id="sort"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="az">A to Z</option></select></label></div></div>
+function shop(){
+return `<div class="wrap"><div class="page-head"><h1>${F.q?(AR_ON()?`نتائج البحث عن “${esc(F.q)}”`:`Results for “${esc(F.q)}”`):t(COLL[curR].t)}</h1><p>${t('Sample products and prices, ready to swap for your real catalogue.')}</p></div>
+<span class="caps" style="display:block;margin-bottom:14px">${t('Shop by shape')}</span>
+<div class="shapes" role="group" aria-label="${t('Shop by shape')}">${SHAPES.map(([c,i])=>`<button class="shape" data-cat="${c}" aria-pressed="${F.cat===c}"><img loading="lazy" src="img/${i}.webp" alt=""><span>${t(c)}</span></button>`).join('')}</div>
+<div class="filters"><span class="small tnum" id="resultCount"></span><div class="end"><label class="small" for="sort">${t('Sort')} <select id="sort"><option value="featured">${t('Featured')}</option><option value="low">${t('Price, low to high')}</option><option value="high">${t('Price, high to low')}</option><option value="az">${t('A to Z')}</option></select></label></div></div>
 <div id="results" style="padding-bottom:clamp(56px,8vw,112px)"></div></div>`}
-function renderResults(){let r=P.filter(p=>(F.cat==='All'||p.cat===F.cat)&&(F.col==='All'||(F.col==='New'?p.isNew:p.season===F.col))&&(F.color==='All'||p.colors.includes(F.color))&&(!F.sale||p.was)&&(!F.q||(p.name+' '+p.cat+' '+p.colors.map(c=>COLORS[c][0]).join(' ')).toLowerCase().includes(F.q.toLowerCase())));
- if(F.sort==='low')r=[...r].sort((a,b)=>a.price-b.price);if(F.sort==='high')r=[...r].sort((a,b)=>b.price-a.price);if(F.sort==='az')r=[...r].sort((a,b)=>a.name.localeCompare(b.name));
- $('#resultCount').textContent=r.length+(r.length===1?' product':' products');
- $('#results').innerHTML=r.length?`<div class="grid">${r.map(card).join('')}</div>`:`<div class="empty"><h2>Nothing matches those filters</h2><button class="btn ghost" id="clearF">Clear filters</button></div>`;
+function renderResults(){const q=F.q.toLowerCase();
+ let r=P.filter(p=>(F.cat==='All'||p.cat===F.cat)&&(F.col==='All'||(F.col==='New'?p.isNew:p.season===F.col))&&(F.color==='All'||p.colors.includes(F.color))&&(!F.sale||p.was)&&(!q||[p.name,AR[p.name],p.cat,AR[p.cat],...p.colors.flatMap(c=>[COLORS[c][0],AR[COLORS[c][0]]])].join(' ').toLowerCase().includes(q)));
+ if(F.sort==='low')r=[...r].sort((a,b)=>a.price-b.price);if(F.sort==='high')r=[...r].sort((a,b)=>b.price-a.price);if(F.sort==='az')r=[...r].sort((a,b)=>t(a.name).localeCompare(t(b.name),lang));
+ $('#resultCount').textContent=nProd(r.length);
+ $('#results').innerHTML=r.length?`<div class="grid">${r.map(p=>card(p)).join('')}</div>`:`<div class="empty"><h2>${t('Nothing matches those filters')}</h2><button class="btn ghost" id="clearF">${t('Clear filters')}</button></div>`;
  const c=$('#clearF');if(c)c.onclick=()=>{Object.assign(F,{cat:'All',color:'All',sale:false,q:''});route()};
 }
 function product(p){const st={c:p.colors[0],s:SIZES.find(s=>!p.soldSizes.includes(s)),q:1};
- app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">Shop</a> / ${p.cat}</p><div class="pdp"><div class="gallery"><img id="pdpMain" src="${img(p,st.c)}" alt=""><img id="pdpFabric" src="img/fabric-${st.c}.webp" alt=""></div>
- <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(p.name)}</h1>${price(p)}</div><p class="lede">${esc(p.desc)}</p>
- <fieldset><legend>Colour: <b id="colorName">${COLORS[st.c][0]}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${COLORS[c][0]}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
- <fieldset><legend>Size</legend><div class="opts">${SIZES.map(s=>{const off=p.soldOut||p.soldSizes.includes(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'disabled':''} ${s===st.s&&!off?'checked':''} aria-label="${s}${off?', sold out':''}"><span>${s}</span></label>`}).join('')}</div></fieldset>
- <div class="buy"><div class="stepper"><button type="button" id="qm" aria-label="Decrease quantity">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="Increase quantity">+</button></div>
- <button class="btn" id="add" ${p.soldOut?'disabled':''}>${p.soldOut?'Sold out':'Add to bag'}</button><button class="btn ghost full" id="now" ${p.soldOut?'disabled':''}>Buy it now</button></div>
- <div><details open><summary>Fabric &amp; care</summary><p>${esc(p.fabric)}</p></details><details><summary>Delivery</summary><p><span class="draft">Sample</span> Delivered across Egypt. Add your real timing and fees here.</p></details><details><summary>Exchange</summary><p><span class="draft">Sample</span> See the <a href="#exchange">exchange policy</a>.</p></details></div></div></div>
- <section class="block"><div class="head"><h2>Wear it with</h2></div><div class="grid">${P.filter(x=>x.id!==p.id&&!x.soldOut&&x.cat!==p.cat).slice(0,4).map(card).join('')}</div></section></div>`;
- const setAlt=()=>{$('#pdpMain').alt=`${p.name} in ${COLORS[st.c][0]}`;$('#pdpFabric').alt=`${COLORS[st.c][0]} fabric, close up`};setAlt();
- $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#pdpMain').src=img(p,st.c);$('#pdpFabric').src=`img/fabric-${st.c}.webp`;$('#colorName').textContent=COLORS[st.c][0];setAlt()});
+ app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery"><img id="pdpMain" src="${img(p,st.c)}" alt=""><img id="pdpFabric" src="img/fabric-${st.c}.webp" alt=""></div>
+ <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
+ <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
+ <fieldset><legend>${t('Size')}</legend><div class="opts">${SIZES.map(s=>{const off=p.soldOut||p.soldSizes.includes(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'disabled':''} ${s===st.s&&!off?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div></fieldset>
+ <div class="buy"><div class="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
+ <button class="btn" id="add" ${p.soldOut?'disabled':''}>${p.soldOut?t('Sold out'):t('Add to bag')}</button><button class="btn ghost full" id="now" ${p.soldOut?'disabled':''}>${t('Buy it now')}</button></div>
+ <div><details open><summary>${t('Fabric & care')}</summary><p>${esc(t(p.fabric))}</p></details><details><summary>${t('Delivery')}</summary><p><span class="draft">${t('Sample')}</span> ${t('Delivered across Egypt. Add your real timing and fees here.')}</p></details><details><summary>${t('Exchange')}</summary><p><span class="draft">${t('Sample')}</span> ${t('See the <a href="#exchange">exchange policy</a>.')}</p></details></div></div></div>
+ <section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${P.filter(x=>x.id!==p.id&&!x.soldOut&&x.cat!==p.cat).slice(0,4).map(x=>card(x)).join('')}</div></section></div>`;
+ const setAlt=()=>{$('#pdpMain').alt=inColour(p,st.c);$('#pdpFabric').alt=AR_ON()?`قماش ${cn(st.c)} عن قرب`:`${cn(st.c)} fabric, close up`};setAlt();
+ $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#pdpMain').src=img(p,st.c);$('#pdpFabric').src=`img/fabric-${st.c}.webp`;$('#colorName').textContent=cn(st.c);setAlt()});
  $$('input[name=ps]').forEach(i=>i.onchange=()=>st.s=i.value);
  $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);$('#qv').textContent=st.q};$('#qp').onclick=()=>{st.q=Math.min(9,st.q+1);$('#qv').textContent=st.q};
  const add=()=>{const l=bag.find(x=>x.id===p.id&&x.c===st.c&&x.s===st.s);if(l)l.q=Math.min(9,l.q+st.q);else bag.push({id:p.id,c:st.c,s:st.s,q:st.q});save()};
  $('#add').onclick=()=>{add();openBag()};$('#now').onclick=()=>{add();location.hash='checkout'};
 }
-const about=()=>`<div class="wrap"><div class="page-head"><h1>About Elouve</h1></div><div class="prose"><p><span class="draft">Draft copy</span></p><p>Elouve began with a simple idea: a wardrobe works best when every piece can stay in it for years.</p><p>We design a small number of shapes, choose fabrics that hold up to real life, and keep our colours close enough that everything can be worn together.</p><p>Replace this with your own story: who started Elouve, where it is made, and what you care about.</p></div></div>`;
-const exchange=()=>`<div class="wrap"><div class="page-head"><h1>Exchange &amp; Refund</h1></div><div class="prose"><p><span class="draft">Template, not your policy</span></p><p>Fill in the bracketed points with your actual terms before launch.</p><h2>Exchanges</h2><p>Items can be exchanged within [number] days of delivery, unworn and with tags attached.</p><h2>Refunds</h2><p>Refunds are issued [how and when] once the item has been received and checked.</p><h2>Items we can't accept</h2><p>[List any final-sale items, such as sale pieces or underwear.]</p><h2>Delivery costs</h2><p>[Who pays for delivery on an exchange or a return.]</p></div></div>`;
-const contact=()=>`<div class="wrap"><div class="page-head"><h1>Contact</h1><p>Questions on sizing, orders or anything else.</p></div><div class="twoc"><form class="form" id="contactForm"><div class="field"><label for="cn">Name</label><input id="cn" required autocomplete="name"></div><div class="field"><label for="ce">Email or phone</label><input id="ce" required></div><div class="field"><label for="cm">Message</label><textarea id="cm" rows="5" required></textarea></div><button class="btn" style="justify-self:start">Send message</button></form>
-<div style="display:grid;gap:14px;align-content:start"><p><span class="draft">Add your details</span></p><p>WhatsApp: [number]</p><p>Email: [address]</p><p>Instagram: [handle]</p><p>Hours: [days and times]</p></div></div></div>`;
-const shipping=()=>`<div class="wrap"><div class="page-head"><h1>Shipping &amp; Delivery</h1></div><div class="prose"><p><span class="draft">Template, not your policy</span></p><h2>Delivery areas</h2><p>[List the governorates you deliver to.]</p><h2>Delivery time</h2><p>[Typical days for Cairo and Giza, and for other governorates.]</p><h2>Delivery fees</h2><p>[Fee by governorate, and any free-delivery threshold.]</p><h2>Tracking</h2><p>[How customers are told their order is on its way.]</p></div></div>`;
-const privacy=()=>`<div class="wrap"><div class="page-head"><h1>Privacy Policy</h1></div><div class="prose"><p><span class="draft">Template, not your policy</span></p><h2>What we collect</h2><p>[Name, phone number, address and order details needed to deliver an order.]</p><h2>How we use it</h2><p>[To prepare, deliver and support orders, and to send updates if the customer agrees.]</p><h2>Who we share it with</h2><p>[Delivery partners and payment providers only.]</p><h2>Your choices</h2><p>[How to ask for a copy of your data, or to have it deleted.]</p></div></div>`;
-function checkout(){if(!bag.length)return `<div class="wrap empty" style="padding-block:90px"><h1 style="font-size:2.6rem">Your bag is empty</h1><a class="btn" href="#shop">Shop the collection</a></div>`;
- return `<div class="wrap"><div class="page-head"><h1>Checkout</h1></div><div class="twoc"><form class="form" id="coForm"><div class="notice">Preview only. Placing an order here won't send it anywhere until a store backend is connected.</div>
- <div class="row"><div class="field"><label for="fn">Full name</label><input id="fn" required autocomplete="name"></div><div class="field"><label for="ph">Mobile number</label><input id="ph" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel"></div></div>
- <div class="field"><label for="ad">Address</label><input id="ad" required autocomplete="street-address"></div>
- <div class="row"><div class="field"><label for="gv">Governorate</label><select id="gv" required><option value="">Choose</option>${GOV.map(g=>`<option>${g}</option>`).join('')}</select></div><div class="field"><label for="ct">City or area</label><input id="ct" required></div></div>
- <fieldset><legend>Payment</legend><div class="pay"><label><input type="radio" name="pay" id="payCod" checked> Cash on delivery</label><label><input type="radio" name="pay" id="payCard"> Card or wallet, once a payment provider is connected</label></div></fieldset>
- <button class="btn">Place order</button></form>
- <aside class="sum" aria-label="Order summary"><span class="caps">Your order</span>${bag.map(l=>{const p=by(l.id);return `<div class="sumline"><img src="${img(p,l.c)}" alt=""><div>${esc(p.name)}<div class="small">${COLORS[l.c][0]} / ${l.s} / Qty ${l.q}</div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}<div class="totals tnum"><div><span>Subtotal</span><span>${money(subtotal())}</span></div><div class="small"><span>Delivery</span><span>Set your fees</span></div><div class="grand"><span>Total before delivery</span><span>${money(subtotal())}</span></div></div></aside></div></div>`}
-
-function route(){const r=location.hash.slice(1);const p=by(r);const c=COLL[r];
+const page=(h,body)=>`<div class="wrap"><div class="page-head"><h1>${h}</h1></div><div class="prose">${body}</div></div>`;
+const about=()=>AR_ON()
+ ?page('عن Elouve',`<p><span class="draft">مسودة</span></p><p>بدأت Elouve بفكرة بسيطة: الخزانة تكون في أفضل حالاتها عندما تبقى كل قطعة فيها لسنوات.</p><p>نصمم عددًا قليلًا من القصّات، ونختار خامات تتحمّل الاستخدام اليومي، ونجعل ألواننا قريبة من بعضها حتى تتناسق كل القطع معًا.</p><p>استبدل هذا النص بقصتكم: من أسس Elouve، وأين تُصنع القطع، وما الذي يهمكم.</p>`)
+ :page('About Elouve',`<p><span class="draft">Draft copy</span></p><p>Elouve began with a simple idea: a wardrobe works best when every piece can stay in it for years.</p><p>We design a small number of shapes, choose fabrics that hold up to real life, and keep our colours close enough that everything can be worn together.</p><p>Replace this with your own story: who started Elouve, where it is made, and what you care about.</p>`);
+const exchange=()=>AR_ON()
+ ?page('الاستبدال والاسترجاع',`<p><span class="draft">قالب، وليس سياستكم</span></p><p>املأ النقاط بين الأقواس بشروطكم الفعلية قبل الإطلاق.</p><h2>الاستبدال</h2><p>يمكن استبدال القطع خلال [عدد] أيام من الاستلام، بشرط ألا تكون مستخدمة وأن تكون بالتيكت.</p><h2>الاسترجاع</h2><p>يتم رد المبلغ [الطريقة والمدة] بعد استلام القطعة وفحصها.</p><h2>قطع لا يمكن استبدالها</h2><p>[اذكر القطع غير القابلة للاستبدال، مثل قطع التخفيضات أو الملابس الداخلية.]</p><h2>مصاريف التوصيل</h2><p>[من يتحمل مصاريف التوصيل عند الاستبدال أو الاسترجاع.]</p>`)
+ :page('Exchange &amp; Refund',`<p><span class="draft">Template, not your policy</span></p><p>Fill in the bracketed points with your actual terms before launch.</p><h2>Exchanges</h2><p>Items can be exchanged within [number] days of delivery, unworn and with tags attached.</p><h2>Refunds</h2><p>Refunds are issued [how and when] once the item has been received and checked.</p><h2>Items we can't accept</h2><p>[List any final-sale items, such as sale pieces or underwear.]</p><h2>Delivery costs</h2><p>[Who pays for delivery on an exchange or a return.]</p>`);
+const shipping=()=>AR_ON()
+ ?page('الشحن والتوصيل',`<p><span class="draft">قالب، وليس سياستكم</span></p><h2>مناطق التوصيل</h2><p>[اذكر المحافظات التي توصّلون إليها.]</p><h2>مدة التوصيل</h2><p>[المدة المعتادة للقاهرة والجيزة، ولباقي المحافظات.]</p><h2>مصاريف التوصيل</h2><p>[المصاريف حسب المحافظة، وأي حد أدنى للتوصيل المجاني.]</p><h2>تتبّع الطلب</h2><p>[كيف يعرف العميل أن طلبه في الطريق.]</p>`)
+ :page('Shipping &amp; Delivery',`<p><span class="draft">Template, not your policy</span></p><h2>Delivery areas</h2><p>[List the governorates you deliver to.]</p><h2>Delivery time</h2><p>[Typical days for Cairo and Giza, and for other governorates.]</p><h2>Delivery fees</h2><p>[Fee by governorate, and any free-delivery threshold.]</p><h2>Tracking</h2><p>[How customers are told their order is on its way.]</p>`);
+const privacy=()=>AR_ON()
+ ?page('سياسة الخصوصية',`<p><span class="draft">قالب، وليس سياستكم</span></p><h2>البيانات التي نجمعها</h2><p>[الاسم ورقم الموبايل والعنوان وتفاصيل الطلب اللازمة للتوصيل.]</p><h2>كيف نستخدمها</h2><p>[لتجهيز الطلبات وتوصيلها ومتابعتها، ولإرسال التحديثات إذا وافق العميل.]</p><h2>مع من نشاركها</h2><p>[شركاء التوصيل وبوابات الدفع فقط.]</p><h2>اختياراتك</h2><p>[كيف تطلب نسخة من بياناتك، أو حذفها.]</p>`)
+ :page('Privacy Policy',`<p><span class="draft">Template, not your policy</span></p><h2>What we collect</h2><p>[Name, phone number, address and order details needed to deliver an order.]</p><h2>How we use it</h2><p>[To prepare, deliver and support orders, and to send updates if the customer agrees.]</p><h2>Who we share it with</h2><p>[Delivery partners and payment providers only.]</p><h2>Your choices</h2><p>[How to ask for a copy of your data, or to have it deleted.]</p>`);
+const contact=()=>`<div class="wrap"><div class="page-head"><h1>${t('Contact')}</h1><p>${t('Questions on sizing, orders or anything else.')}</p></div><div class="twoc"><form class="form" id="contactForm"><div class="field"><label for="cn">${t('Name')}</label><input id="cn" required autocomplete="name"></div><div class="field"><label for="ce">${t('Email or phone')}</label><input id="ce" required></div><div class="field"><label for="cm">${t('Message')}</label><textarea id="cm" rows="5" required></textarea></div><button class="btn" style="justify-self:start">${t('Send message')}</button></form>
+<div style="display:grid;gap:14px;align-content:start">${AR_ON()?'<p><span class="draft">أضف بياناتكم</span></p><p>واتساب: [الرقم]</p><p>البريد الإلكتروني: [العنوان]</p><p>إنستجرام: [الحساب]</p><p>مواعيد العمل: [الأيام والساعات]</p>':'<p><span class="draft">Add your details</span></p><p>WhatsApp: [number]</p><p>Email: [address]</p><p>Instagram: [handle]</p><p>Hours: [days and times]</p>'}</div></div></div>`;
+function checkout(){if(!bag.length)return `<div class="wrap empty" style="padding-block:90px"><h1 style="font-size:2.6rem">${t('Your bag is empty')}</h1><a class="btn" href="#shop">${t('Shop the collection')}</a></div>`;
+ return `<div class="wrap"><div class="page-head"><h1>${t('Checkout')}</h1></div><div class="twoc"><form class="form" id="coForm"><div class="notice">${t("Preview only. Placing an order here won't send it anywhere until a store backend is connected.")}</div>
+ <div class="row"><div class="field"><label for="fn">${t('Full name')}</label><input id="fn" required autocomplete="name"></div><div class="field"><label for="ph">${t('Mobile number')}</label><input id="ph" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel"></div></div>
+ <div class="field"><label for="ad">${t('Address')}</label><input id="ad" required autocomplete="street-address"></div>
+ <div class="row"><div class="field"><label for="gv">${t('Governorate')}</label><select id="gv" required><option value="">${t('Choose')}</option>${GOV.map((g,i)=>`<option value="${g}">${AR_ON()?GOV_AR[i]:g}</option>`).join('')}</select></div><div class="field"><label for="ct">${t('City or area')}</label><input id="ct" required></div></div>
+ <fieldset><legend>${t('Payment')}</legend><div class="pay"><label><input type="radio" name="pay" id="payCod" checked> ${t('Cash on delivery')}</label><label><input type="radio" name="pay" id="payCard"> ${t('Card or wallet, once a payment provider is connected')}</label></div></fieldset>
+ <button class="btn">${t('Place order')}</button></form>
+ <aside class="sum" aria-label="${t('Order summary')}"><span class="caps">${t('Your order')}</span>${bag.map(l=>{const p=by(l.id);return `<div class="sumline"><img src="${img(p,l.c)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(l.c)} / ${l.s} / ${t('Qty')} ${l.q}</div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}<div class="totals tnum"><div><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div><div class="small"><span>${t('Delivery')}</span><span>${t('Set your fees')}</span></div><div class="grand"><span>${t('Total before delivery')}</span><span>${money(subtotal())}</span></div></div></aside></div></div>`}
+function route(keep){const r=location.hash.slice(1);const p=by(r);const c=COLL[r];
  if(c){if(!keepF&&r!==lastShopR)Object.assign(F,{cat:'All',color:'All',col:'All',sale:false,q:''});F.col=c.col||'All';if(c.sale)F.sale=true;curR=r;lastShopR=r}
  const g=(p||c)?'shop':(['exchange','shipping','privacy'].includes(r)?'policies':r);
  $$('#mainNav [data-g]').forEach(a=>a.dataset.g===g?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  $$('#subNav a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- document.title=p?p.name+' | Elouve':(c&&r!=='shop'?c.t+' | Elouve':'Elouve');
+ document.title=p?t(p.name)+' | Elouve':(c&&r!=='shop'?t(c.t)+' | Elouve':'Elouve');
  if(p)product(p);
  else if(c){app.innerHTML=shop();$('#sort').value=F.sort;renderResults();
    $$('.shape').forEach(b=>b.onclick=()=>{F.cat=F.cat===b.dataset.cat?'All':b.dataset.cat;$$('.shape').forEach(x=>x.setAttribute('aria-pressed',F.cat===x.dataset.cat));renderResults()});
@@ -430,27 +493,36 @@ function route(){const r=location.hash.slice(1);const p=by(r);const c=COLL[r];
  else if(r==='privacy')app.innerHTML=privacy();
  else if(r==='exchange')app.innerHTML=exchange();
  else if(r==='contact'){app.innerHTML=contact();$('#contactForm').onsubmit=e=>{e.preventDefault();toast('Preview only: this message was not sent.')}}
- else if(r==='checkout'){app.innerHTML=checkout();const f=$('#coForm');if(f)f.onsubmit=e=>{e.preventDefault();bag=[];save();app.innerHTML=`<div class="wrap empty" style="padding-block:90px"><h1 style="font-size:2.8rem">The order flow works</h1><p style="max-width:48ch">This is a preview, so no order was placed and nothing was sent. Connecting a store backend makes this step real.</p><a class="btn" href="#shop">Back to the collection</a></div>`;scrollTo(0,0)}}
+ else if(r==='checkout'){app.innerHTML=checkout();const f=$('#coForm');if(f)f.onsubmit=e=>{e.preventDefault();bag=[];save();app.innerHTML=`<div class="wrap empty" style="padding-block:90px"><h1 style="font-size:2.8rem">${t('The order flow works')}</h1><p style="max-width:48ch">${t('This is a preview, so no order was placed and nothing was sent. Connecting a store backend makes this step real.')}</p><a class="btn" href="#shop">${t('Back to the collection')}</a></div>`;scrollTo(0,0)}}
  else app.innerHTML=home();
- closeOverlays();closeDD();keepF=false;scrollTo({top:0,behavior:'auto'});
+ closeOverlays();closeDD();keepF=false;if(!keep)scrollTo({top:0,behavior:'auto'});
 }
+/* Language */
+function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=AR_ON()?'rtl':'ltr';
+ $$('[data-i]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.textContent;e.textContent=t(e.dataset.en)});
+ $$('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+ $$('[data-ia]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ia)));
+ const b=$('#langBtn');b.textContent=AR_ON()?'English':'عربي';b.lang=AR_ON()?'en':'ar';b.setAttribute('aria-label',AR_ON()?'Switch to English':'التبديل إلى العربية');
+ updateCount();
+}
+$('#langBtn').onclick=()=>{lang=AR_ON()?'en':'ar';try{localStorage.setItem('elouve-lang',lang)}catch(e){}applyLang();const y=scrollY;keepF=true;route(true);scrollTo(0,y)};
 /* Bag drawer + mobile menu */
 let lastFocus;
 function closeOverlays(){overlays.innerHTML='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
-function bagHTML(){return `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Your bag"><header><h2>Your bag</h2><button class="icon-btn" data-close aria-label="Close bag"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
- ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(p.name)}</a><div class="small">${COLORS[l.c][0]} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="Decrease ${esc(p.name)}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="Increase ${esc(p.name)}">+</button></div><button class="linkbtn" data-rm="${i}">Remove</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
- <div class="totals tnum"><div class="grand"><span>Subtotal</span><span>${money(subtotal())}</span></div><p class="small">Delivery is added at checkout.</p></div><a class="btn" href="#checkout">Checkout</a>`
- :`<div class="lines"><p class="small">Nothing here yet. Your selections will appear in this bag.</p></div><a class="btn ghost" href="#shop">Shop the collection</a>`}</aside>`}
+function bagHTML(){return `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${t('Your bag')}"><header><h2>${t('Your bag')}</h2><button class="icon-btn" data-close aria-label="${t('Close bag')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+ ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(t(p.name))}</a><div class="small">${cn(l.c)} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="${t('Decrease quantity')}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="${t('Increase quantity')}">+</button></div><button class="linkbtn" data-rm="${i}">${t('Remove')}</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
+ <div class="totals tnum"><div class="grand"><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div><p class="small">${t('Delivery is added at checkout.')}</p></div><a class="btn" href="#checkout">${t('Checkout')}</a>`
+ :`<div class="lines"><p class="small">${t('Nothing here yet. Your selections will appear in this bag.')}</p></div><a class="btn ghost" href="#shop">${t('Shop the collection')}</a>`}</aside>`}
 function openBag(){lastFocus=lastFocus||document.activeElement;overlays.innerHTML=bagHTML();$('.drawer button',overlays).focus()}
-overlays.addEventListener('click',e=>{const t=e.target.closest('[data-close],[data-inc],[data-dec],[data-rm],[data-tog],a');if(!t)return;
- if(t.dataset.tog){const d=document.getElementById(t.dataset.tog),o=d.hidden;d.hidden=!o;t.setAttribute('aria-expanded',o);return}
- if(t.matches('a')){if(t.getAttribute('href')==='#'+location.hash.slice(1))closeOverlays();return}
- if(t.hasAttribute('data-close'))return closeOverlays();
- const d=t.dataset;if(d.inc)bag[+d.inc].q=Math.min(9,bag[+d.inc].q+1);if(d.dec){const l=bag[+d.dec];l.q--;if(l.q<1)bag.splice(+d.dec,1)}if(d.rm)bag.splice(+d.rm,1);save();overlays.innerHTML=bagHTML();
+overlays.addEventListener('click',e=>{const tg=e.target.closest('[data-close],[data-inc],[data-dec],[data-rm],[data-tog],a');if(!tg)return;
+ if(tg.dataset.tog){const d=document.getElementById(tg.dataset.tog),o=d.hidden;d.hidden=!o;tg.setAttribute('aria-expanded',o);return}
+ if(tg.matches('a')){if(tg.getAttribute('href')==='#'+location.hash.slice(1))closeOverlays();return}
+ if(tg.hasAttribute('data-close'))return closeOverlays();
+ const d=tg.dataset;if(d.inc)bag[+d.inc].q=Math.min(9,bag[+d.inc].q+1);if(d.dec){const l=bag[+d.dec];l.q--;if(l.q<1)bag.splice(+d.dec,1)}if(d.rm)bag.splice(+d.rm,1);save();overlays.innerHTML=bagHTML();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDD();if(overlays.innerHTML)closeOverlays()}});
 $('#cartBtn').onclick=openBag;
-$('#menuBtn').onclick=()=>{lastFocus=$('#menuBtn');overlays.innerHTML=`<nav class="mobile-nav" aria-label="Menu"><button class="icon-btn" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><a href="#">Home</a><a href="#shop">Shop</a><div class="msub"><a href="#summer-collection">Summer Collection</a><a href="#winter-collection">Winter Collection</a><a href="#on-sale">On Sale</a><a href="#new-arrivals">New Arrivals</a></div><a href="#about">About Elouve</a><a href="#contact">Contact</a><div class="mrow"><button class="mtoggle" data-tog="m-policies" aria-expanded="false" aria-controls="m-policies">Policies <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="msub" id="m-policies" hidden><a href="#exchange">Exchange &amp; Refund</a><a href="#shipping">Shipping &amp; Delivery</a><a href="#privacy">Privacy Policy</a></div></nav>`};
+$('#menuBtn').onclick=()=>{lastFocus=$('#menuBtn');overlays.innerHTML=`<nav class="mobile-nav" aria-label="${t('Menu')}"><button class="icon-btn" data-close aria-label="${t('Close menu')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><a href="#">${t('Home')}</a><a href="#shop">${t('Shop')}</a><div class="msub"><a href="#summer-collection">${t('Summer Collection')}</a><a href="#winter-collection">${t('Winter Collection')}</a><a href="#on-sale">${t('On Sale')}</a><a href="#new-arrivals">${t('New Arrivals')}</a></div><a href="#about">${t('About Elouve')}</a><a href="#contact">${t('Contact')}</a><div class="mrow"><button class="mtoggle" data-tog="m-policies" aria-expanded="false" aria-controls="m-policies">${t('Policies')} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="msub" id="m-policies" hidden><a href="#exchange">${t('Exchange & Refund')}</a><a href="#shipping">${t('Shipping & Delivery')}</a><a href="#privacy">${t('Privacy Policy')}</a></div></nav>`};
 $('#searchBtn').onclick=()=>{const s=$('#searchBar'),open=s.hidden;s.hidden=!open;$('#searchBtn').setAttribute('aria-expanded',open);if(open)$('#searchInput').focus()};
 $('#searchForm').onsubmit=e=>{e.preventDefault();Object.assign(F,{q:$('#searchInput').value.trim(),cat:'All',color:'All',col:'All',sale:false});keepF=true;$('#searchBar').hidden=true;$('#searchBtn').setAttribute('aria-expanded',false);if(location.hash==='#shop')route();else location.hash='shop'};
 $('#newsForm').onsubmit=e=>{e.preventDefault();toast('Preview only: this email was not saved.');e.target.reset()};
@@ -466,7 +538,7 @@ app.addEventListener('touchend',resumeMq,{passive:true});
 app.addEventListener('touchcancel',resumeMq,{passive:true});
 $$('#mainNav [data-tog]').forEach(b=>b.onclick=e=>{e.stopPropagation();const d=document.getElementById(b.dataset.tog),o=d.hidden;closeDD();d.hidden=!o;b.setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(!e.target.closest('.navgrp')||e.target.closest('.dd a'))closeDD()});
-addEventListener('hashchange',route);updateCount();route();
+addEventListener('hashchange',()=>route());applyLang();route();
 </script>
 
 </html>
