@@ -253,12 +253,21 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}.marquee-group[aria-hidden="true"]{display:none}.marquee{overflow-x:auto}.marquee-group{padding-right:0}}
 /* Best sellers panel */
-.bestpanel{background:linear-gradient(rgba(241,238,234,.62),rgba(241,238,234,.62)),#D5CFC4 url(img/story.webp) center/cover;color:var(--ink);clip-path:url(#best-wave);padding:clamp(74px,8vw,108px) clamp(26px,5vw,72px)}
-.pieces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);align-items:end}
-.piece{display:grid;place-items:center;text-decoration:none;aspect-ratio:4/5;padding:4px}
-.piece img{width:100%;height:100%;object-fit:contain;filter:url(#cutout) drop-shadow(0 14px 22px rgba(29,33,32,.18));transition:transform .35s ease}
-.piece:hover img,.piece:focus-visible img{transform:translateY(-8px) scale(1.04)}
-@media (max-width:860px){.pieces{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}}
+/* Best sellers: a fanned hand of three cards */
+.fan{display:flex;justify-content:center;align-items:flex-end;padding-block:clamp(20px,3vw,40px) clamp(18px,3vw,36px)}
+:root[dir="rtl"] .fan{direction:ltr}
+:root[dir="rtl"] .fan .pc{direction:rtl}
+.pc{--w:clamp(132px,21vw,272px);--rot:0deg;--y:0px;position:relative;flex:0 0 var(--w);width:var(--w);aspect-ratio:5/7;margin-inline:calc(var(--w)*-.13);background:#FBFAF7;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 40px rgba(29,33,32,.16),0 2px 6px rgba(29,33,32,.08);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;padding:clamp(9px,1.2vw,14px);text-decoration:none;color:var(--ink);transform-origin:50% 100%;transform:rotate(var(--rot)) translateY(var(--y));transition:transform .35s ease,box-shadow .35s ease}
+.pc:nth-child(1){--rot:-11deg;--y:12px;z-index:1}
+.pc:nth-child(2){--y:-10px;z-index:2}
+.pc:nth-child(3){--rot:11deg;--y:12px;z-index:1}
+.pc:hover,.pc:focus-visible{z-index:3;transform:rotate(var(--rot)) translateY(calc(var(--y) - 18px));box-shadow:0 26px 50px rgba(29,33,32,.22),0 2px 6px rgba(29,33,32,.08)}
+.pc .idx{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.pc img{width:100%;height:100%;min-height:0;object-fit:contain;filter:url(#cutout)}
+.pc .nm{font-family:var(--display);font-size:clamp(.85rem,1.35vw,1.15rem);line-height:1.2;text-align:center}
+.pc .pr{font-size:clamp(.72rem,1vw,.82rem);color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.pc:nth-child(1) .nm,.pc:nth-child(1) .pr{text-align:left;padding-right:16%}
+.pc:nth-child(3) .nm,.pc:nth-child(3) .pr{text-align:right;padding-left:16%}
 /* Soft corners */
 .btn,.stepper,.size span,.field input,.field select,.field textarea,.pay label,.notice,.toast{border-radius:var(--r-ctl)}
 .chip,.badge,.draft{border-radius:var(--r-pill)}
@@ -312,9 +321,6 @@ input[type=tel],input[type=email]{direction:ltr}
 
 <svg width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none" aria-hidden="true">
   <defs>
-    <clipPath id="best-wave" clipPathUnits="objectBoundingBox">
-      <path d="M 0.0350 0.0750 C 0.0573 0.0550, 0.1158 0.0205, 0.1600 0.0200 C 0.2042 0.0195, 0.2500 0.0728, 0.3000 0.0720 C 0.3500 0.0712, 0.4067 0.0157, 0.4600 0.0150 C 0.5133 0.0143, 0.5667 0.0675, 0.6200 0.0680 C 0.6733 0.0685, 0.7300 0.0202, 0.7800 0.0180 C 0.8300 0.0158, 0.8858 0.0347, 0.9200 0.0550 C 0.9542 0.0753, 0.9763 0.0892, 0.9850 0.1400 C 0.9937 0.1908, 0.9702 0.2867, 0.9720 0.3600 C 0.9738 0.4333, 0.9957 0.5100, 0.9960 0.5800 C 0.9963 0.6500, 0.9763 0.7250, 0.9740 0.7800 C 0.9717 0.8350, 0.9943 0.8792, 0.9820 0.9100 C 0.9697 0.9408, 0.9370 0.9625, 0.9000 0.9650 C 0.8630 0.9675, 0.8100 0.9222, 0.7600 0.9250 C 0.7100 0.9278, 0.6533 0.9812, 0.6000 0.9820 C 0.5467 0.9828, 0.4933 0.9295, 0.4400 0.9300 C 0.3867 0.9305, 0.3317 0.9842, 0.2800 0.9850 C 0.2283 0.9858, 0.1713 0.9458, 0.1300 0.9350 C 0.0887 0.9242, 0.0527 0.9525, 0.0320 0.9200 C 0.0113 0.8875, 0.0067 0.8067, 0.0060 0.7400 C 0.0053 0.6733, 0.0282 0.5933, 0.0280 0.5200 C 0.0278 0.4467, 0.0053 0.3633, 0.0050 0.3000 C 0.0047 0.2367, 0.0210 0.1775, 0.0260 0.1400 C 0.0310 0.1025, 0.0127 0.0950, 0.0350 0.0750 Z"/>
-    </clipPath>
     <filter id="cutout" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -3.6 -7.2 -1.2 10 -0.6"/>
     </filter>
@@ -437,7 +443,7 @@ const P=[
 ];
 const SEASON={'wide-trouser':'Summer','column-dress':'Summer','long-shirt':'Summer','bias-skirt':'Summer','shell-top':'Summer','pleated-trouser':'Summer','evening-dress':'Summer','soft-blazer':'Winter','wool-trouser':'Winter','wool-skirt':'Winter','knit-dress':'Winter'};
 P.forEach(p=>p.season=p.pre?'Upcoming':(SEASON[p.id]||'Summer'));
-const BEST=['column-dress','soft-blazer','wool-trouser','knit-dress'];
+const BEST=['soft-blazer','column-dress','wool-trouser'];
 P.forEach(p=>p.best=BEST.includes(p.id));
 const NEW=['soft-blazer','wool-trouser','wool-skirt','knit-dress'];
 P.forEach(p=>p.isNew=NEW.includes(p.id));
@@ -466,14 +472,14 @@ function toast(m){const e=$('#toast');e.textContent=t(m);e.hidden=false;clearTim
 const price=p=>`<div class="price">${p.was?`<s aria-label="${AR_ON()?'السعر قبل الخصم':'Was'} ${money(p.was)}">${money(p.was)}</s>`:''}<span>${money(p.price)}</span></div>`;
 const etaText=p=>AR_ON()?`يصل ${t(p.eta)}`:`Arrives ${p.eta}`;
 function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.pre?`<span class="badge pre">${t('Pre-order')}</span>`:p.soldOut?`<span class="badge out">${t('Sold out')}</span>`:p.was?`<span class="badge">${t('Sale')}</span>`:p.isNew?`<span class="badge">${t('New')}</span>`:''}<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt=""><img loading="${dup?'eager':'lazy'}" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></span><h3>${esc(t(p.name))}</h3>${price(p)}${p.pre?`<span class="eta">${etaText(p)}</span>`:''}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${cn(c)}"></span>`).join('')}</span></a>`}
-function piece(p){return `<a class="piece" href="#${p.id}" aria-label="${esc(t(p.name))}"><img loading="lazy" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></a>`}
+function pcard(p){return `<a class="pc" role="listitem" href="#${p.id}"><span class="idx">${t(p.cat)}</span><img loading="lazy" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"><span class="nm">${esc(t(p.name))}</span><span class="pr">${money(p.price)}</span></a>`}
 
 /* Views */
 function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
 return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink"><h1>${t('Clothes that outlast the season')}</h1><p>${t('Considered shapes in linen, poplin and satin, in colours that work together year after year.')}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
 <section class="block wrap"><div class="head"><div><h2>${t('Pre-order')}</h2><p class="sub">${t('Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.')}</p></div><a class="textlink" href="#pre-order">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Pre-order')}" tabindex="0">${P.filter(p=>p.pre).map(p=>card(p)).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
-<section class="block wrap"><div class="bestpanel"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="pieces" role="region" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).map(piece).join('')}</div></div></section>
+<section class="block wrap"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="fan" role="list" aria-label="${t('Best Sellers')}">${BEST.map(by).filter(p=>p&&!p.soldOut).slice(0,3).map(pcard).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>
 <section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${t('Less to choose, more to keep')}</h2><p>${t('Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.')}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>
 ${reviewsHTML()}`}
