@@ -296,6 +296,20 @@ footer.site{border-radius:var(--r) var(--r) 0 0}
 .starpick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .starpick input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:860px){.reviews .row .rcard{flex-basis:calc((100% - var(--g))/1.25)}}
+/* Size guide */
+.sglink{justify-self:start;font-size:.85rem;color:var(--ink);margin-top:2px}
+.sheet.wide{width:min(580px,calc(100% - 32px))}
+.sgwrap{overflow-x:auto}
+.sg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+.sg th,.sg td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.sg th{font-weight:500;font-size:.78rem;color:var(--muted)}
+.sg th:first-child,.sg td:first-child{text-align:start}
+.sg tr.sel td{background:var(--mist);font-weight:600}
+.sg tr.sel td:first-child{border-start-start-radius:8px;border-end-start-radius:8px}
+.sg tr.sel td:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
+.howto{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:.88rem;color:var(--muted)}
+.howto b{color:var(--ink);font-weight:500}
+@media (max-width:600px){.sheet.wide{width:100%}}
 /* Language */
 .lang-btn{background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 13px;min-height:32px;font-size:.8rem;font-weight:500;margin-inline-end:4px}
 .lang-btn:hover{border-color:var(--ink)}
@@ -400,6 +414,12 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
+'Size guide':'دليل المقاسات','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
+'Measurements in cm.':'المقاسات بالسنتيمتر.','Sample figures: replace them with your real size chart before launch.':'أرقام تجريبية: استبدلها بجدول مقاساتكم الحقيقي قبل الإطلاق.',
+'Your selected size is highlighted.':'المقاس الذي اخترته مميّز في الجدول.',
+'around the fullest part of the chest.':'حول أعرض جزء من الصدر.','around the narrowest part of the waist.':'حول أضيق جزء من الوسط.','around the widest part of the hips.':'حول أعرض جزء من الأرداف.',
+'from the top of the shoulder to the end of the sleeve.':'من أعلى الكتف حتى نهاية الكم.','across the back, from one shoulder seam to the other.':'عبر الظهر، من خياطة الكتف للأخرى.',
+'from the waistband to the hem.':'من الحزام حتى نهاية القطعة.','from the highest point of the shoulder to the hem.':'من أعلى نقطة في الكتف حتى نهاية القطعة.',
 'Reviews':'آراء العملاء','Write a review':'اكتب رأيك','Your review':'رأيك','Rating':'التقييم','Product':'المنتج','Publish review':'نشر الرأي',
 'These are sample reviews that show the layout. Replace them with real reviews from your customers before launch.':'هذه آراء تجريبية لعرض الشكل فقط. استبدلها بآراء عملائكم الحقيقية قبل الإطلاق.',
 'Sample review':'رأي تجريبي','Your review, visible only on this device':'رأيك، يظهر على هذا الجهاز فقط',
@@ -441,6 +461,15 @@ P.forEach(p=>p.best=BEST.includes(p.id));
 const NEW=['soft-blazer','wool-trouser','wool-skirt','knit-dress'];
 P.forEach(p=>p.isNew=NEW.includes(p.id));
 const SIZES=['XS','S','M','L','XL'];
+/* Sample size chart in cm, by category: replace with the real chart */
+const M={bust:[80,84,88,94,100],waist:[62,66,70,76,82],hip:[88,92,96,102,108],shoulder:[37,38,39,40.5,42]};
+const SIZE_CHART={
+ Trousers:{cols:['Waist','Hip','Length'],rows:[M.waist,M.hip,[104,105,106,107,108]],len:'from the waistband to the hem.'},
+ Skirts:{cols:['Waist','Hip','Length'],rows:[M.waist,M.hip,[92,93,94,95,96]],len:'from the waistband to the hem.'},
+ Dresses:{cols:['Bust','Waist','Hip','Length'],rows:[M.bust,M.waist,M.hip,[135,136,137,138,139]],len:'from the highest point of the shoulder to the hem.'},
+ Tops:{cols:['Bust','Shoulder','Length'],rows:[M.bust,M.shoulder,[64,65,66,67,68]],len:'from the highest point of the shoulder to the hem.'},
+ Outerwear:{cols:['Bust','Shoulder','Sleeve','Length'],rows:[M.bust,M.shoulder,[59,60,61,62,63],[72,73,74,75,76]],len:'from the highest point of the shoulder to the hem.'}
+};
 const REVIEWS=[
  {id:'wide-trouser',r:5,text:'The fit is exactly as described, and the linen got softer after the first wash.'},
  {id:'column-dress',r:5,text:'I wore it to a wedding, then to work the week after. It suits both.'},
@@ -505,7 +534,7 @@ function product(p){const isOut=s=>!p.pre&&(p.soldOut||p.soldSizes.includes(s));
  app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery"><img id="pdpMain" src="${img(p,st.c)}" alt=""><img id="pdpFabric" src="img/fabric-${st.c}.webp" alt=""></div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
- <fieldset><legend>${t('Size')}</legend><div class="opts">${SIZES.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div></fieldset>
+ <fieldset><legend>${t('Size')}</legend><div class="opts">${SIZES.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${SIZE_CHART[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</fieldset>
  <p class="prenote" id="preNote" hidden></p>
  <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
  <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
@@ -518,6 +547,7 @@ function product(p){const isOut=s=>!p.pre&&(p.soldOut||p.soldSizes.includes(s));
   add.textContent=pre?((p.pre||p.soldOut)?t('Pre-order'):t('Pre-order this size')):t('Add to bag');
   note.hidden=!pre;note.textContent=!pre?'':p.pre?(AR_ON()?`غير متوفر بعد، ومتوقع وصوله ${t(p.eta)}. احجز مقاسك وسنرسل لك رسالة عند وصوله.`:`Not in stock yet. Expected ${p.eta}. Reserve your size and we'll message you when it arrives.`):p.soldOut?(AR_ON()?'هذا الموديل نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This piece is sold out. Pre-order it and we'll message you when it's back.`):(AR_ON()?'هذا المقاس نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This size is sold out. Pre-order it and we'll message you when it's back.`)};
  $$('input[name=ps]').forEach(i=>i.onchange=()=>{st.s=i.value;sync()});sync();
+ const sg=$('#sgBtn');if(sg)sg.onclick=()=>openSizeGuide(p,st.s);
  $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);$('#qv').textContent=st.q};$('#qp').onclick=()=>{st.q=Math.min(9,st.q+1);$('#qv').textContent=st.q};
  const add=()=>{const l=bag.find(x=>x.id===p.id&&x.c===st.c&&x.s===st.s);if(l)l.q=Math.min(9,l.q+st.q);else bag.push({id:p.id,c:st.c,s:st.s,q:st.q});save()};
  $('#add').onclick=()=>{if(p.pre||isOut(st.s))openPre(p,st.c,st.s);else{add();openBag()}};$('#now').onclick=()=>{add();location.hash='checkout'};
@@ -579,6 +609,16 @@ function bagHTML(){return `<div class="scrim" data-close></div><aside class="dra
  ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(t(p.name))}</a><div class="small">${cn(l.c)} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="${t('Decrease quantity')}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="${t('Increase quantity')}">+</button></div><button class="linkbtn" data-rm="${i}">${t('Remove')}</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
  <div class="totals tnum"><div class="grand"><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div><p class="small">${t('Delivery is added at checkout.')}</p></div><a class="btn" href="#checkout">${t('Checkout')}</a>`
  :`<div class="lines"><p class="small">${t('Nothing here yet. Your selections will appear in this bag.')}</p></div><a class="btn ghost" href="#shop">${t('Shop the collection')}</a>`}</aside>`}
+function openSizeGuide(p,sel){lastFocus=document.activeElement;const ch=SIZE_CHART[p.cat];if(!ch)return;
+ const how={Bust:'around the fullest part of the chest.',Waist:'around the narrowest part of the waist.',Hip:'around the widest part of the hips.',Shoulder:'across the back, from one shoulder seam to the other.',Sleeve:'from the top of the shoulder to the end of the sleeve.',Length:ch.len};
+ overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet wide" role="dialog" aria-modal="true" aria-label="${t('Size guide')}"><header><div><h2>${t('Size guide')}</h2><p class="small">${esc(t(p.name))} · ${t(p.cat)}</p></div><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+ <p class="small">${t('Measurements in cm.')} ${t('Your selected size is highlighted.')} <span class="draft">${t('Sample')}</span></p>
+ <div class="sgwrap"><table class="sg"><thead><tr><th scope="col">${t('Size')}</th>${ch.cols.map(c=>`<th scope="col">${t(c)}</th>`).join('')}</tr></thead>
+ <tbody>${SIZES.map((s,i)=>`<tr class="${s===sel?'sel':''}"${s===sel?' aria-current="true"':''}><td>${s}</td>${ch.rows.map(r=>`<td>${r[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div style="display:grid;gap:8px"><h3 style="font-family:var(--body);font-size:.95rem;font-weight:500">${t('How to measure')}</h3><ul class="howto">${ch.cols.map(c=>`<li><b>${t(c)}:</b> ${t(how[c])}</li>`).join('')}</ul></div>
+ <p class="small">${t('Sample figures: replace them with your real size chart before launch.')}</p></div>`;
+ $('.sheet [data-close]',overlays).focus();
+}
 function openReview(){lastFocus=document.activeElement;const opts=P.filter(p=>!p.pre);
  overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('Write a review')}"><header><h2>${t('Write a review')}</h2><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
  <div id="revBody"><form class="form" id="revForm">
