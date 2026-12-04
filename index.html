@@ -130,12 +130,6 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .chip{background:none;border:1px solid var(--line);padding:6px 13px;font-size:.8rem}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,20px);margin-bottom:clamp(20px,3vw,32px)}
-.shape{position:relative;display:block;padding:0;border:0;background:var(--mist);aspect-ratio:5/6;overflow:hidden;text-align:start}
-.shape img{height:100%;object-fit:cover;transition:transform .8s}
-.shape:hover img{transform:scale(1.035)}
-.shape span{position:absolute;inset-inline-start:0;bottom:0;background:var(--paper);padding-block:6px 2px;padding-inline:0 14px;font-family:var(--display);font-size:clamp(1rem,2vw,1.6rem)}
-.shape[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:3px}
 .filters .end{margin-inline-start:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .filters select{background:none;border:0;border-bottom:1px solid var(--ink);padding:5px 2px;border-radius:0}
 .empty{padding-block:60px;text-align:center;display:grid;gap:16px;justify-items:center}
@@ -236,7 +230,6 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
   nav.main,.subnav{display:none}
   #menuBtn{display:inline-flex}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .shapes{grid-template-columns:repeat(3,minmax(0,1fr))}
   .row .card{flex-basis:calc((100% - var(--g))/2.3)}
   .marquee .card{width:calc((100cqi - var(--g))/2.3)}
   .hero{display:block}
@@ -271,9 +264,9 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
 /* Soft corners */
 .btn,.stepper,.size span,.field input,.field select,.field textarea,.pay label,.notice,.toast{border-radius:var(--r-ctl)}
 .chip,.badge,.draft{border-radius:var(--r-pill)}
-.hero-img,.hero-panel,.card .pic,.shape,.story img,.gallery img,.sum,.dd,.cat{border-radius:var(--r);overflow:hidden}
+.hero-img,.hero-panel,.card .pic,.story img,.gallery img,.sum,.dd,.cat{border-radius:var(--r);overflow:hidden}
 .sumline img,.cartline img{border-radius:8px}
-.shape span,.cat span{border-start-end-radius:var(--r-ctl)}
+.cat span{border-start-end-radius:var(--r-ctl)}
 .drawer{border-start-start-radius:var(--r);border-end-start-radius:var(--r)}
 footer.site{border-radius:var(--r) var(--r) 0 0}
 .stepper button{border-radius:var(--r-ctl)}
@@ -494,14 +487,11 @@ function fillReviews(){const mine=loadRev().slice().reverse();const all=[...mine
  $$('.reviews blockquote',app).forEach((q,i)=>q.textContent=AR_ON()?'«'+all[i]+'»':'“'+all[i]+'”');const b=$('#writeRev',app);if(b)b.onclick=openReview}
 
 const F={cat:'All',color:'All',col:'All',sale:false,sort:'featured',q:''};
-const SHAPES=[['Trousers','trouser-sand'],['Dresses','dress-clay'],['Tops','top-chalk'],['Skirts','skirt-olive'],['Outerwear','blazer-taupe']];
 const COLL={shop:{t:'The collection'},'summer-collection':{t:'Summer Collection',col:'Summer'},'winter-collection':{t:'Winter Collection',col:'Winter'},'on-sale':{t:'On Sale',sale:true},'new-arrivals':{t:'New Arrivals',col:'New'},'pre-order':{t:'Pre-order',col:'Pre'}};
 let curR='shop',lastShopR=null,keepF=false;
 function closeDD(){$$('#mainNav .dd').forEach(d=>d.hidden=true);$$('#mainNav [data-tog]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 function shop(){
 return `<div class="wrap"><div class="page-head"><h1>${F.q?(AR_ON()?`نتائج البحث عن “${esc(F.q)}”`:`Results for “${esc(F.q)}”`):t(COLL[curR].t)}</h1><p>${t('Sample products and prices, ready to swap for your real catalogue.')}</p></div>
-<span class="caps" style="display:block;margin-bottom:14px">${t('Shop by shape')}</span>
-<div class="shapes" role="group" aria-label="${t('Shop by shape')}">${SHAPES.map(([c,i])=>`<button class="shape" data-cat="${c}" aria-pressed="${F.cat===c}"><img loading="lazy" src="img/${i}.webp" alt=""><span>${t(c)}</span></button>`).join('')}</div>
 <div class="filters"><span class="small tnum" id="resultCount"></span><div class="end"><label class="small" for="sort">${t('Sort')} <select id="sort"><option value="featured">${t('Featured')}</option><option value="low">${t('Price, low to high')}</option><option value="high">${t('Price, high to low')}</option><option value="az">${t('A to Z')}</option></select></label></div></div>
 <div id="results" style="padding-bottom:clamp(56px,8vw,112px)"></div></div>`}
 function renderResults(){const q=F.q.toLowerCase();
@@ -563,7 +553,6 @@ function route(keep){const r=location.hash.slice(1);const p=by(r);const c=COLL[r
  document.title=p?t(p.name)+' | Elouve':(c&&r!=='shop'?t(c.t)+' | Elouve':'Elouve');
  if(p)product(p);
  else if(c){app.innerHTML=shop();$('#sort').value=F.sort;renderResults();
-   $$('.shape').forEach(b=>b.onclick=()=>{F.cat=F.cat===b.dataset.cat?'All':b.dataset.cat;$$('.shape').forEach(x=>x.setAttribute('aria-pressed',F.cat===x.dataset.cat));renderResults()});
    $('#sort').onchange=e=>{F.sort=e.target.value;renderResults()};}
  else if(r==='about')app.innerHTML=about();
  else if(r==='shipping')app.innerHTML=shipping();
