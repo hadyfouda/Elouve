@@ -53,7 +53,7 @@ header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;backgroun
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:14px}
 .bar .left{display:flex;margin-inline-start:-10px}
 .bar .right{display:flex;justify-content:flex-end;align-items:center;margin-inline-end:-10px}
-.logo{display:block;width:clamp(116px,12vw,158px)}
+.logo{display:block;width:clamp(116px,12vw,158px);height:auto}
 nav.main{display:flex;justify-content:center;gap:clamp(20px,3vw,44px);padding-bottom:13px}
 nav.main a{text-decoration:none;font-size:.75rem;letter-spacing:.17em;text-transform:uppercase;padding:4px 0;border-bottom:1px solid transparent}
 nav.main a:hover,nav.main a[aria-current="page"]{border-bottom-color:var(--ink)}
@@ -214,7 +214,7 @@ details p{padding-top:9px;color:var(--muted);font-size:.92rem}
 /* Footer */
 footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6vw,80px) 28px}
 .fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 2fr;gap:36px}
-.fgrid img{width:150px;filter:brightness(0) invert(.94)}
+.fgrid img{width:150px;height:auto;filter:brightness(0) invert(.94)}
 .fgrid a{display:block;text-decoration:none;padding:3px 0;font-size:.92rem}
 .fgrid a:hover{text-decoration:underline}
 .fgrid .caps{color:var(--on-ink-muted);margin-bottom:10px;display:block}
@@ -341,7 +341,7 @@ input[type=tel],input[type=email]{direction:ltr}
         <button class="icon-btn" id="menuBtn" data-ia="Open menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
         <button class="icon-btn" id="searchBtn" data-ia="Search" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
       </div>
-      <a href="#" data-ia="Elouve home" aria-label="Elouve home"><img class="logo" src="img/logo.png" alt="Elouve"></a>
+      <a href="#" data-ia="Elouve home" aria-label="Elouve home"><img class="logo" src="img/logo.png" width="320" height="92" alt="Elouve"></a>
       <div class="right"><button class="lang-btn" id="langBtn" lang="ar" aria-label="التبديل إلى العربية">عربي</button><button class="icon-btn" id="cartBtn" aria-label="Open bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count tnum" id="cartCount" hidden>0</span></button></div>
     </div>
     <nav class="main" id="mainNav" data-ia="Main" aria-label="Main">
@@ -359,7 +359,7 @@ input[type=tel],input[type=email]{direction:ltr}
 <footer class="site on-ink">
   <div class="wrap">
     <div class="fgrid">
-      <div><img src="img/logo.png" alt="Elouve"><p class="tag" data-i>The Art of Timeless Elegance</p></div>
+      <div><img src="img/logo.png" width="320" height="92" loading="lazy" alt="Elouve"><p class="tag" data-i>The Art of Timeless Elegance</p></div>
       <div><span class="caps" data-i>Explore</span><a href="#shop" data-i>Shop</a><a href="#pre-order" data-i>Pre-order</a><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a><a href="#about" data-i>About Elouve</a><a href="#contact" data-i>Contact</a></div>
       <div><span class="caps" data-i>Policies</span><a href="#exchange" data-i>Exchange &amp; Refund</a><a href="#shipping" data-i>Shipping &amp; Delivery</a><a href="#privacy" data-i>Privacy Policy</a></div>
       <div><span class="caps" data-i>First to know</span><p data-i>New pieces and private sales, by email.</p>
