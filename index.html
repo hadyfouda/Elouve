@@ -674,11 +674,13 @@ let mq=null;
 function initMarquee(){if(mq){cancelAnimationFrame(mq.raf);mq.off();mq=null}
  const el=$('.marquee',app);if(!el)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const st={raf:0,pos:0,last:0,hover:false,touch:false,drag:null,moved:false,resumeAt:0};
+ const st={raf:0,pos:0,last:0,hover:false,touch:false,drag:null,moved:false,resumeAt:0,vis:true};
  const half=()=>{const g=el.querySelector('.marquee-group');return g?g.offsetWidth:0};
  const speed=()=>innerWidth<860?38:52;
  const later=ms=>st.resumeAt=performance.now()+ms;
- const tick=now=>{const dt=st.last?Math.min(now-st.last,50)/1000:0;st.last=now;
+ // The loop sleeps while the strip is off-screen or the tab is hidden, and never runs with reduced motion.
+ const tick=now=>{if(!st.vis||document.hidden){st.raf=0;st.last=0;return}
+  const dt=st.last?Math.min(now-st.last,50)/1000:0;st.last=now;
   if(Math.abs(el.scrollLeft-st.pos)>2)st.pos=el.scrollLeft;
   const busy=st.hover||st.touch||st.drag||el.contains(document.activeElement)||now<st.resumeAt||document.hidden;
   const h=half();
@@ -705,7 +707,10 @@ function initMarquee(){if(mq){cancelAnimationFrame(mq.raf);mq.off();mq=null}
  const up=()=>{if(!st.drag)return;st.drag=null;el.classList.remove('dragging');later(1500)};
  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
  offs.push(()=>removeEventListener('pointermove',move),()=>removeEventListener('pointerup',up),()=>removeEventListener('pointercancel',up));
- st.off=()=>offs.forEach(f=>f());mq=st;st.raf=requestAnimationFrame(tick);
+ const wake=()=>{if(!reduce&&!st.raf&&st.vis&&!document.hidden){st.last=0;st.raf=requestAnimationFrame(tick)}};
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{st.vis=es[es.length-1].isIntersecting;wake()});io.observe(el);offs.push(()=>io.disconnect())}
+ document.addEventListener('visibilitychange',wake);offs.push(()=>document.removeEventListener('visibilitychange',wake));
+ st.off=()=>offs.forEach(f=>f());mq=st;wake();
 }
 $$('#mainNav [data-tog]').forEach(b=>b.onclick=e=>{e.stopPropagation();const d=document.getElementById(b.dataset.tog),o=d.hidden;closeDD();d.hidden=!o;b.setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(!e.target.closest('.navgrp')||e.target.closest('.dd a'))closeDD()});
