@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}#app{min-height:100vh;min-height:100svh}</style>
 <title>Elouve</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F4F1EC'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%231D2120'%3EE%3C/text%3E%3C/svg%3E">
+<script>/* Home only: start the hero download before the app script builds the page. */
+if(!location.hash||location.hash==='#'){const l=document.createElement('link');l.rel='preload';l.as='image';l.href='img/hero.webp';l.setAttribute('imagesrcset','img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero.webp 1500w');l.setAttribute('imagesizes','(max-width:860px) 100vw, min(75vw,1140px)');l.setAttribute('fetchpriority','high');document.head.appendChild(l)}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.gstatic.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
 /* Layout: a calm rail of tall 4:5 garments on the logo's paper; one ink panel overlaps the hero. Square corners throughout, single brand theme. */
 :root{
@@ -313,8 +318,8 @@ footer.site{border-radius:var(--r) var(--r) 0 0}
 /* Language */
 .lang-btn{background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 13px;min-height:32px;font-size:.8rem;font-weight:500;margin-inline-end:4px}
 .lang-btn:hover{border-color:var(--ink)}
-.lang-btn:lang(ar){font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
-.lang-btn:lang(en){font-family:"Hanken Grotesk",Arial,sans-serif}
+.lang-btn:lang(ar){font-family:Tahoma,"Segoe UI",sans-serif}
+.lang-btn:lang(en){font-family:"Segoe UI",Arial,sans-serif}
 :root[lang="ar"]{--display:"Amiri","Noto Naskh Arabic",Georgia,serif;--body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
 :root[lang="ar"] body *{letter-spacing:normal!important}
 :root[lang="ar"] h1,:root[lang="ar"] h2,:root[lang="ar"] h3{line-height:1.35}
@@ -498,7 +503,7 @@ function pcard(p){return `<a class="pc" role="listitem" href="#${p.id}"><span cl
 
 /* Views */
 function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
-return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink"><h1>${t('Clothes that outlast the season')}</h1><p>${t('Considered shapes in linen, poplin and satin, in colours that work together year after year.')}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
+return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero.webp 1500w" sizes="(max-width:860px) 100vw, min(75vw,1140px)" fetchpriority="high" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink"><h1>${t('Clothes that outlast the season')}</h1><p>${t('Considered shapes in linen, poplin and satin, in colours that work together year after year.')}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
 <section class="block wrap"><div class="head"><div><h2>${t('Pre-order')}</h2><p class="sub">${t('Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.')}</p></div><a class="textlink" href="#pre-order">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Pre-order')}" tabindex="0">${P.filter(p=>p.pre).map(p=>card(p)).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
 <section class="block wrap"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="fan" role="list" aria-label="${t('Best Sellers')}">${BEST.map(by).filter(p=>p&&!p.soldOut).slice(0,3).map(pcard).join('')}</div></section>
@@ -531,7 +536,7 @@ function renderResults(){const q=F.q.toLowerCase();
  const c=$('#clearF');if(c)c.onclick=()=>{Object.assign(F,{cat:'All',color:'All',sale:false,q:''});route()};
 }
 function product(p){const isOut=s=>!p.pre&&(p.soldOut||p.soldSizes.includes(s));const st={c:p.colors[0],s:SIZES.find(s=>!isOut(s))||'M',q:1};
- app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery"><img id="pdpMain" src="${img(p,st.c)}" alt=""><img id="pdpFabric" src="img/fabric-${st.c}.webp" alt=""></div>
+ app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery"><img id="pdpMain" src="${img(p,st.c)}" fetchpriority="high" alt=""><img id="pdpFabric" src="img/fabric-${st.c}.webp" alt=""></div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
  <fieldset><legend>${t('Size')}</legend><div class="opts">${SIZES.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${SIZE_CHART[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</fieldset>
