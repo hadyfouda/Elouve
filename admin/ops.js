@@ -429,11 +429,37 @@ async function moneyView(){
  catch(e){return failed(el,e)}if(!el.isConnected)return;
  if(sub==='vaults')vaultsPart(el);if(sub==='staff')staffPart(el);if(sub==='report')reportPart(el)}
 
+/* Total spent: money that actually left the vaults for running the brand — expenses, supplier and
+   workshop payments, workshop extras, salaries and advances. Transfers between vaults, owner withdrawals,
+   customer refunds and balance corrections are not counted. */
+const SPEND_KINDS={expense:'مصاريف',supplier:'دفعات موردين وورش',workshop:'مصاريف تشغيلات',salary:'مرتبات',advance:'سلف موظفين'};
+let spendPeriod='month';
+function spendRange(k){const t=todayISO(),y=+t.slice(0,4),m=+t.slice(5,7),f=(yy,mm)=>`${yy}-${String(mm).padStart(2,'0')}-01`;
+ if(k==='month')return [f(y,m),null];if(k==='last')return m===1?[f(y-1,12),f(y,1)]:[f(y,m-1),f(y,m)];if(k==='year')return [`${y}-01-01`,null];return [null,null]}
+async function spendBox(box){
+ const periods=[['month','الشهر ده'],['last','الشهر اللي فات'],['year','السنة دي'],['all','من الأول']];
+ box.innerHTML=`<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">إجمالي المصروفات</h2><b class="tnum" id="spT" style="font-size:1.35rem">…</b></div>
+  <div class="chips" style="margin:10px 0;flex-wrap:wrap;overflow:visible">${periods.map(([k,l])=>`<button class="chip" data-sp="${k}" aria-pressed="${k===spendPeriod}">${l}</button>`).join('')}</div>
+  <div class="tot" id="spL"></div><p class="small muted" style="margin:8px 0 0">اللي خرج فعلًا من الخزن على الشغل. التحويل بين الخزن وسحب المالك ورد فلوس العملاء مش محسوبين.</p></div>`;
+ $$('[data-sp]',box).forEach(b=>b.onclick=()=>{spendPeriod=b.dataset.sp;spendBox(box)});
+ const [from,to]=spendRange(spendPeriod);
+ let q=sb.from('money_moves').select('kind,category,amount').in('kind',Object.keys(SPEND_KINDS)).lt('amount',0);
+ if(from)q=q.gte('happened_on',from);if(to)q=q.lt('happened_on',to);
+ const {data,error}=await q.limit(10000);if(!box.isConnected)return;
+ if(error){$('#spT',box).textContent='';$('#spL',box).innerHTML=`<p class="err">${esc(opsErr(error))}</p>`;return}
+ const by={},cat={};let total=0;
+ (data||[]).forEach(m=>{const v=-N(m.amount);total+=v;by[m.kind]=(by[m.kind]||0)+v;if(m.kind==='expense'){const c=m.category||'other';cat[c]=(cat[c]||0)+v}});
+ $('#spT',box).textContent=money(Math.round(total*100)/100);
+ $('#spL',box).innerHTML=total?Object.keys(SPEND_KINDS).filter(k=>by[k]).map(k=>`<div><span>${SPEND_KINDS[k]}</span><span class="tnum">${money(Math.round(by[k]*100)/100)}</span></div>`+
+   (k==='expense'?Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="small muted" style="padding-inline-start:12px"><span>${EXP_CAT[c]||c}</span><span class="tnum">${money(Math.round(v*100)/100)}</span></div>`).join(''):'')).join('')
+  :'<div class="small muted"><span>مفيش مصروفات في الفترة دي</span></div>'}
+
 let vaultFilter=0;
 function vaultsPart(el){
  const vname=id=>(O.vaults.find(v=>v.id===id)||{}).name||'';
  const moves=O.moves.filter(m=>!vaultFilter||m.vault_id===vaultFilter);
  el.innerHTML=`<div class="kpis">${O.vaults.filter(v=>v.active).map(v=>`<button class="kpi" data-v="${v.id}" style="text-align:start;cursor:pointer${vaultFilter===v.id?';outline:2px solid var(--ink)':''}"><b class="tnum" style="color:${+v.balance<0?'var(--bad)':'inherit'}">${money(v.balance)}</b><span>${esc(v.name)}</span></button>`).join('')}</div>
+ <div id="spBox"></div>
  <div class="row" style="margin:12px 0"><button class="btn" id="mExp">+ مصروف</button><button class="btn ghost" id="mTr">تحويل بين خزن</button><button class="btn ghost" id="mOwn">فلوس داخلة / طالعة</button><button class="btn ghost" id="mVault">+ خزنة</button></div>
  <p class="small muted">فلوس الأوردرات بتدخل لوحدها: الدفع عند الاستلام لما الأوردر يتسلّم، والتحويلات لما تأكد إنها وصلت. دفعات الموردين والمرتبات بتتسجل من صفحاتها.</p>
  <div class="row" style="justify-content:space-between;margin-top:6px"><h2 style="margin:8px 0">${vaultFilter?'حركات '+esc(vname(vaultFilter)):'آخر الحركات'}</h2>${vaultFilter?`<button class="btn small ghost" id="vEdit">تعديل الخزنة</button>`:''}</div>
@@ -441,7 +467,7 @@ function vaultsPart(el){
  <div class="card"><div class="items">${moves.map(m=>`<div class="item" data-mv="${m.id}"><span>${MOVE_AR[m.kind]}${m.kind==='expense'&&m.category?' · '+(EXP_CAT[m.category]||m.category):''}${m.note?` <span class="small muted">· ${esc(m.note)}</span>`:''}<br><span class="small muted">${fmtDay(m.happened_on)} · ${esc(vname(m.vault_id))}</span>${DELETABLE.includes(m.kind)?` <button class="btn small ghost" data-del="${m.id}" style="min-height:26px;padding:0 8px;font-size:.75rem">مسح</button>`:''}<span data-ask></span></span><b class="tnum" style="color:${+m.amount<0?'var(--bad)':'var(--ok)'}">${+m.amount<0?'−':'+'} ${money(Math.abs(m.amount))}</b></div>`).join('')||'<p class="small muted">مفيش حركات لسه</p>'}</div></div>`;
  $$('[data-v]',el).forEach(b=>b.onclick=()=>{vaultFilter=vaultFilter===+b.dataset.v?0:+b.dataset.v;vaultsPart(el)});
  if($('#vAll'))$('#vAll').onclick=()=>{vaultFilter=0;vaultsPart(el)};if($('#vEdit'))$('#vEdit').onclick=()=>openVault(O.vaults.find(v=>v.id===vaultFilter));
- $('#mExp').onclick=openExpense;$('#mTr').onclick=openTransfer;$('#mOwn').onclick=openOwnerMoney;$('#mVault').onclick=()=>openVault(null);
+ spendBox($('#spBox',el));$('#mExp').onclick=openExpense;$('#mTr').onclick=openTransfer;$('#mOwn').onclick=openOwnerMoney;$('#mVault').onclick=()=>openVault(null);
  $$('[data-del]',el).forEach(b=>b.onclick=()=>{const m=O.moves.find(x=>x.id===+b.dataset.del),a=b.parentElement.querySelector('[data-ask]');
   a.innerHTML=`<div class="confirm" style="margin-top:6px"><span>تمسح الحركة دي؟${m.kind==='transfer'?' (التحويل هيتمسح من الخزنتين)':''}</span><div class="row"><button class="btn small bad">امسح</button><button class="btn small ghost">لأ</button></div></div>`;
   const [y,n]=$$('button',a);n.onclick=()=>a.innerHTML='';y.onclick=async()=>{if(await act(y,null,()=>rpc('owner_delete_move',{p_id:m.id}),'اتمسحت'))moneyView()}})}
