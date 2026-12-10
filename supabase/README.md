@@ -24,3 +24,19 @@ publishable key in `index.html`; that key can only do what is listed below.
 Each one checks its input (prices, sold-out sizes, governorate, codes, phone, a limit
 of 5 orders per phone per 10 minutes). The pricing logic lives in the `private` schema,
 which the site cannot reach.
+
+## Management app (`/admin/`)
+
+https://hadyfouda.github.io/Elouve/admin/ (installable on Android and iPhone from the browser menu).
+
+| Role | Can do |
+|---|---|
+| `owner` | Everything: orders, transfer confirmation, sales figures, prices and sold-out sizes, delivery fees, discount codes, team. |
+| `staff` | Orders (see, move status, notes) and the pre-order list. No sales totals, prices, codes, transfer confirmation or team. |
+
+These rules are enforced by the database (`staff` table, RLS policies, column grants and the
+`admin_*` functions), not only by the screens.
+
+Adding people: an owner adds an email on the Team page. If that email already has an
+account it joins at once; otherwise it joins as soon as that account is created
+(`staff_invites` + trigger `on_auth_user_created_claim_invite`).
