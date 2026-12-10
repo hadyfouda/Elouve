@@ -608,7 +608,9 @@ function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=AR_ON()?
  const b=$('#langBtn');b.textContent=AR_ON()?'English':'عربي';b.lang=AR_ON()?'en':'ar';b.setAttribute('aria-label',AR_ON()?'Switch to English':'التبديل إلى العربية');
  updateCount();
 }
-$('#langBtn').onclick=()=>{lang=AR_ON()?'en':'ar';try{localStorage.setItem('elouve-lang',lang)}catch(e){}applyLang();const y=scrollY;keepF=true;route(true);scrollTo(0,y)};
+// Read the scroll position before changing anything: reading it after applyLang() forces an extra layout.
+$('#langBtn').onclick=()=>{const y=scrollY;lang=AR_ON()?'en':'ar';try{localStorage.setItem('elouve-lang',lang)}catch(e){}applyLang();keepF=true;route(true);
+ if(scrollY!==y){const h=document.documentElement.style;h.scrollBehavior='auto';scrollTo(0,y);h.scrollBehavior=''}};
 /* Bag drawer + mobile menu */
 let lastFocus;
 function closeOverlays(){overlays.innerHTML='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
