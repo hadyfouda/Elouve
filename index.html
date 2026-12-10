@@ -214,6 +214,7 @@ details p{padding-top:9px;color:var(--muted);font-size:.92rem}
 .totals{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:13px}
 .totals div{display:flex;justify-content:space-between;gap:12px}
 .totals .grand{font-weight:600;font-size:1.05rem}
+.err{color:#9b2c2c;font-size:.88rem;margin:0}.err:empty{display:none}#coTotals.busy{opacity:.55;transition:opacity .2s}
 .coupon{display:grid;gap:6px}.cprow{display:flex;gap:8px}.cprow input{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);padding:10px 12px;text-transform:uppercase;letter-spacing:.06em;border-radius:var(--r-ctl)}.cprow input:focus{border-color:var(--ink);outline:0}.cprow .btn{min-height:44px;padding:0 18px}#cpMsg:empty{display:none}
 .ordno{font-family:var(--display);font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:.04em;margin:0}
 .ordcard{border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2.4vw,24px);display:grid;gap:16px}
@@ -468,34 +469,47 @@ const AR={
 'Simple, well made and easy to style. I ended up ordering it in two colours.':'بسيط ومتقن وسهل التنسيق. انتهى بي الأمر بطلبه بلونين.',
 'The Maxi Skirt':'الجيبة الماكسي','A floor-length skirt with deep pleats that open as you walk.':'جيبة طويلة حتى الأرض بكسرات عميقة تنفتح مع المشي.','Heavy satin. Dry clean only.':'ساتان ثقيل. تنظيف جاف فقط.',
 'Discount code':'كود الخصم','Apply':'تطبيق','Discount':'الخصم','Choose your governorate':'اختر المحافظة','Free':'مجاني','Free delivery':'توصيل مجاني','Total':'الإجمالي','This code is not valid':'هذا الكود غير صالح','This code has expired':'انتهت صلاحية هذا الكود','Minimum order for this code is':'الحد الأدنى للطلب لهذا الكود','Code applied':'تم تطبيق الكود','Thank you':'شكرًا','Your order number':'رقم طلبك','Keep this number to track your order.':'احتفظ بهذا الرقم لتتبّع طلبك.','Preview: this order was saved on this device only and was not sent to the store yet.':'نسخة تجريبية: الطلب محفوظ على هذا الجهاز فقط ولم يُرسل إلى المتجر بعد.','Track your order':'تتبّع طلبك','Order number':'رقم الطلب','Track':'تتبّع','Order received':'تم استلام الطلب','Preparing':'جارٍ التجهيز','Shipped':'تم الشحن','Delivered':'تم التوصيل','Orders on this device':'الطلبات من هذا الجهاز','Placed on':'بتاريخ','pieces':'قطعة','Delivery to':'التوصيل إلى','We couldn\'t find an order with this number and mobile on this device.':'لم نجد طلبًا بهذا الرقم ورقم الموبايل على هذا الجهاز.','Live tracking from any device starts once the store system is connected. For now, orders placed on this device appear here.':'التتبّع من أي جهاز سيعمل بعد ربط نظام المتجر. حاليًا تظهر هنا الطلبات التي تمت من هذا الجهاز.','Area':'المنطقة','Fee':'المصاريف','Days':'المدة (أيام)','Free delivery on orders of':'توصيل مجاني للطلبات من','or more':'فأكثر',
-'Vodafone Cash':'فودافون كاش','Card, once a payment provider is connected':'بطاقة، بعد ربط بوابة دفع','Send the total by InstaPay to':'حوّل الإجمالي عن طريق إنستاباي إلى','Send the total by Vodafone Cash to':'حوّل الإجمالي على فودافون كاش إلى','Copy':'نسخ','Copied':'تم النسخ','The store’s payment details will appear here soon.':'ستظهر بيانات الدفع الخاصة بالمتجر هنا قريبًا.','Pay in the InstaPay app':'ادفع من تطبيق إنستاباي','Amount':'المبلغ','Your InstaPay address or mobile':'عنوان إنستاباي أو رقم الموبايل الذي حوّلت منه','The wallet number you sent from':'رقم المحفظة الذي حوّلت منه','Transaction reference (optional)':'رقم العملية (اختياري)','We confirm your order once the transfer arrives.':'سنؤكد طلبك فور وصول التحويل.','awaiting transfer confirmation':'في انتظار تأكيد التحويل','Card':'بطاقة'
+'Vodafone Cash':'فودافون كاش','Card, once a payment provider is connected':'بطاقة، بعد ربط بوابة دفع','Send the total by InstaPay to':'حوّل الإجمالي عن طريق إنستاباي إلى','Send the total by Vodafone Cash to':'حوّل الإجمالي على فودافون كاش إلى','Copy':'نسخ','Copied':'تم النسخ','The store’s payment details will appear here soon.':'ستظهر بيانات الدفع الخاصة بالمتجر هنا قريبًا.','Pay in the InstaPay app':'ادفع من تطبيق إنستاباي','Amount':'المبلغ','Your InstaPay address or mobile':'عنوان إنستاباي أو رقم الموبايل الذي حوّلت منه','The wallet number you sent from':'رقم المحفظة الذي حوّلت منه','Transaction reference (optional)':'رقم العملية (اختياري)','We confirm your order once the transfer arrives.':'سنؤكد طلبك فور وصول التحويل.','awaiting transfer confirmation':'في انتظار تأكيد التحويل','Card':'بطاقة',
+'We couldn’t reach the store. Check your connection and try again.':'تعذّر الاتصال بالمتجر. تأكد من الإنترنت وحاول مرة أخرى.','This size has just sold out.':'نفد هذا المقاس للتو.','One of the pieces is available for pre-order only.':'إحدى القطع متاحة للطلب المسبق فقط.','One of the pieces is no longer available. Please check your bag.':'إحدى القطع لم تعد متاحة. راجع الحقيبة من فضلك.','Too many requests from this number. Please wait a few minutes.':'طلبات كثيرة من هذا الرقم. انتظر بضع دقائق من فضلك.','Please check the mobile number.':'راجع رقم الموبايل من فضلك.','Enter the number or address you sent the transfer from.':'اكتب الرقم أو العنوان الذي حوّلت منه.','Please check your details and try again.':'راجع بياناتك وحاول مرة أخرى.','Something went wrong. Please try again.':'حدث خطأ. حاول مرة أخرى.','This code has reached its limit':'وصل هذا الكود إلى الحد الأقصى للاستخدام','This code needs a larger order':'هذا الكود يحتاج طلبًا أكبر','Sending your order…':'جارٍ إرسال الطلب…','This order was cancelled.':'تم إلغاء هذا الطلب.','This order was returned.':'تم إرجاع هذا الطلب.','transfer received':'تم استلام التحويل','Use the order number and the mobile number you ordered with.':'استخدم رقم الطلب ورقم الموبايل الذي طلبت به.','We couldn\'t find an order with this number and mobile.':'لم نجد طلبًا بهذا الرقم ورقم الموبايل.'
 };
 const GOV=['Cairo','Giza','Alexandria','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','North Sinai','South Sinai','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh'];
 const GOV_AR=['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
-/* ---- Delivery fees in EGP, by zone. Edit the numbers and lists here. ---- */
-const SHIP_ZONES=[
- {en:'Cairo & Giza',ar:'القاهرة والجيزة',fee:60,days:'1–2',gov:['Cairo','Giza']},
- {en:'Alexandria, Delta & Canal',ar:'الإسكندرية والدلتا والقناة',fee:75,days:'2–3',gov:['Alexandria','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez']},
- {en:'Upper Egypt',ar:'الصعيد',fee:90,days:'3–5',gov:['Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan']},
- {en:'Remote governorates',ar:'المحافظات البعيدة',fee:120,days:'4–7',gov:['North Sinai','South Sinai','Red Sea','New Valley','Matrouh']}];
-const FREE_SHIP_OVER=0; // 0 = off. For example 3000 = free delivery on orders of LE 3,000 or more.
-const zoneOf=g=>SHIP_ZONES.find(z=>z.gov.includes(g));
-const deliveryFee=(g,sub)=>{const z=zoneOf(g);if(!z)return null;return FREE_SHIP_OVER&&sub>=FREE_SHIP_OVER?0:z.fee};
-/* ---- Discount codes. They are visible in the page source, so use public promo codes only.
-   type: 'percent' (value = %), 'fixed' (value = LE off), 'ship' (free delivery). min = minimum order in LE.
-   until = last day 'YYYY-MM-DD', or '' for no end date. ---- */
-const COUPONS={
- 'WELCOME10':{type:'percent',value:10,min:0,until:''},
- 'ELOUVE200':{type:'fixed',value:200,min:2000,until:''},
- 'FREESHIP':{type:'ship',min:1500,until:''}};
+/* ---- Store backend (Supabase). The publishable key is meant to be public: the database only lets
+   the site read prices and delivery fees, and place or track orders through functions that check
+   everything. Delivery fees, discount codes and prices are edited in the Supabase dashboard. ---- */
+const API={url:'https://awnvpamrvyzfbwjlwnro.supabase.co',key:'sb_publishable_qGdNhgLeMNkGxtUBprpaRQ_Ha9Brd9L'};
+async function api(path,body){
+ const r=await fetch(API.url+path,{method:body?'POST':'GET',headers:{apikey:API.key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+ if(!r.ok){const e=new Error((j&&j.message)||('HTTP '+r.status));e.status=r.status;throw e}return j}
+const rpc=(fn,args)=>api('/rest/v1/rpc/'+fn,args);
+let ZONES=null,FREE_OVER=0;
+const loadZones=()=>ZONES?Promise.resolve(ZONES):Promise.all([api('/rest/v1/shipping_zones?select=name_en,name_ar,fee,days,governorates&order=sort'),api('/rest/v1/store_settings?select=free_shipping_over')])
+ .then(([z,st])=>{ZONES=z||[];FREE_OVER=(st&&st[0]&&st[0].free_shipping_over)||0;return ZONES});
+// Turns a database error code into a sentence for the customer.
+function errText(e){const m=String((e&&e.message)||'');
+ if(e instanceof TypeError||/Failed to fetch|NetworkError|Load failed/i.test(m))return t('We couldn’t reach the store. Check your connection and try again.');
+ const so=m.match(/^sold_out:([^:]+):(.+)$/);if(so){const pr=by(so[1]);return (pr?t(pr.name)+' '+so[2]+': ':'')+t('This size has just sold out.')}
+ if(/^preorder_only/.test(m))return t('One of the pieces is available for pre-order only.');
+ if(/^unknown_product|^bad_color/.test(m))return t('One of the pieces is no longer available. Please check your bag.');
+ if(/^coupon_/.test(m))return t(CP_ERR[m.slice(7)]||'This code is not valid');
+ if(/^too_many/.test(m))return t('Too many requests from this number. Please wait a few minutes.');
+ if(/^bad_phone/.test(m))return t('Please check the mobile number.');
+ if(/^missing_pay_from/.test(m))return t('Enter the number or address you sent the transfer from.');
+ if(/^bad_|^unknown_governorate/.test(m))return t('Please check your details and try again.');
+ return t('Something went wrong. Please try again.')}
+const CP_ERR={invalid:'This code is not valid',expired:'This code has expired',used_up:'This code has reached its limit',min:'This code needs a larger order'};
+// Prices, sale prices, sold-out sizes and pre-order flags follow the database, so a change there shows on the site.
+function syncCatalogue(){api('/rest/v1/products?select=id,price,compare_at_price,sold_out_sizes,is_preorder').then(rows=>{
+ if(!Array.isArray(rows))return;let ch=false;const m=new Map(rows.map(r=>[r.id,r]));
+ P.forEach(p=>{const r=m.get(p.id);if(!r)return;const so=r.sold_out_sizes||[],all=SIZES.every(z=>so.includes(z)),was=r.compare_at_price||undefined,ss=all?[]:so;
+  if(p.price!==r.price||p.was!==was||!!p.pre!==r.is_preorder||!!p.soldOut!==all||JSON.stringify(p.soldSizes||[])!==JSON.stringify(ss)){p.price=r.price;p.was=was;p.pre=r.is_preorder;p.soldOut=all;p.soldSizes=ss;ch=true}});
+ if(!ch)return;updateCount();const h=location.hash.slice(1);if(h==='checkout')requote();else if(h!=='track'&&!overlays.innerHTML){keepF=true;route(true)}}).catch(()=>{})}
 /* ---- Transfer payments (InstaPay, Vodafone Cash). Fill in the store's details.
    Until a value is set, checkout says the details are coming soon instead of showing a number. ---- */
 const PAY_INFO={
  instapay:{address:'',link:''},   // address: e.g. name@instapay   link: the InstaPay payment link (https://ipn.eg/...)
  vodafone:{number:''}};           // the Vodafone Cash wallet number
-function couponCheck(code,sub){const c=COUPONS[code];if(!c)return{err:'This code is not valid'};
- if(c.until&&Date.now()>new Date(c.until+'T23:59:59').getTime())return{err:'This code has expired'};
- if(sub<(c.min||0))return{err:'min',min:c.min};return{c}}
 let lang='en';try{if(localStorage.getItem('elouve-lang')==='ar')lang='ar'}catch(e){}
 const t=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
 const AR_ON=()=>lang==='ar';
@@ -623,20 +637,25 @@ function product(p){const isOut=s=>!p.pre&&(p.soldOut||p.soldSizes.includes(s));
 }
 const PAY_LABEL={cod:'Cash on delivery',instapay:'InstaPay',vodafone:'Vodafone Cash',card:'Card'};
 const STEPS=['Order received','Preparing','Shipped','Delivered'],STEP_KEY=['received','preparing','shipped','delivered'];
-function orderCard(o){const k=Math.max(0,STEP_KEY.indexOf(o.status)),n=o.items.reduce((a,l)=>a+l.q,0);
- return `<article class="ordcard"><div class="ordhead"><div><span class="caps">${t('Order number')}</span><p class="ordno tnum">${esc(o.no)}</p></div><div class="small tnum">${t('Placed on')} ${new Date(o.date).toLocaleDateString(AR_ON()?'ar-EG-u-nu-latn':'en-GB')}<br>${n} ${t('pieces')} · ${money(o.total)}</div></div>
- <ol class="steps">${STEPS.map((x,i)=>`<li class="${i<=k?'done':''}${i===k?' now':''}"><span></span>${t(x)}</li>`).join('')}</ol>
- <p class="small">${t('Payment')}: ${t(PAY_LABEL[o.pay]||'Cash on delivery')}${o.payStatus==='awaiting'?' · '+t('awaiting transfer confirmation'):''}<br>${t('Delivery to')}: ${esc(o.city)}${o.gov?(AR_ON()?'، '+esc(GOV_AR[GOV.indexOf(o.gov)]||o.gov):', '+esc(o.gov)):''}</p></article>`}
+function orderCard(o){const k=Math.max(0,STEP_KEY.indexOf(o.status)),n=(o.items||[]).reduce((a,l)=>a+(+l.q||0),0),stopped=o.status==='cancelled'||o.status==='returned';
+ return `<article class="ordcard" data-no="${esc(o.no)}"><div class="ordhead"><div><span class="caps">${t('Order number')}</span><p class="ordno tnum">${esc(o.no)}</p></div><div class="small tnum">${t('Placed on')} ${new Date(o.date).toLocaleDateString(AR_ON()?'ar-EG-u-nu-latn':'en-GB')}<br>${n} ${t('pieces')} · ${money(o.total)}</div></div>
+ ${stopped?`<p class="notice">${t(o.status==='cancelled'?'This order was cancelled.':'This order was returned.')}</p>`:`<ol class="steps">${STEPS.map((x,i)=>`<li class="${i<=k?'done':''}${i===k?' now':''}"><span></span>${t(x)}</li>`).join('')}</ol>`}
+ <p class="small">${t('Payment')}: ${t(PAY_LABEL[o.pay]||'Cash on delivery')}${o.payStatus==='awaiting'?' · '+t('awaiting transfer confirmation'):o.payStatus==='confirmed'?' · '+t('transfer received'):''}<br>${t('Delivery to')}: ${esc(o.city||'')}${o.gov?(AR_ON()?'، '+esc(GOV_AR[GOV.indexOf(o.gov)]||o.gov):', '+esc(o.gov)):''}</p></article>`}
+const fromServer=r=>({no:r.order_no,date:r.created_at,status:r.status,pay:r.payment_method,payStatus:r.payment_status,total:r.total,city:r.city,gov:r.governorate,items:r.items});
 function track(){const all=loadOrders(),last=all[0];
  return `<div class="wrap"><div class="page-head"><h1>${t('Track your order')}</h1></div><div class="prose" style="gap:22px">
- <form class="form" id="trForm"><div class="row"><div class="field"><label for="trNo">${t('Order number')}</label><input id="trNo" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EL261210-1234" value="${last?esc(last.no):''}"></div><div class="field"><label for="trPh">${t('Mobile number')}</label><input id="trPh" type="tel" required pattern="[0-9+ ]{4,15}" autocomplete="tel"></div></div><button class="btn">${t('Track')}</button></form>
+ <form class="form" id="trForm"><div class="row"><div class="field"><label for="trNo">${t('Order number')}</label><input id="trNo" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EL261210-1234" value="${last?esc(last.no):''}"></div><div class="field"><label for="trPh">${t('Mobile number')}</label><input id="trPh" type="tel" required pattern="[0-9+ ]{10,16}" autocomplete="tel" value="${last&&last.phone?esc(last.phone):''}"></div></div><button class="btn">${t('Track')}</button></form>
  <div id="trOut" role="status"></div>
- <p class="notice">${t('Live tracking from any device starts once the store system is connected. For now, orders placed on this device appear here.')}</p>
- ${all.length?`<h2>${t('Orders on this device')}</h2>${all.map(orderCard).join('')}`:''}</div></div>`}
-function bindTrack(){const f=$('#trForm');if(!f)return;f.onsubmit=e=>{e.preventDefault();
- const no=$('#trNo').value.trim().toUpperCase(),ph=$('#trPh').value.replace(/\D/g,'');
- const o=loadOrders().find(x=>x.no===no&&ph.length>=4&&(x.phone.endsWith(ph)||ph.endsWith(x.phone)));
- $('#trOut').innerHTML=o?orderCard(o):`<p class="notice">${t("We couldn't find an order with this number and mobile on this device.")}</p>`}}
+ <p class="small">${t('Use the order number and the mobile number you ordered with.')}</p>
+ ${all.length?`<h2>${t('Orders on this device')}</h2><div id="myOrders">${all.map(orderCard).join('')}</div>`:''}</div></div>`}
+function bindTrack(){const f=$('#trForm');if(!f)return;
+ f.onsubmit=async e=>{e.preventDefault();const out=$('#trOut'),btn=f.querySelector('button');btn.disabled=true;
+  try{const r=await rpc('track_order',{p_order_no:$('#trNo').value.trim(),p_phone:$('#trPh').value});
+   out.innerHTML=r?orderCard(fromServer(r)):`<p class="notice">${t("We couldn't find an order with this number and mobile.")}</p>`}
+  catch(x){out.innerHTML=`<p class="notice">${esc(errText(x))}</p>`}finally{btn.disabled=false}};
+ // Refresh the status of orders placed on this device.
+ loadOrders().slice(0,6).forEach(o=>{if(!o.phone)return;rpc('track_order',{p_order_no:o.no,p_phone:o.phone}).then(r=>{if(!r)return;
+  const card=document.querySelector(`#myOrders .ordcard[data-no="${CSS.escape(o.no)}"]`);if(card)card.outerHTML=orderCard(fromServer(r))}).catch(()=>{})})}
 const page=(h,body)=>`<div class="wrap"><div class="page-head"><h1>${h}</h1></div><div class="prose">${body}</div></div>`;
 const about=()=>AR_ON()
  ?page('عن Elouve',`<p><span class="draft">مسودة</span></p><p>بدأت Elouve بفكرة بسيطة: الخزانة تكون في أفضل حالاتها عندما تبقى كل قطعة فيها لسنوات.</p><p>نصمم عددًا قليلًا من القصّات، ونختار خامات تتحمّل الاستخدام اليومي، ونجعل ألواننا قريبة من بعضها حتى تتناسق كل القطع معًا.</p><p>استبدل هذا النص بقصتكم: من أسس Elouve، وأين تُصنع القطع، وما الذي يهمكم.</p>`)
@@ -644,7 +663,9 @@ const about=()=>AR_ON()
 const exchange=()=>AR_ON()
  ?page('الاستبدال والاسترجاع',`<p><span class="draft">قالب، وليس سياستكم</span></p><p>املأ النقاط بين الأقواس بشروطكم الفعلية قبل الإطلاق.</p><h2>الاستبدال</h2><p>يمكن استبدال القطع خلال [عدد] أيام من الاستلام، بشرط ألا تكون مستخدمة وأن تكون بالتيكت.</p><h2>الاسترجاع</h2><p>يتم رد المبلغ [الطريقة والمدة] بعد استلام القطعة وفحصها.</p><h2>قطع لا يمكن استبدالها</h2><p>[اذكر القطع غير القابلة للاستبدال، مثل قطع التخفيضات أو الملابس الداخلية.]</p><h2>مصاريف التوصيل</h2><p>[من يتحمل مصاريف التوصيل عند الاستبدال أو الاسترجاع.]</p>`)
  :page('Exchange &amp; Refund',`<p><span class="draft">Template, not your policy</span></p><p>Fill in the bracketed points with your actual terms before launch.</p><h2>Exchanges</h2><p>Items can be exchanged within [number] days of delivery, unworn and with tags attached.</p><h2>Refunds</h2><p>Refunds are issued [how and when] once the item has been received and checked.</p><h2>Items we can't accept</h2><p>[List any final-sale items, such as sale pieces or underwear.]</p><h2>Delivery costs</h2><p>[Who pays for delivery on an exchange or a return.]</p>`);
-const shipTable=()=>`<div class="tablewrap"><table class="shiptab"><thead><tr><th>${t('Area')}</th><th>${t('Fee')}</th><th>${t('Days')}</th></tr></thead><tbody>${SHIP_ZONES.map(z=>`<tr><td>${AR_ON()?z.ar:z.en}<div class="small">${z.gov.map(g=>AR_ON()?GOV_AR[GOV.indexOf(g)]:g).join(AR_ON()?'، ':', ')}</div></td><td class="tnum">${money(z.fee)}</td><td class="tnum">${z.days}</td></tr>`).join('')}</tbody></table></div>${FREE_SHIP_OVER?`<p>${t('Free delivery on orders of')} ${money(FREE_SHIP_OVER)} ${t('or more')}.</p>`:''}`;
+const shipTable=()=>`<div id="shipTable">${ZONES?shipRows():`<p class="small">…</p>`}</div>`;
+const shipRows=()=>`<div class="tablewrap"><table class="shiptab"><thead><tr><th>${t('Area')}</th><th>${t('Fee')}</th><th>${t('Days')}</th></tr></thead><tbody>${ZONES.map(z=>`<tr><td>${esc(AR_ON()?z.name_ar:z.name_en)}<div class="small">${z.governorates.map(g=>AR_ON()?GOV_AR[GOV.indexOf(g)]||g:g).join(AR_ON()?'، ':', ')}</div></td><td class="tnum">${money(z.fee)}</td><td class="tnum">${esc(z.days||'')}</td></tr>`).join('')}</tbody></table></div>${FREE_OVER?`<p>${t('Free delivery on orders of')} ${money(FREE_OVER)} ${t('or more')}.</p>`:''}`;
+const fillShipTable=()=>loadZones().then(()=>{const el=$('#shipTable');if(el)el.innerHTML=shipRows()}).catch(e=>{const el=$('#shipTable');if(el)el.innerHTML=`<p class="small">${esc(errText(e))}</p>`});
 const shipping=()=>AR_ON()
  ?page('الشحن والتوصيل',`<p><span class="draft">قالب، وليس سياستكم</span></p><h2>مناطق التوصيل</h2><p>[اذكر المحافظات التي توصّلون إليها.]</p><h2>مدة التوصيل</h2><p>[المدة المعتادة للقاهرة والجيزة، ولباقي المحافظات.]</p><h2>مصاريف التوصيل</h2>${shipTable()}<h2>تتبّع الطلب</h2><p>تابع طلبك برقم الطلب ورقم الموبايل من صفحة <a href="#track">تتبّع طلبك</a>.</p>`)
  :page('Shipping &amp; Delivery',`<p><span class="draft">Template, not your policy</span></p><h2>Delivery areas</h2><p>[List the governorates you deliver to.]</p><h2>Delivery time</h2><p>[Typical days for Cairo and Giza, and for other governorates.]</p><h2>Delivery fees</h2>${shipTable()}<h2>Tracking</h2><p>Follow your order with its number and your mobile on the <a href="#track">Track your order</a> page.</p>`);
@@ -654,27 +675,31 @@ const privacy=()=>AR_ON()
 const contact=()=>`<div class="wrap"><div class="page-head"><h1>${t('Contact')}</h1><p>${t('Questions on sizing, orders or anything else.')}</p></div><div class="twoc"><form class="form" id="contactForm"><div class="field"><label for="cn">${t('Name')}</label><input id="cn" required autocomplete="name"></div><div class="field"><label for="ce">${t('Email or phone')}</label><input id="ce" required></div><div class="field"><label for="cm">${t('Message')}</label><textarea id="cm" rows="5" required></textarea></div><button class="btn" style="justify-self:start">${t('Send message')}</button></form>
 <div style="display:grid;gap:14px;align-content:start">${AR_ON()?'<p><span class="draft">أضف بياناتكم</span></p><p>واتساب: [الرقم]</p><p>البريد الإلكتروني: [العنوان]</p><p>إنستجرام: [الحساب]</p><p>مواعيد العمل: [الأيام والساعات]</p>':'<p><span class="draft">Add your details</span></p><p>WhatsApp: [number]</p><p>Email: [address]</p><p>Instagram: [handle]</p><p>Hours: [days and times]</p>'}</div></div></div>`;
 function checkout(){if(!bag.length)return `<div class="wrap empty" style="padding-block:90px"><h1 style="font-size:2.6rem">${t('Your bag is empty')}</h1><a class="btn" href="#shop">${t('Shop the collection')}</a></div>`;
- return `<div class="wrap"><div class="page-head"><h1>${t('Checkout')}</h1></div><div class="twoc"><form class="form" id="coForm"><div class="notice">${t("Preview only. Placing an order here won't send it anywhere until a store backend is connected.")}</div>
+ return `<div class="wrap"><div class="page-head"><h1>${t('Checkout')}</h1></div><div class="twoc"><form class="form" id="coForm">
  <div class="row"><div class="field"><label for="fn">${t('Full name')}</label><input id="fn" required autocomplete="name"></div><div class="field"><label for="ph">${t('Mobile number')}</label><input id="ph" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel"></div></div>
  <div class="field"><label for="ad">${t('Address')}</label><input id="ad" required autocomplete="street-address"></div>
  <div class="row"><div class="field"><label for="gv">${t('Governorate')}</label><select id="gv" required><option value="">${t('Choose')}</option>${GOV.map((g,i)=>`<option value="${g}">${AR_ON()?GOV_AR[i]:g}</option>`).join('')}</select></div><div class="field"><label for="ct">${t('City or area')}</label><input id="ct" required></div></div>
  <fieldset><legend>${t('Payment')}</legend><div class="pay"><label><input type="radio" name="pay" value="cod" id="payCod" checked> ${t('Cash on delivery')}</label><label><input type="radio" name="pay" value="instapay"> InstaPay ${AR_ON()?'(إنستاباي)':''}</label><label><input type="radio" name="pay" value="vodafone"> ${t('Vodafone Cash')}</label><label class="off"><input type="radio" name="pay" value="card" disabled> ${t('Card, once a payment provider is connected')}</label></div><div id="payInfo"></div></fieldset>
- <button class="btn">${t('Place order')}</button></form>
+ <p class="err" id="coErr" role="alert"></p><button class="btn">${t('Place order')}</button></form>
  <aside class="sum" aria-label="${t('Order summary')}"><span class="caps">${t('Your order')}</span>${bag.map(l=>{const p=by(l.id);return `<div class="sumline"><img src="${img(p,l.c)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(l.c)} / ${l.s} / ${t('Qty')} ${l.q}</div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}<div class="coupon"><label class="small" for="cpIn">${t('Discount code')}</label><div class="cprow"><input id="cpIn" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(coupon)}"><button type="button" class="btn ghost" id="cpBtn">${t('Apply')}</button></div><p class="small" id="cpMsg" role="status"></p></div><div class="totals tnum" id="coTotals"></div></aside></div></div>`}
-// Works out the order's money from the bag, the chosen governorate and the applied code.
-function coMath(){const sub=subtotal(),g=($('#gv')||{}).value||'',fee=g?deliveryFee(g,sub):null;
- let cp=null,err=null;if(coupon){const r=couponCheck(coupon,sub);if(r.c)cp=r.c;else err=r}
- const d1=!cp?0:cp.type==='percent'?Math.round(sub*cp.value/100):cp.type==='fixed'?Math.min(cp.value,sub):0;
- const d2=cp&&cp.type==='ship'&&fee!=null?fee:0;
- return{sub,gov:g,fee,d1,d2,cp,err,total:sub-d1+(fee==null?0:fee-d2)}}
-function renderTotals(){const m=coMath(),el=$('#coTotals');if(!el)return m;
- const msg=$('#cpMsg');if(msg)msg.textContent=!coupon?'':m.err?(m.err.err==='min'?t('Minimum order for this code is')+' '+money(m.err.min):t(m.err.err)):t('Code applied')+': '+coupon;
- el.innerHTML=`<div><span>${t('Subtotal')}</span><span>${money(m.sub)}</span></div>`+
-  (m.d1?`<div><span>${t('Discount')} (${esc(coupon)})</span><span>− ${money(m.d1)}</span></div>`:'')+
-  `<div${m.fee==null?' class="small"':''}><span>${t('Delivery')}</span><span>${m.fee==null?t('Choose your governorate'):(m.fee-m.d2)===0?t('Free'):money(m.fee)}</span></div>`+
-  (m.d2?`<div><span>${t('Free delivery')} (${esc(coupon)})</span><span>− ${money(m.d2)}</span></div>`:'')+
-  `<div class="grand"><span>${t(m.fee==null?'Total before delivery':'Total')}</span><span>${money(m.total)}</span></div>`;
- const amt=$('#payAmt');if(amt)amt.textContent=money(m.total)+(m.fee==null?' + '+t('Delivery'):'');return m}
+// The server prices the order; Q holds its latest quote for this checkout.
+let Q=null,qSeq=0;
+const coItems=()=>bag.map(l=>({id:l.id,c:l.c,s:l.s,q:l.q}));
+function requote(){const el=$('#coTotals');if(!el)return Promise.resolve(null);const seq=++qSeq;el.classList.add('busy');
+ return rpc('quote_order',{p_items:coItems(),p_governorate:($('#gv')||{}).value||null,p_coupon:coupon||null})
+  .then(q=>{if(seq===qSeq){Q=q;renderTotals()}return q})
+  .catch(e=>{if(seq===qSeq){Q=null;renderTotals(errText(e))}return null})
+  .finally(()=>{if(seq===qSeq)el.classList.remove('busy')})}
+function renderTotals(err){const el=$('#coTotals');if(!el)return;const m=Q,msg=$('#cpMsg'),amt=$('#payAmt');
+ if(!m){el.innerHTML=`<div><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div>`+(err?`<p class="err">${esc(err)}</p>`:`<div class="small"><span>${t('Delivery')}</span><span>…</span></div>`);if(amt)amt.textContent='…';return}
+ if(msg)msg.textContent=!m.coupon?'':m.coupon_ok?t('Code applied')+': '+m.coupon:m.coupon_error==='min'?t('Minimum order for this code is')+' '+money(m.coupon_min):t(CP_ERR[m.coupon_error]||'This code is not valid');
+ const fee=m.delivery_fee;
+ el.innerHTML=`<div><span>${t('Subtotal')}</span><span>${money(m.subtotal)}</span></div>`+
+  (m.discount?`<div><span>${t('Discount')} (${esc(m.coupon)})</span><span>− ${money(m.discount)}</span></div>`:'')+
+  `<div${fee==null?' class="small"':''}><span>${t('Delivery')}</span><span>${fee==null?t('Choose your governorate'):(fee-m.delivery_discount)===0?t('Free'):money(fee)}</span></div>`+
+  (m.delivery_discount?`<div><span>${t('Free delivery')} (${esc(m.coupon)})</span><span>− ${money(m.delivery_discount)}</span></div>`:'')+
+  `<div class="grand"><span>${t(fee==null?'Total before delivery':'Total')}</span><span>${money(m.total)}</span></div>`;
+ if(amt)amt.textContent=money(m.total)+(fee==null?' + '+t('Delivery'):'')}
 const payMethod=()=>(document.querySelector('#coForm input[name=pay]:checked')||{}).value||'cod';
 // Shows where to send the money and asks who sent it, for InstaPay and Vodafone Cash.
 function renderPayInfo(){const el=$('#payInfo');if(!el)return;const v=payMethod();
@@ -688,18 +713,25 @@ function renderPayInfo(){const el=$('#payInfo');if(!el)return;const v=payMethod(
  <p class="small">${t('We confirm your order once the transfer arrives.')}</p></div>`;
  const c=$('#payCopy');if(c)c.onclick=()=>{const done=()=>toast('Copied');try{navigator.clipboard.writeText(dest).then(done,()=>{})}catch(e){}};
  renderTotals()}
-function bindCheckout(){const f=$('#coForm');if(!f)return;renderTotals();
- $('#gv').onchange=renderTotals;
+function bindCheckout(){const f=$('#coForm');if(!f)return;Q=null;renderTotals();requote();
+ $('#gv').onchange=requote;
  $$('#coForm input[name=pay]').forEach(r=>r.onchange=renderPayInfo);
- const apply=()=>{setCoupon($('#cpIn').value.trim().toUpperCase());$('#cpIn').value=coupon;const m=renderTotals();if(coupon&&m.err&&m.err.err!=='min')setCoupon('')};
+ const apply=()=>{setCoupon($('#cpIn').value.trim().toUpperCase());$('#cpIn').value=coupon;
+  requote().then(q=>{if(q&&q.coupon&&!q.coupon_ok&&q.coupon_error!=='min')setCoupon('')})};
  $('#cpBtn').onclick=apply;$('#cpIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}};
- f.onsubmit=e=>{e.preventDefault();const m=renderTotals();
-  const d=new Date(),no='EL'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000));
-  const order={no,date:d.toISOString(),status:'received',name:$('#fn').value.trim(),phone:$('#ph').value.replace(/\D/g,''),address:$('#ad').value.trim(),gov:m.gov,city:$('#ct').value.trim(),
-   pay:payMethod(),payFrom:($('#payFrom')||{}).value?$('#payFrom').value.trim():'',payRef:($('#payRef')||{}).value?$('#payRef').value.trim():'',payStatus:payMethod()==='cod'?'cod':'awaiting',items:bag.map(l=>({id:l.id,c:l.c,s:l.s,q:l.q,price:by(l.id).price})),sub:m.sub,discount:m.d1+m.d2,code:m.cp?coupon:'',delivery:m.fee||0,total:m.total};
-  const all=loadOrders();all.unshift(order);try{localStorage.setItem('elouve-orders',JSON.stringify(all.slice(0,20)))}catch(e){}
-  bag=[];save();setCoupon('');
-  app.innerHTML=`<div class="wrap empty" style="padding-block:80px"><span class="caps">${t('Thank you')}, ${esc(order.name.split(' ')[0])}</span><h1 style="font-size:2.4rem">${t('Your order number')}</h1><p class="ordno tnum">${no}</p><p style="max-width:48ch">${t('Keep this number to track your order.')} ${t('Total')}: <strong class="tnum">${money(order.total)}</strong></p>${order.payStatus==='awaiting'?`<p style="max-width:48ch">${t('We confirm your order once the transfer arrives.')}</p>`:''}<p class="notice" style="max-width:52ch">${t('Preview: this order was saved on this device only and was not sent to the store yet.')}</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#track">${t('Track your order')}</a><a class="btn ghost" href="#shop">${t('Back to the collection')}</a></div></div>`;scrollTo(0,0)}}
+ f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector(':scope > button.btn'),err=$('#coErr');if(btn.disabled)return;
+  const label=btn.textContent;btn.disabled=true;btn.textContent=t('Sending your order…');err.textContent='';
+  const pay=payMethod(),phone=$('#ph').value.replace(/\D/g,''),items=coItems();
+  try{
+   const r=await rpc('place_order',{p:{name:$('#fn').value.trim(),phone,address:$('#ad').value.trim(),governorate:$('#gv').value,city:$('#ct').value.trim(),
+    payment_method:pay,pay_from:($('#payFrom')||{}).value||null,pay_ref:($('#payRef')||{}).value||null,coupon:coupon||null,lang,items}});
+   const order={no:r.order_no,phone,date:new Date().toISOString(),status:'received',pay,payStatus:r.payment_status,total:r.total,city:$('#ct').value.trim(),gov:$('#gv').value,items};
+   const all=loadOrders().filter(o=>o.no!==order.no);all.unshift(order);try{localStorage.setItem('elouve-orders',JSON.stringify(all.slice(0,20)))}catch(x){}
+   bag=[];save();setCoupon('');
+   app.innerHTML=`<div class="wrap empty" style="padding-block:80px"><span class="caps">${t('Thank you')}, ${esc($('#fn').value.trim().split(' ')[0])}</span><h1 style="font-size:2.4rem">${t('Your order number')}</h1><p class="ordno tnum">${esc(order.no)}</p><p style="max-width:48ch">${t('Keep this number to track your order.')} ${t('Total')}: <strong class="tnum">${money(order.total)}</strong></p>${order.payStatus==='awaiting'?`<p style="max-width:48ch">${t('We confirm your order once the transfer arrives.')}</p>`:''}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#track">${t('Track your order')}</a><a class="btn ghost" href="#shop">${t('Back to the collection')}</a></div></div>`;scrollTo(0,0);
+  }catch(x){err.textContent=errText(x);btn.disabled=false;btn.textContent=label;
+   if(/^coupon_/.test(x.message||'')){setCoupon('');$('#cpIn').value=''}
+   if(/^(coupon_|sold_out|preorder_only|unknown_product)/.test(x.message||''))requote()}}}
 function route(keep){const r=location.hash.slice(1);const p=by(r);const c=COLL[r];
  if(c){if(!keepF&&r!==lastShopR)Object.assign(F,{cat:'All',color:'All',col:'All',sale:false,q:''});F.col=c.col||'All';if(c.sale)F.sale=true;curR=r;lastShopR=r}
  const g=(p||c)?'shop':(['exchange','shipping','privacy'].includes(r)?'policies':r);
@@ -710,7 +742,7 @@ function route(keep){const r=location.hash.slice(1);const p=by(r);const c=COLL[r
  else if(c){app.innerHTML=shop();$('#sort').value=F.sort;renderResults();
    $('#sort').onchange=e=>{F.sort=e.target.value;renderResults()};}
  else if(r==='about')app.innerHTML=about();
- else if(r==='shipping')app.innerHTML=shipping();
+ else if(r==='shipping'){app.innerHTML=shipping();fillShipTable()}
  else if(r==='privacy')app.innerHTML=privacy();
  else if(r==='exchange')app.innerHTML=exchange();
  else if(r==='contact'){app.innerHTML=contact();$('#contactForm').onsubmit=e=>{e.preventDefault();toast('Preview only: this message was not sent.')}}
@@ -771,11 +803,13 @@ function openPre(p,c,s){lastFocus=document.activeElement;
  <div id="preBody"><form class="form" id="preForm"><p class="lede">${t('We\'ll message you on WhatsApp as soon as this piece is available, so you can order it.')}</p>
  <div class="field"><label for="pn">${t('Name')}</label><input id="pn" required autocomplete="name"></div>
  <div class="field"><label for="pp">${t('WhatsApp number')}</label><input id="pp" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
- <button class="btn">${t('Notify me when it\'s available')}</button><p class="small">${t('Preview only: no message will be sent until a store backend is connected.')}</p></form></div></div>`;
+ <p class="err" id="preErr" role="alert"></p><button class="btn">${t('Notify me when it\'s available')}</button></form></div></div>`;
  $('#pn',overlays).focus();
- $('#preForm',overlays).onsubmit=e=>{e.preventDefault();const name=$('#pn').value.trim(),phone=$('#pp').value.trim();
+ $('#preForm',overlays).onsubmit=async e=>{e.preventDefault();const name=$('#pn').value.trim(),phone=$('#pp').value.trim(),btn=$('#preForm button',overlays);
+  btn.disabled=true;$('#preErr').textContent='';
+  try{await rpc('request_preorder',{p:{id:p.id,c,s,name,whatsapp:phone,lang}})}catch(x){$('#preErr').textContent=errText(x);btn.disabled=false;return}
   try{const l=JSON.parse(localStorage.getItem('elouve-preorders')||'[]');l.push({id:p.id,c,s,name,phone,at:Date.now()});localStorage.setItem('elouve-preorders',JSON.stringify(l))}catch(err){}
-  $('#preBody').innerHTML=`<div class="done"><h3 style="font-family:var(--display);font-weight:400;font-size:1.5rem">${t('You\'re on the list')}</h3><p></p><p class="small">${t('Preview only: no message will be sent until a store backend is connected.')}</p><button class="btn" data-close>${t('Done')}</button></div>`;
+  $('#preBody').innerHTML=`<div class="done"><h3 style="font-family:var(--display);font-weight:400;font-size:1.5rem">${t('You\'re on the list')}</h3><p></p><button class="btn" data-close>${t('Done')}</button></div>`;
   $('#preBody p').textContent=AR_ON()?`سنرسل رسالة إلى ${phone} عند توفر ${t(p.name)} مقاس ${s}.`:`We'll message ${phone} when ${p.name} in size ${s} is available.`;
   $('#preBody .btn').focus()};
 }
@@ -842,7 +876,7 @@ function initMarquee(){if(mq){cancelAnimationFrame(mq.raf);mq.off();mq=null}
 }
 $$('#mainNav [data-tog]').forEach(b=>b.onclick=e=>{e.stopPropagation();const d=document.getElementById(b.dataset.tog),o=d.hidden;closeDD();d.hidden=!o;b.setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(!e.target.closest('.navgrp')||e.target.closest('.dd a'))closeDD()});
-addEventListener('hashchange',()=>route());applyLang();route();
+addEventListener('hashchange',()=>route());applyLang();route();syncCatalogue();
 </script>
 
 </html>
