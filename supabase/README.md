@@ -107,3 +107,8 @@ prices and photos.
 ## Payment details (InstaPay, Vodafone Cash)
 - Written by the owner in the admin: More → بيانات الدفع. Stored in `store_settings` (`instapay_address`, `instapay_link`, `vodafone_number`); the database checks the formats (link must be https, wallet number 01xxxxxxxxx).
 - The site reads them at checkout. A method whose details are empty is hidden from customers, and `place_order` refuses it (`pay_unavailable`), so nobody can pay to a missing number. Staff-entered orders are not affected.
+
+## Admin speed
+- Orders in the app: every open order, every transfer waiting for confirmation, and the last 60 days. After the first load only orders that changed are downloaded (`updated_at`), with a full reload every 15 minutes. The search box also searches older orders on the server.
+- Live updates: `orders` is in the `supabase_realtime` publication (inserts and updates only); row-level security means only the team receives them. A minute-by-minute check runs only if the live connection drops.
+- Product photos are always saved as WebP. Safari can't make WebP itself, so `admin/vendor/` holds the jSquash WebP encoder (Apache-2.0, loaded only when Safari adds a photo); JPEG is the fallback.

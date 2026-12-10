@@ -70,8 +70,10 @@ const delBtn=(label,attrs='')=>`<button type="button" class="btn small bad" ${at
 
 /* ---------------- owner home ---------------- */
 async function ownerHome(){
- const el=loadingInto(`أهلاً ${esc((S.me.name||'').split(' ')[0])}`);let d;
- try{d=await loadVaults()}catch(e){return failed(el,e)}if(!el.isConnected)return;
+ // On a live refresh the page keeps showing the old numbers until the new ones arrive (no flashing).
+ const prev=$('#ov'),again=!!(prev&&prev.dataset.v==='home');
+ const el=again?prev:loadingInto(`أهلاً ${esc((S.me.name||'').split(' ')[0])}`);el.dataset.v='home';let d;
+ try{d=await loadVaults()}catch(e){return again?null:failed(el,e)}if(!el.isConnected)return;
  const cash=O.vaults.filter(v=>v.active).reduce((a,v)=>a+ +v.balance,0),m=d.month||{};
  el.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn" id="newOrd">+ أوردر جديد (واتساب / إنستجرام)</button></div>
  <div class="kpis">
@@ -119,15 +121,39 @@ const psrc=x=>!x?'':x.startsWith('img/')?'../'+x:STORE+x;
 const firstImg=p=>{const a=(p.images||{})[p.colors[0]]||Object.values(p.images||{}).flat();return a&&a[0]?psrc(a[0].thumb):''};
 async function loadColors(){const {data,error}=await sb.from('colors').select('*').order('sort');if(error)throw error;O.colors=data||[];O.colors.forEach(c=>COLOR_AR[c.key]=c.name_ar)}
 
-// Resizes a photo in the browser (long side = max) and returns a WebP blob (JPEG where WebP can't be made).
-async function shrink(file,max){
- let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('bad_image'));i.src=URL.createObjectURL(file)})}
- const w0=src.width||src.naturalWidth,h0=src.height||src.naturalHeight,sc=Math.min(1,max/Math.max(w0,h0)),w=Math.round(w0*sc),h=Math.round(h0*sc);
- const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(src,0,0,w,h);
- let blob=await new Promise(r=>cv.toBlob(r,'image/webp',0.82));if(!blob||blob.type!=='image/webp')blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
- if(!blob)throw new Error('bad_image');return blob}
+// Photos are resized in the browser and saved as WebP (small and sharp). Chrome and Android make WebP
+// themselves; Safari (iPhone, iPad, Mac) can't, so there a small WebP encoder is loaded from vendor/
+// the first time a photo is added. If that ever fails the photo is saved as JPEG instead.
+let webpEnc=null;
+const SIMD=()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(_){return false}};
+function loadWebpEncoder(){
+ if(!webpEnc)webpEnc=(async()=>{const f=SIMD()?'webp_enc_simd':'webp_enc';
+  const mod=await import(new URL('vendor/'+f+'.js?v=1',location.href).href);
+  return mod.default({noInitialRun:true,locateFile:p=>new URL('vendor/'+p+'?v=1',location.href).href})})();
+ webpEnc.catch(()=>{webpEnc=null});return webpEnc}
+const toBlob=(cv,type,q)=>new Promise(r=>cv.toBlob(r,type,q));
+async function encodeWebp(cv){
+ const b=await toBlob(cv,'image/webp',0.82);if(b&&b.type==='image/webp')return b;
+ try{const m=await loadWebpEncoder(),d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);
+  const out=m.encode(d.data,cv.width,cv.height,{quality:82,target_size:0,target_PSNR:0,method:4,sns_strength:50,filter_strength:60,filter_sharpness:0,filter_type:1,partitions:0,segments:4,pass:1,show_compressed:0,preprocessing:0,autofilter:0,partition_limit:0,alpha_compression:1,alpha_filtering:1,alpha_quality:100,lossless:0,exact:0,image_hint:0,emulate_jpeg_size:0,thread_level:0,low_memory:0,near_lossless:100,use_delta_palette:0,use_sharp_yuv:0});
+  if(out&&out.length)return new Blob([out],{type:'image/webp'})}catch(e){console.warn('webp encoder',e)}
+ return null}
+// Draws the photo with its long side = max (never enlarged).
+function drawScaled(src,max){const w0=src.width||src.naturalWidth,h0=src.height||src.naturalHeight,sc=Math.min(1,max/Math.max(w0,h0));
+ const cv=document.createElement('canvas');cv.width=Math.round(w0*sc);cv.height=Math.round(h0*sc);
+ const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,cv.width,cv.height);return cv}
+async function openPhoto(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}
+ catch(e){return await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('bad_image'));i.src=URL.createObjectURL(file)})}}
+// Returns the big (1600) and card (700) versions, both WebP, or both JPEG if WebP can't be made.
+async function shrinkPair(file){
+ const src=await openPhoto(file);
+ const big=drawScaled(src,1600),small=drawScaled(big,700);if(src.close)src.close();
+ let a=await encodeWebp(big),b=a&&await encodeWebp(small);
+ if(!a||!b){a=await toBlob(big,'image/jpeg',0.85);b=await toBlob(small,'image/jpeg',0.85)}
+ big.width=big.height=small.width=small.height=0;
+ if(!a||!b)throw new Error('bad_image');return [a,b]}
 async function uploadPhoto(productId,color,file){
- const [big,small]=await Promise.all([shrink(file,1600),shrink(file,700)]);
+ const [big,small]=await shrinkPair(file);
  const ext=big.type==='image/webp'?'webp':'jpg',base=`p/${productId}/${color}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
  const up=async(path,blob)=>{const {error}=await sb.storage.from('products').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false});if(error)throw error};
  await up(`${base}-1600.${ext}`,big);await up(`${base}-700.${ext}`,small);
