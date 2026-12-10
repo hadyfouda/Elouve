@@ -31,8 +31,11 @@ https://hadyfouda.github.io/Elouve/admin/ (installable on Android and iPhone fro
 
 | Role | Can do |
 |---|---|
-| `owner` | Everything: orders, transfer confirmation, sales figures, prices and sold-out sizes, delivery fees, discount codes, team. |
+| `owner` | Orders, transfer confirmation, sales figures, team. |
 | `staff` | Orders (see, move status, notes) and the pre-order list. No sales totals, prices, codes, transfer confirmation or team. |
+
+The management app is for **orders only**. Prices, sold-out sizes, delivery fees and discount
+codes are managed from the Elouve Ops Android app (below).
 
 These rules are enforced by the database (`staff` table, RLS policies, column grants and the
 `admin_*` functions), not only by the screens.
@@ -40,3 +43,19 @@ These rules are enforced by the database (`staff` table, RLS policies, column gr
 Adding people: an owner adds an email on the Team page. If that email already has an
 account it joins at once; otherwise it joins as soon as that account is created
 (`staff_invites` + trigger `on_auth_user_created_claim_invite`).
+
+## Elouve Ops Android app
+
+The Android app signs in with the same accounts (same `staff` roles) and syncs every 2 minutes:
+
+- Website orders come into the app's sales system (stock reserved; money goes to a vault on delivery;
+  InstaPay / Vodafone Cash orders go to the e-wallet vault). Each website product must be linked once to a
+  model in the app (model sheet → "على الموقع"), with its colours mapped.
+- Status changes made in the app go back to the website (`ops_set_order_status`), so customers see them.
+- Sizes with no linked stock are marked sold out on the website automatically (`ops_set_sold_out`);
+  pre-order products are left alone.
+- Owners edit prices, delivery fees and codes from the app (`ops_update_product`, `ops_update_zone`,
+  `ops_set_free_shipping`, `ops_save_coupon`, `ops_delete_coupon`). Saving a linked model's price also
+  updates the website price.
+
+All writes go through these `ops_*` functions because Android's HTTP client cannot send PATCH.

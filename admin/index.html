@@ -132,7 +132,6 @@ function ago(d){const s=(new Date(d)-Date.now())/1000,a=Math.abs(s);
 function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
 const GOV_AR={'Cairo':'القاهرة','Giza':'الجيزة','Alexandria':'الإسكندرية','Qalyubia':'القليوبية','Dakahlia':'الدقهلية','Sharqia':'الشرقية','Gharbia':'الغربية','Monufia':'المنوفية','Beheira':'البحيرة','Kafr El Sheikh':'كفر الشيخ','Damietta':'دمياط','Port Said':'بورسعيد','Ismailia':'الإسماعيلية','Suez':'السويس','North Sinai':'شمال سيناء','South Sinai':'جنوب سيناء','Faiyum':'الفيوم','Beni Suef':'بني سويف','Minya':'المنيا','Asyut':'أسيوط','Sohag':'سوهاج','Qena':'قنا','Luxor':'الأقصر','Aswan':'أسوان','Red Sea':'البحر الأحمر','New Valley':'الوادي الجديد','Matrouh':'مطروح'};
 const COLOR_AR={sand:'رملي',ink:'أسود',olive:'زيتي',clay:'طوبي',chalk:'أوف وايت',taupe:'بيج غامق'};
-const SIZES=['XS','S','M','L','XL'];
 const STATUS={received:'جديد',preparing:'جاري التجهيز',shipped:'اتشحن',delivered:'اتسلّم',cancelled:'ملغي',returned:'مرتجع'};
 const NEXT={received:['preparing','ابدأ التجهيز'],preparing:['shipped','تم الشحن'],shipped:['delivered','تم التسليم']};
 const PAY={cod:'الدفع عند الاستلام',instapay:'إنستاباي',vodafone:'فودافون كاش'};
@@ -211,16 +210,16 @@ setInterval(()=>{if(S.me&&!document.hidden&&!$('#sheet').innerHTML)refresh().the
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-S.loadedAt>30000)refresh().then(route)});
 
 /* ---------------- navigation ---------------- */
-const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',orders:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',preorders:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',store:'<path d="M4 9h16l-1-5H5z"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',orders:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',preorders:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
 function renderTabs(){if(!S.me)return;
  const newCount=S.orders.filter(o=>o.status==='received').length,preCount=S.preorders.filter(r=>!r.notified).length;
- const tabs=[['home','الرئيسية'],['orders','الأوردرات',newCount],['preorders','المسبق',preCount]].concat(isOwner()?[['store','المتجر'],['team','الفريق']]:[]);
+ const tabs=[['home','الرئيسية'],['orders','الأوردرات',newCount],['preorders','المسبق',preCount]].concat(isOwner()?[['team','الفريق']]:[]);
  const cur=curRoute();
  $('#tabs').innerHTML=tabs.map(([k,l,n])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${n?`<span class="dot tnum">${n}</span>`:''}</a>`).join('')}
-const curRoute=()=>{const r=location.hash.slice(1).split('/')[0]||'home';return ['home','orders','preorders','store','team'].includes(r)?r:'home'};
+const curRoute=()=>{const r=location.hash.slice(1).split('/')[0]||'home';return ['home','orders','preorders','team'].includes(r)?r:'home'};
 function route(){if(!S.me)return;const r=curRoute();renderTabs();
- if((r==='store'||r==='team')&&!isOwner()){location.hash='home';return}
- ({home:homeView,orders:ordersView,preorders:preordersView,store:storeView,team:teamView})[r]()}
+ if(r==='team'&&!isOwner()){location.hash='home';return}
+ ({home:homeView,orders:ordersView,preorders:preordersView,team:teamView})[r]()}
 addEventListener('hashchange',()=>{closeSheet();route();scrollTo(0,0)});
 
 /* ---------------- home ---------------- */
@@ -316,62 +315,6 @@ function preordersView(){
  $$('[data-n]').forEach(cb=>cb.onchange=async()=>{const id=+cb.dataset.n,v=cb.checked;const {data,error}=await sb.from('preorder_requests').update({notified:v}).eq('id',id).select('id');
   if(error||!data.length){cb.checked=!v;toast(errMsg(error||'not_allowed'));return}const r=S.preorders.find(x=>x.id===id);if(r)r.notified=v;renderTabs();if(!showNotified&&v)setTimeout(preordersView,400)});
 }
-
-/* ---------------- store (owner) ---------------- */
-let storeTab='products';
-async function storeView(){
- app.innerHTML=`<h1>المتجر</h1><div class="seg"><button data-t="products" aria-pressed="${storeTab==='products'}">الأسعار والمقاسات</button><button data-t="shipping" aria-pressed="${storeTab==='shipping'}">الشحن</button><button data-t="codes" aria-pressed="${storeTab==='codes'}">أكواد الخصم</button></div><div id="sv"><div class="empty">جاري التحميل…</div></div>`;
- $$('.seg button').forEach(b=>b.onclick=()=>{storeTab=b.dataset.t;storeView()});
- ({products:productsTab,shipping:shippingTab,codes:codesTab})[storeTab]()}
-async function productsTab(){const {data,error}=await sb.from('products').select('*').order('category').order('id');const el=$('#sv');if(!el)return;
- if(error){el.innerHTML=`<p class="err">${esc(errMsg(error))}</p>`;return}
- el.innerHTML=`<p class="small muted">أي تغيير هنا بيظهر في الموقع على طول. المقاس الأحمر يعني خلص.</p><div class="list">${data.map(p=>`<div class="card prod" data-p="${esc(p.id)}">
-  <div class="row" style="justify-content:space-between"><b>${esc(p.name)}</b><span class="small muted">${esc(p.category||'')}</span></div>
-  <div class="two"><label class="f">السعر<input type="number" min="0" step="1" data-k="price" value="${p.price}" class="tnum"></label><label class="f">السعر قبل الخصم (فاضي = مفيش خصم)<input type="number" min="0" step="1" data-k="compare_at_price" value="${p.compare_at_price??''}" class="tnum"></label></div>
-  <div class="sizes">${SIZES.map(z=>`<button type="button" class="sz" data-z="${z}" aria-pressed="${(p.sold_out_sizes||[]).includes(z)}">${z}</button>`).join('')}</div>
-  <div class="row"><label class="toggle"><input type="checkbox" data-k="is_preorder"${p.is_preorder?' checked':''}> طلب مسبق بس</label><label class="toggle"><input type="checkbox" data-k="active"${p.active?' checked':''}> متاح للطلب</label></div>
-  <div class="row"><button class="btn small" data-save disabled>حفظ</button><span class="okmsg small"></span><span class="err small"></span></div></div>`).join('')}</div>`;
- $$('.prod').forEach(c=>{const save=$('[data-save]',c),dirty=()=>{save.disabled=false;c.classList.add('dirty');$('.okmsg',c).textContent=''};
-  $$('input',c).forEach(i=>i.oninput=i.onchange=dirty);$$('.sz',c).forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');dirty()});
-  save.onclick=async()=>{const price=parseInt($('[data-k=price]',c).value,10),cmp=$('[data-k=compare_at_price]',c).value.trim();
-   if(!(price>=0)){$('.err',c).textContent='اكتب السعر';return}
-   const patch={price,compare_at_price:cmp===''?null:parseInt(cmp,10),sold_out_sizes:$$('.sz[aria-pressed=true]',c).map(b=>b.dataset.z),is_preorder:$('[data-k=is_preorder]',c).checked,active:$('[data-k=active]',c).checked};
-   save.disabled=true;const {data:d,error:e}=await sb.from('products').update(patch).eq('id',c.dataset.p).select('id');
-   if(e||!d.length){$('.err',c).textContent=errMsg(e||'not_allowed');save.disabled=false;return}
-   c.classList.remove('dirty');$('.err',c).textContent='';$('.okmsg',c).textContent='اتحفظ'}})}
-async function shippingTab(){const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);const el=$('#sv');if(!el)return;
- if(z.error||s.error){el.innerHTML=`<p class="err">${esc(errMsg(z.error||s.error))}</p>`;return}
- el.innerHTML=`<div class="card"><div class="tw"><table class="t"><thead><tr><th>المنطقة</th><th>المصاريف (ج.م)</th><th>المدة (أيام)</th><th>متاحة</th></tr></thead><tbody>${z.data.map(r=>`<tr data-z="${r.id}"><td>${esc(r.name_ar)}<div class="small muted">${r.governorates.map(g=>GOV_AR[g]||g).join('، ')}</div></td><td><input type="number" min="0" data-k="fee" value="${r.fee}" class="tnum" style="max-width:110px"></td><td><input type="text" data-k="days" value="${esc(r.days||'')}" style="max-width:90px" dir="ltr"></td><td><input type="checkbox" data-k="active"${r.active?' checked':''}></td></tr>`).join('')}</tbody></table></div>
- <label class="f" style="margin-top:12px">شحن مجاني للطلبات من (ج.م) — اكتب 0 عشان تقفله<input type="number" min="0" id="fso" value="${s.data?s.data.free_shipping_over:0}" class="tnum" style="max-width:180px"></label>
- <div class="row" style="margin-top:12px"><button class="btn" id="saveShip">حفظ</button><span class="okmsg" id="shipOk"></span><span class="err" id="shipErr"></span></div></div>`;
- $('#saveShip').onclick=async e=>{e.target.disabled=true;$('#shipErr').textContent='';$('#shipOk').textContent='';
-  try{for(const tr of $$('tr[data-z]')){const fee=parseInt($('[data-k=fee]',tr).value,10);if(!(fee>=0))throw new Error('اكتب مصاريف كل منطقة');
-    const {data,error}=await sb.from('shipping_zones').update({fee,days:$('[data-k=days]',tr).value.trim()||null,active:$('[data-k=active]',tr).checked}).eq('id',+tr.dataset.z).select('id');if(error||!data.length)throw error||new Error('not_allowed')}
-   const v=parseInt($('#fso').value,10)||0;const {data,error}=await sb.from('store_settings').update({free_shipping_over:Math.max(0,v)}).eq('id',1).select('id');if(error||!data.length)throw error||new Error('not_allowed');
-   $('#shipOk').textContent='اتحفظ. الموقع هيستخدم الأرقام الجديدة على طول.'}catch(x){$('#shipErr').textContent=x.message&&!/^[a-z_]+$/.test(x.message)&&!x.code?x.message:errMsg(x)}finally{e.target.disabled=false}}}
-async function codesTab(){const {data,error}=await sb.from('coupons').select('*').order('created_at',{ascending:false});const el=$('#sv');if(!el)return;
- if(error){el.innerHTML=`<p class="err">${esc(errMsg(error))}</p>`;return}
- const today=new Date().toISOString().slice(0,10);
- el.innerHTML=`<div class="card"><h2 style="margin-top:0">كود جديد</h2><form class="form" id="newCode">
-  <div class="two"><label class="f">الكود<input type="text" id="cc" required maxlength="30" dir="ltr" style="text-transform:uppercase" placeholder="SUMMER15"></label><label class="f">النوع<select id="ck">${Object.entries(KIND).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label></div>
-  <div class="two"><label class="f" id="cvw">القيمة<input type="number" id="cv" min="0" value="10" class="tnum"></label><label class="f">أقل طلب (ج.م)<input type="number" id="cm" min="0" value="0" class="tnum"></label></div>
-  <div class="two"><label class="f">آخر يوم (اختياري)<input type="date" id="cu" min="${today}"></label><label class="f">أقصى عدد استخدام (اختياري)<input type="number" id="cx" min="1" class="tnum"></label></div>
-  <p class="err" id="codeErr"></p><button class="btn">إضافة الكود</button></form></div>
- <h2>الأكواد</h2><div class="list">${data.map(c=>{const expired=c.valid_until&&c.valid_until<today,usedUp=c.max_uses&&c.used_count>=c.max_uses;return `<div class="card" data-c="${esc(c.code)}"><div class="row" style="justify-content:space-between"><b class="ltr">${esc(c.code)}</b>${!c.active?'<span class="badge s-cancelled">متوقف</span>':expired?'<span class="badge s-cancelled">انتهى</span>':usedUp?'<span class="badge s-cancelled">خلص</span>':'<span class="badge s-delivered">شغال</span>'}</div>
-  <div class="small">${c.kind==='percent'?`خصم ${c.value}%`:c.kind==='fixed'?`خصم ${money(c.value)}`:'شحن مجاني'}${c.min_order?` · على طلب من ${money(c.min_order)}`:''}${c.valid_until?` · لحد ${esc(c.valid_until)}`:''}</div>
-  <div class="small muted">اتستخدم ${c.used_count}${c.max_uses?` من ${c.max_uses}`:''} مرة${c.note?` · ${esc(c.note)}`:''}</div>
-  <div class="row" style="margin-top:8px"><button class="btn small ghost" data-act>${c.active?'إيقاف':'تشغيل'}</button><button class="btn small bad" data-del>حذف</button></div><div data-ask></div></div>`}).join('')||'<div class="empty">مفيش أكواد</div>'}</div>`;
- const kindSync=()=>{const k=$('#ck').value;$('#cvw').hidden=k==='free_shipping';$('#cvw').firstChild.textContent=k==='percent'?'النسبة %':'المبلغ (ج.م)'};$('#ck').onchange=kindSync;kindSync();
- $('#newCode').onsubmit=async e=>{e.preventDefault();$('#codeErr').textContent='';const kind=$('#ck').value,value=kind==='free_shipping'?0:parseInt($('#cv').value,10);
-  if(kind==='percent'&&!(value>=1&&value<=100))return $('#codeErr').textContent='النسبة لازم تكون من 1 لـ 100';
-  if(kind==='fixed'&&!(value>0))return $('#codeErr').textContent='اكتب مبلغ الخصم';
-  const row={code:$('#cc').value.trim().toUpperCase().replace(/\s+/g,''),kind,value,min_order:parseInt($('#cm').value,10)||0,valid_until:$('#cu').value||null,max_uses:parseInt($('#cx').value,10)||null};
-  if(!row.code)return $('#codeErr').textContent='اكتب الكود';
-  const {error:er}=await sb.from('coupons').insert(row);if(er)return $('#codeErr').textContent=errMsg(er);toast('اتضاف الكود '+row.code);codesTab()};
- $$('[data-c]').forEach(card=>{const code=card.dataset.c,c=data.find(x=>x.code===code);
-  $('[data-act]',card).onclick=async()=>{const {data:d,error:er}=await sb.from('coupons').update({active:!c.active}).eq('code',code).select('code');if(er||!d.length)return toast(errMsg(er||'not_allowed'));codesTab()};
-  $('[data-del]',card).onclick=()=>{const a=$('[data-ask]',card);a.innerHTML=`<div class="confirm" style="margin-top:8px"><span>تحذف الكود ${esc(code)} نهائي؟ (الأوردرات القديمة اللي استخدمته مش هتتأثر)</span><div class="row"><button class="btn small bad">احذف</button><button class="btn small ghost">لأ</button></div></div>`;
-   const [y,n]=$$('button',a);n.onclick=()=>a.innerHTML='';y.onclick=async()=>{const {error:er}=await sb.from('coupons').delete().eq('code',code);if(er)return toast(errMsg(er));toast('اتحذف');codesTab()}}})}
 
 /* ---------------- team (owner) ---------------- */
 async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div class="empty">جاري التحميل…</div></div>`;
