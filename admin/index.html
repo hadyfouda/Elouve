@@ -57,7 +57,7 @@ nav.tabs .dot{position:absolute;top:2px;inset-inline-end:calc(50% - 20px);min-wi
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:.85rem;white-space:nowrap;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .chip .n{opacity:.7;margin-inline-start:4px}
-input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--rc);padding:10px 12px;min-height:44px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],input[type=tel],input[type=month],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--rc);padding:10px 12px;min-height:44px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
 label.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 label.f>input,label.f>select,label.f>textarea{color:var(--ink);font-size:15px}
@@ -105,6 +105,8 @@ table.t th{font-size:.78rem;color:var(--muted);font-weight:500}
 .seg{display:flex;background:var(--mist);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
 .seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:38px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--card);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mline{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+.mline select{min-width:0}
 .confirm{background:#FBF5E8;border:1px solid var(--warn);border-radius:var(--rc);padding:10px;display:grid;gap:8px}
 </style>
 </head>
@@ -118,7 +120,8 @@ table.t th{font-size:.78rem;color:var(--muted);font-weight:500}
 <script>
 'use strict';
 /* Elouve management app. Data and permissions live in Supabase: owners see everything,
-   staff see orders and pre-orders only. The database enforces this, not just the screens. */
+   staff see orders only (and can add orders taken on WhatsApp / Instagram). The database
+   enforces this, not just the screens. Owner sections live in ops.js. */
 const SB_URL='https://awnvpamrvyzfbwjlwnro.supabase.co', SB_KEY='sb_publishable_qGdNhgLeMNkGxtUBprpaRQ_Ha9Brd9L';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'elouve-admin-auth'}});
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -183,7 +186,9 @@ function loginView(mode='in',note=''){
 }
 $('#logout').onclick=async()=>{await sb.auth.signOut();S.user=S.me=null;loginView()};
 
-async function start(){
+let starting=null;
+function start(){return starting||(starting=startNow().finally(()=>starting=null))}
+async function startNow(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session)return loginView();
  S.user=session.user;
@@ -201,25 +206,26 @@ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')loginView('newpass'
 async function refresh(){
  const [o,p]=await Promise.all([
   sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(300),
-  sb.from('preorder_requests').select('*').order('created_at',{ascending:false}).limit(500)]);
+  isOwner()?sb.from('preorder_requests').select('*').order('created_at',{ascending:false}).limit(500):Promise.resolve({data:[]})]);
  if(o.error)toast(errMsg(o.error));else S.orders=o.data||[];
  if(p.error)toast(errMsg(p.error));else S.preorders=p.data||[];
  S.loadedAt=Date.now();renderTabs();
 }
-setInterval(()=>{if(S.me&&!document.hidden&&!$('#sheet').innerHTML)refresh().then(()=>{const r=curRoute();if(r==='home'||r==='orders'||r==='preorders')route()})},60000);
+setInterval(()=>{if(S.me&&!document.hidden&&!$('#sheet').innerHTML)refresh().then(()=>{const r=curRoute();if(r==='orders'||r==='preorders'||(r==='home'&&isOwner()))route()})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-S.loadedAt>30000)refresh().then(route)});
 
 /* ---------------- navigation ---------------- */
-const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',orders:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',preorders:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
+const ICON={stock:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',making:'<path d="M6 3v18M18 3v18M6 8h12M6 16h12"/>',money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',orders:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',preorders:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
+const VIEWS={home:homeView,orders:ordersView,preorders:preordersView,team:teamView};
+const OWNER_TABS=[['home','الرئيسية'],['orders','الأوردرات'],['stock','المخزن'],['making','التصنيع'],['money','الفلوس'],['more','المزيد']];
+const UNDER_MORE=['more','preorders','shipping','codes','team','ordervaults'];
 function renderTabs(){if(!S.me)return;
+ $('#tabs').hidden=!isOwner();document.body.style.paddingBottom=isOwner()?'':'24px';if(!isOwner())return;
  const newCount=S.orders.filter(o=>o.status==='received').length,preCount=S.preorders.filter(r=>!r.notified).length;
- const tabs=[['home','الرئيسية'],['orders','الأوردرات',newCount],['preorders','المسبق',preCount]].concat(isOwner()?[['team','الفريق']]:[]);
- const cur=curRoute();
- $('#tabs').innerHTML=tabs.map(([k,l,n])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${n?`<span class="dot tnum">${n}</span>`:''}</a>`).join('')}
-const curRoute=()=>{const r=location.hash.slice(1).split('/')[0]||'home';return ['home','orders','preorders','team'].includes(r)?r:'home'};
-function route(){if(!S.me)return;const r=curRoute();renderTabs();
- if(r==='team'&&!isOwner()){location.hash='home';return}
- ({home:homeView,orders:ordersView,preorders:preordersView,team:teamView})[r]()}
+ const cur=curRoute(),curTab=UNDER_MORE.includes(cur)?'more':cur,dots={orders:newCount,more:preCount};
+ $('#tabs').innerHTML=OWNER_TABS.map(([k,l])=>`<a href="#${k}"${k===curTab?' aria-current="page"':''}><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${dots[k]?`<span class="dot tnum">${dots[k]}</span>`:''}</a>`).join('')}
+const curRoute=()=>{const r=location.hash.slice(1).split('/')[0];if(!isOwner())return 'orders';return VIEWS[r]?r:'home'};
+function route(){if(!S.me)return;const r=curRoute();renderTabs();VIEWS[r]()}
 addEventListener('hashchange',()=>{closeSheet();route();scrollTo(0,0)});
 
 /* ---------------- home ---------------- */
@@ -250,7 +256,7 @@ const FILTERS=[['open','المفتوحة',o=>['received','preparing','shipped'].
 function orderRow(o){const n=(o.order_items||[]).reduce((a,i)=>a+i.qty,0);
  return `<button class="ord" data-id="${o.id}"><div class="l1"><span class="no ltr tnum">${esc(o.order_no)}</span><span class="badge s-${o.status}">${STATUS[o.status]||o.status}</span></div>
  <div class="l1"><bdi>${esc(o.customer_name)}</bdi><b class="tnum">${money(o.total)}</b></div>
- <div class="meta"><span>${esc(GOV_AR[o.governorate]||o.governorate)} · <bdi>${esc(o.city)}</bdi></span><span>${n} قطعة</span><span>${ago(o.created_at)}</span>${o.payment_method!=='cod'?`<span class="badge p-${o.payment_status}">${PAY[o.payment_method]}: ${PAYST[o.payment_status]}</span>`:''}</div></button>`}
+ <div class="meta"><span>${esc(GOV_AR[o.governorate]||o.governorate)} · <bdi>${esc(o.city)}</bdi></span><span>${n} قطعة</span><span>${ago(o.created_at)}</span>${o.source&&o.source!=='web'?`<span class="badge">${SRC_AR[o.source]||o.source}</span>`:''}${o.payment_method!=='cod'?`<span class="badge p-${o.payment_status}">${PAY[o.payment_method]}: ${PAYST[o.payment_status]}</span>`:''}</div></button>`}
 function bindOrderRows(){$$('.ord[data-id]').forEach(b=>b.onclick=()=>openOrder(+b.dataset.id))}
 function ordersView(){
  const part=location.hash.split('/')[1];if(part&&FILTERS.some(f=>f[0]===part))S.filter=part;
@@ -258,14 +264,14 @@ function ordersView(){
  const f=FILTERS.find(x=>x[0]===S.filter)||FILTERS[0];
  const match=o=>!q||o.order_no.toLowerCase().includes(q)||o.customer_name.toLowerCase().includes(q)||(qd.length>=3&&o.phone.includes(qd));
  const shown=S.orders.filter(f[2]).filter(match);
- app.innerHTML=`<h1>الأوردرات</h1>
+ app.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h1>الأوردرات</h1><button class="btn small" id="newOrd">+ أوردر جديد</button></div>
  <input type="search" id="q" placeholder="دوّر برقم الأوردر أو الاسم أو الموبايل" value="${esc(S.q)}" style="margin-bottom:10px">
  <div class="chips">${FILTERS.filter(x=>x[0]!=='awaiting'||isOwner()).map(([k,l,fn])=>`<button class="chip" data-f="${k}" aria-pressed="${k===S.filter}">${l}<span class="n tnum">${S.orders.filter(fn).length}</span></button>`).join('')}</div>
  <div class="list" style="margin-top:10px">${shown.map(orderRow).join('')||'<div class="empty">مفيش أوردرات هنا</div>'}</div>
  <div class="row" style="margin-top:14px"><button class="btn ghost small" id="reload">تحديث</button><span class="small muted">آخر تحديث ${ago(S.loadedAt)}</span></div>`;
  $$('.chip[data-f]').forEach(c=>c.onclick=()=>{S.filter=c.dataset.f;history.replaceState(null,'','#orders/'+S.filter);ordersView()});
  const qi=$('#q');qi.oninput=()=>{S.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;ordersView();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)},250)};
- $('#reload').onclick=async()=>{await refresh();ordersView();toast('اتحدّث')};
+ $('#reload').onclick=async()=>{await refresh();ordersView();toast('اتحدّث')};$('#newOrd').onclick=()=>openNewOrder();
  bindOrderRows()}
 function closeSheet(){$('#sheet').innerHTML=''}
 function openOrder(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
@@ -274,7 +280,7 @@ function openOrder(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
  const msgFor={received:`أهلاً ${first}، استلمنا طلبك من Elouve رقم ${o.order_no} وبنجهزه. شكرًا ليكي!`,preparing:`أهلاً ${first}، طلبك ${o.order_no} بيتجهز دلوقتي وهيتشحن قريب.`,shipped:`أهلاً ${first}، طلبك ${o.order_no} اتشحن وفي الطريق ليكي. الإجمالي ${o.total} ج.م.`,delivered:`أهلاً ${first}، نتمنى الطلب ${o.order_no} يكون عجبك. شكرًا لاختيارك Elouve!`};
  $('#sheet').innerHTML=`<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true">
  <header><h2 class="ltr tnum">${esc(o.order_no)}</h2><button class="x" id="sx" aria-label="إغلاق">✕</button></header>
- <div class="row" style="margin-bottom:10px"><span class="badge s-${o.status}">${STATUS[o.status]}</span><span class="small muted">${fmtDate(o.created_at)}</span></div>
+ <div class="row" style="margin-bottom:10px"><span class="badge s-${o.status}">${STATUS[o.status]}</span><span class="small muted">${fmtDate(o.created_at)}</span><span class="small muted">· من ${SRC_AR[o.source]||'الموقع'}</span></div>
  ${stopped?'':`<div class="steps" style="margin-bottom:14px">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`}
  <div class="grid">
  <div class="card"><dl class="kv"><dt>الاسم</dt><dd dir="auto">${esc(o.customer_name)}</dd><dt>الموبايل</dt><dd class="ltr tnum">${esc(o.phone)}</dd><dt>المحافظة</dt><dd>${esc(GOV_AR[o.governorate]||o.governorate)}</dd><dt>المنطقة</dt><dd dir="auto">${esc(o.city)}</dd><dt>العنوان</dt><dd dir="auto">${esc(o.address)}</dd></dl>
@@ -322,7 +328,7 @@ async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div 
  if(st.error||inv.error){el.innerHTML=`<p class="err">${esc(errMsg(st.error||inv.error))}</p>`;return}
  el.innerHTML=`<div class="card"><h2 style="margin-top:0">إضافة حد للفريق</h2><form class="form" id="inv">
   <div class="two"><label class="f">الإيميل<input type="email" id="ie" required dir="ltr"></label><label class="f">الاسم<input type="text" id="in" maxlength="60"></label></div>
-  <label class="f">الصلاحية<select id="ir"><option value="staff">موظف: الأوردرات والطلبات المسبقة بس</option><option value="owner">مالك: كل حاجة</option></select></label>
+  <label class="f">الصلاحية<select id="ir"><option value="staff">موظف: الأوردرات بس</option><option value="owner">مالك: كل حاجة</option></select></label>
   <p class="err" id="invErr"></p><button class="btn">إضافة</button>
   <p class="small muted">لو الشخص ده عنده حساب بالفعل هيتضاف على طول. لو لأ، أول ما يعمل حساب بالإيميل ده من صفحة الدخول هيتفعّل لوحده.</p></form></div>
  <h2>الأعضاء</h2><div class="list">${st.data.map(m=>`<div class="card" data-u="${m.user_id}"><div class="row" style="justify-content:space-between"><b>${esc(m.name||m.email)}</b>${m.active?'':'<span class="badge s-cancelled">موقوف</span>'}</div><div class="small muted ltr" style="text-align:end">${esc(m.email)}</div>
@@ -336,7 +342,8 @@ async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div 
   $('[data-role]',card).onchange=upd;$('[data-active]',card).onchange=upd});
  $$('[data-i]').forEach(card=>$('button',card).onclick=async()=>{const {error}=await sb.from('staff_invites').delete().eq('email',card.dataset.i);if(error)return toast(errMsg(error));teamView()})}
 
-start();
+document.addEventListener('DOMContentLoaded',start);
 </script>
+<script src="ops.js?v=1"></script>
 </body>
 </html>

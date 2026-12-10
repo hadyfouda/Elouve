@@ -27,35 +27,46 @@ which the site cannot reach.
 
 ## Management app (`/admin/`)
 
-https://hadyfouda.github.io/Elouve/admin/ (installable on Android and iPhone from the browser menu).
+https://elouve.shop/admin/ (installable on Android and iPhone from the browser menu). It replaces the
+old Android app: everything now lives here.
 
-| Role | Can do |
+| Role | Sees |
 |---|---|
-| `owner` | Orders, transfer confirmation, sales figures, team. |
-| `staff` | Orders (see, move status, notes) and the pre-order list. No sales totals, prices, codes, transfer confirmation or team. |
+| `owner` | Everything: home dashboard, orders, models and stock, making (workshop runs, materials, suppliers), money (vaults, expenses, staff pay, monthly profit), and under "More": pre-order sign-ups, delivery fees, discount codes, team, which vault order money goes to. |
+| `staff` | Orders only: see them, move their status, notes, and add orders taken on WhatsApp / Instagram / phone (`staff_create_order`). |
 
-The management app is for **orders only**. Prices, sold-out sizes, delivery fees and discount
-codes are managed from the Elouve Ops Android app (below).
-
-These rules are enforced by the database (`staff` table, RLS policies, column grants and the
-`admin_*` functions), not only by the screens.
+The database enforces these rules (`staff` table, RLS policies, column grants and the
+`owner_*` / `staff_*` / `admin_*` functions), not only the screens. The owner screens live in
+`admin/ops.js`.
 
 Adding people: an owner adds an email on the Team page. If that email already has an
 account it joins at once; otherwise it joins as soon as that account is created
 (`staff_invites` + trigger `on_auth_user_created_claim_invite`).
 
-## Elouve Ops Android app
+## Stock
 
-The Android app signs in with the same accounts (same `staff` roles) and syncs every 2 minutes:
+- `products.track_stock`: when on, the site sells only what is in stock. Off (the default for the
+  original website products) means unlimited, with sold-out sizes set by hand.
+- `product_variants`: pieces on hand per colour/size. Orders that are new or being prepared hold
+  pieces; shipping takes them out of `on_hand`; a return (or moving an order back) puts them back.
+  This happens in triggers on `orders`, whichever app changes the status.
+- `products.out_of_stock` (`{"colour": ["size", ...]}`) and `sold_out_sizes` are recomputed
+  automatically; the site reads them to lock sizes per colour, and `place_order` refuses anything
+  out of stock (rows are locked so two people can't buy the last piece).
+- `product_costs.unit_cost`: cost of one piece (owner only). Workshop runs update it as a weighted
+  average; the cost is copied to `order_item_costs` when an order ships, for the profit report.
 
-- Website orders come into the app's sales system (stock reserved; money goes to a vault on delivery;
-  InstaPay / Vodafone Cash orders go to the e-wallet vault). Each website product must be linked once to a
-  model in the app (model sheet → "على الموقع"), with its colours mapped.
-- Status changes made in the app go back to the website (`ops_set_order_status`), so customers see them.
-- Sizes with no linked stock are marked sold out on the website automatically (`ops_set_sold_out`);
-  pre-order products are left alone.
-- Owners edit prices, delivery fees and codes from the app (`ops_update_product`, `ops_update_zone`,
-  `ops_set_free_shipping`, `ops_save_coupon`, `ops_delete_coupon`). Saving a linked model's price also
-  updates the website price.
+## Making
 
-All writes go through these `ops_*` functions because Android's HTTP client cannot send PATCH.
+`suppliers` (fabric, workshop, accessories), `materials` (stock and average cost), `purchases`
+(+ `purchase_items`), `workshop_runs` (+ `run_materials`, `run_pieces`) and `supplier_moves`
+(what you owe: + bills, − payments). A run uses materials from stock, adds the finished pieces to
+stock and works out the cost per piece.
+
+## Money
+
+`vaults` and `money_moves` (+ into a vault, − out). Order money is automatic: a cash-on-delivery
+order adds its total when delivered, a transfer when its payment is confirmed; returns and refunds
+add a correcting entry (`private.sync_order_money`). `owner_settings` says which vault each payment
+method lands in. `employees` + `employee_moves` track salaries, bonuses and advances.
+`owner_month_report(month)`: delivered sales − cost of pieces sold − expenses − salaries.

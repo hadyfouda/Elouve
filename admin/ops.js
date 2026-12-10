@@ -1,0 +1,471 @@
+'use strict';
+/* Elouve management app: owner sections (home, stock, making, money, more) and the
+   "new order" form that owners and staff both use. Loaded after index.html's main script and
+   reuses its helpers ($, $$, esc, money, sb, S, toast, errMsg, route, openOrder, ...).
+   Every write goes through an owner_* / staff_* database function that re-checks the role. */
+
+/* ---------------- shared bits ---------------- */
+const O={products:[],stock:[],costs:{},suppliers:[],smoves:[],materials:[],runs:[],vaults:[],moves:[],employees:[],emoves:[]};
+const N=s=>{s=String(s??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'');return s===''?null:Number(s)};
+const todayISO=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const fmtDay=d=>d?new Date(d+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'}):'';
+const cname=c=>COLOR_AR[c]||c||'بدون لون';
+const SRC_AR={web:'الموقع',whatsapp:'واتساب',instagram:'إنستجرام',facebook:'فيسبوك',phone:'تليفون',store:'من المحل',other:'تاني'};
+const UNIT_AR={meter:'متر',piece:'قطعة',kg:'كيلو',roll:'توب',yard:'ياردة'};
+const SUP_KIND={fabric:'قماش',workshop:'ورشة',accessories:'إكسسوارات وتغليف',other:'تاني'};
+const VAULT_KIND={cash:'كاش',wallet:'محفظة',bank:'بنك',courier:'شركة شحن',other:'تاني'};
+const MOVE_AR={opening:'رصيد بداية',order:'تحصيل أوردر',refund:'رد فلوس أوردر',expense:'مصروف',supplier:'دفعة مورد',salary:'مرتب',advance:'سلفة',transfer:'تحويل',owner_in:'فلوس داخلة من المالك',owner_out:'سحب المالك',adjust:'تصحيح رصيد',workshop:'مصاريف تشغيلة'};
+const EXP_CAT={marketing:'إعلانات',photoshoot:'تصوير',shipping:'شحن ومرتجعات',rent:'إيجار',utilities:'فواتير (كهربا، نت…)',packaging:'تغليف',supplies:'نثريات ومستلزمات',other:'أخرى'};
+const DELETABLE=['expense','transfer','owner_in','owner_out','adjust','opening'];
+const isSiteProduct=p=>!String(p.id).startsWith('m-');
+const opt=(v,l,sel)=>`<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(l)}</option>`;
+const amt=n=>`<span class="tnum ltr">${(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})}</span>`;
+
+const OPS_ERR=[[/^out_of_stock:([^:]+):([^:]*):(.+)$/,m=>`${prodName(m[1])} ${cname(m[2])} مقاس ${m[3]}: مفيش كمية كفاية في المخزن`],
+ [/^sold_out:([^:]+):(.+)$/,m=>`${prodName(m[1])} مقاس ${m[2]}: خلصان`],[/^preorder_only/,()=>'المنتج ده طلب مسبق بس'],
+ [/^not_enough_material:(.+)$/,m=>`الخامة "${m[1]}" مش كفاية في المخزن`],[/^no_pieces/,()=>'اكتب عدد القطع اللي استلمتها'],
+ [/^need_workshop/,()=>'اختار الورشة عشان تسجّل الدفعة'],[/^bad_vault/,()=>'اختار الخزنة'],[/^same_vault/,()=>'اختار خزنتين مختلفين'],
+ [/^need_category/,()=>'اختار نوع المصروف'],[/^deduct_too_big/,()=>'الخصم أكبر من السلفة أو المرتب'],[/^bad_date/,()=>'التاريخ مش مظبوط'],
+ [/^bad_number/,()=>'في رقم مش مظبوط'],[/^bad_price/,()=>'السعر لازم يكون رقم صحيح'],[/^bad_name/,()=>'اكتب الاسم'],[/^bad_phone/,()=>'رقم الموبايل مش مظبوط'],
+ [/^unknown_governorate/,()=>'اختار المحافظة'],[/^bad_size|^bad_color/,()=>'اللون أو المقاس مش موجود في الموديل'],[/^bad_items/,()=>'ضيف قطعة واحدة على الأقل'],
+ [/^cannot_delete/,()=>'الحركة دي بتتظبط لوحدها ومينفعش تتمسح'],[/^bad_list/,()=>'الألوان أو المقاسات مش مظبوطة'],[/^unknown_product/,()=>'الموديل ده مش موجود أو مش متاح'],
+ [/^bad_discount/,()=>'الخصم أكبر من قيمة الأوردر'],[/^coupon_/,()=>'كود الخصم مش شغال']];
+function opsErr(e){const m=String((e&&e.message)||e||'');for(const [re,f] of OPS_ERR){const x=m.match(re);if(x)return f(x)}return errMsg(e)}
+function prodName(id){const p=O.products.find(x=>x.id===id);return p?p.name:id}
+
+function sheet(title,body){
+ $('#sheet').innerHTML=`<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true"><header><h2>${title}</h2><button class="x" id="sx" aria-label="إغلاق">✕</button></header>${body}</div></div>`;
+ $('#sx').onclick=closeSheet;$('#sw').onclick=e=>{if(e.target.id==='sw')closeSheet()};return $('.sheet')}
+// Runs a database call from a button: disables it, shows the error under the form, toasts on success.
+async function act(btn,errEl,fn,okMsg){btn.disabled=true;if(errEl)errEl.textContent='';
+ try{const r=await fn();if(r&&r.error)throw r.error;if(okMsg)toast(typeof okMsg==='function'?okMsg(r&&r.data):okMsg);return r?r.data??true:true}
+ catch(x){if(errEl)errEl.textContent=opsErr(x);else toast(opsErr(x));return null}finally{btn.disabled=false}}
+const rpc=(fn,args)=>sb.rpc(fn,args);
+const vaultSel=(id,sel,label='الخزنة')=>`<label class="f">${label}<select id="${id}">${O.vaults.filter(v=>v.active).map(v=>opt(v.id,`${v.name} (${money(v.balance)})`,sel)).join('')}</select></label>`;
+const subSeg=(base,cur,list)=>`<div class="seg">${list.map(([k,l])=>`<button data-sub="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
+function bindSeg(base){$$('[data-sub]').forEach(b=>b.onclick=()=>{location.hash=base+'/'+b.dataset.sub})}
+const part=(def,list)=>{const p=location.hash.split('/')[1];return list.includes(p)?p:def};
+
+async function loadProducts(){const {data,error}=await sb.from('products').select('*').order('category').order('name');if(error)throw error;O.products=data||[]}
+async function loadVaults(){const {data,error}=await rpc('owner_dashboard');if(error)throw error;O.vaults=data.vaults||[];return data}
+async function loadStock(){const [s,c]=await Promise.all([rpc('owner_stock'),sb.from('product_costs').select('*')]);if(s.error)throw s.error;O.stock=s.data||[];O.costs={};(c.data||[]).forEach(r=>O.costs[r.product_id]=+r.unit_cost)}
+async function loadSuppliers(){const [s,m]=await Promise.all([sb.from('suppliers').select('*').order('name'),sb.from('supplier_moves').select('*').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(2000)]);
+ if(s.error)throw s.error;O.suppliers=s.data||[];O.smoves=m.data||[]}
+const supBalance=id=>O.smoves.filter(m=>m.supplier_id===id).reduce((a,m)=>a+ +m.amount,0);
+async function loadMaterials(){const {data,error}=await sb.from('materials').select('*').order('name');if(error)throw error;O.materials=data||[]}
+function loadingInto(title){app.innerHTML=`${title?`<h1>${title}</h1>`:''}<div id="ov"><div class="empty">جاري التحميل…</div></div>`;return $('#ov')}
+const failed=(el,e)=>{if(el)el.innerHTML=`<p class="err">${esc(opsErr(e))}</p><button class="btn ghost small" onclick="route()">حاول تاني</button>`};
+
+/* ---------------- owner home ---------------- */
+async function ownerHome(){
+ const el=loadingInto(`أهلاً ${esc((S.me.name||'').split(' ')[0])}`);let d;
+ try{d=await loadVaults()}catch(e){return failed(el,e)}if(!el.isConnected)return;
+ const cash=O.vaults.filter(v=>v.active).reduce((a,v)=>a+ +v.balance,0),m=d.month||{};
+ el.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn" id="newOrd">+ أوردر جديد (واتساب / إنستجرام)</button></div>
+ <div class="kpis">
+  <a class="kpi${d.to_ship?' alert':''}" href="#orders/open"><b class="tnum">${d.to_ship}</b><span>محتاجة تتجهز وتتشحن</span></a>
+  <a class="kpi" href="#orders/shipped"><b class="tnum">${d.on_the_way}</b><span>في الطريق</span></a>
+  <a class="kpi" href="#orders/all"><b class="tnum">${money(d.sales_today)}</b><span>مبيعات النهارده (${d.orders_today} أوردر)</span></a>
+  <a class="kpi${d.awaiting_transfers?' alert':''}" href="#orders/awaiting"><b class="tnum">${d.awaiting_transfers}</b><span>تحويل مستني تأكيد</span></a>
+  <a class="kpi" href="#money"><b class="tnum">${money(cash)}</b><span>الفلوس في الخزن</span></a>
+  <a class="kpi${+d.owed_suppliers>0?' alert':''}" href="#making/suppliers"><b class="tnum">${money(d.owed_suppliers)}</b><span>عليك للموردين والورش</span></a>
+  <a class="kpi" href="#money/report"><b class="tnum">${money(m.revenue)}</b><span>مبيعات اتسلمت الشهر ده</span></a>
+  <a class="kpi" href="#money/report"><b class="tnum" style="color:${+m.net<0?'var(--bad)':'var(--ok)'}">${money(m.net)}</b><span>صافي مكسب الشهر</span></a>
+ </div>
+ <h2>مقاسات قربت تخلص</h2>
+ ${d.low_stock.length?`<div class="card"><div class="items">${d.low_stock.map(x=>`<a class="item" href="#stock/${esc(x.id)}" style="text-decoration:none"><span>${esc(x.name)}<br><span class="small muted">${esc(cname(x.color))} · مقاس ${esc(x.size)}</span></span><b class="tnum" style="color:${x.available<=0?'var(--bad)':'var(--warn)'}">${x.available<=0?'خلص':'فاضل '+x.available}</b></a>`).join('')}</div></div>`:'<p class="small muted">مفيش مقاسات قربت تخلص في الموديلات اللي متابع مخزنها.</p>'}
+ ${d.low_materials.length?`<h2>خامات قربت تخلص</h2><div class="card"><div class="items">${d.low_materials.map(x=>`<div class="item"><span>${esc(x.name)}</span><b class="tnum" style="color:var(--warn)">${amt(x.on_hand)} ${UNIT_AR[x.unit]||''}</b></div>`).join('')}</div></div>`:''}
+ <h2>آخر الأوردرات</h2>
+ <div class="list">${S.orders.slice(0,5).map(orderRow).join('')||'<div class="empty">مفيش أوردرات لسه</div>'}</div>
+ <p class="small muted" style="margin-top:14px">آخر تحديث ${ago(S.loadedAt)}</p>`;
+ $('#newOrd').onclick=openNewOrder;bindOrderRows()}
+
+/* ---------------- stock (models) ---------------- */
+let stockQ='';
+async function stockView(){
+ const el=loadingInto('الموديلات والمخزن');
+ try{await Promise.all([loadProducts(),loadStock()])}catch(e){return failed(el,e)}if(!el.isConnected)return;
+ const want=location.hash.split('/')[1];
+ const sumAvail=id=>O.stock.filter(s=>s.product_id===id).reduce((a,s)=>a+Math.max(0,s.available),0);
+ const draw=()=>{const q=stockQ.trim().toLowerCase();const list=O.products.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));
+  $('#plist').innerHTML=list.map(p=>`<button class="ord" data-p="${esc(p.id)}"><div class="l1"><b>${esc(p.name)}</b><b class="tnum">${money(p.price)}</b></div>
+   <div class="meta">${p.category?`<span>${esc(p.category)}</span>`:''}${isSiteProduct(p)?(p.active?'<span class="badge s-delivered">على الموقع</span>':'<span class="badge s-cancelled">مخفي من الموقع</span>'):(p.active?'<span class="badge">متاح للبيع</span>':'<span class="badge s-cancelled">مش متاح للبيع</span>')}
+   ${p.is_preorder?'<span class="badge s-preparing">طلب مسبق</span>':''}${p.track_stock?`<span>متاح ${sumAvail(p.id)} قطعة</span>`:'<span class="badge p-awaiting">المخزن مش متسجل</span>'}${O.costs[p.id]?`<span>تكلفة القطعة ${money(O.costs[p.id])}</span>`:''}</div></button>`).join('')||'<div class="empty">مفيش موديلات</div>';
+  $$('[data-p]').forEach(b=>b.onclick=()=>openProduct(O.products.find(p=>p.id===b.dataset.p)))};
+ el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="newP">+ موديل جديد</button></div>
+ <input type="search" id="pq" placeholder="دوّر باسم الموديل" value="${esc(stockQ)}" style="margin-bottom:10px">
+ <p class="small muted">الموديلات اللي مكتوب عليها "المخزن مش متسجل" بتتباع على الموقع من غير حد. افتح الموديل واكتب الكميات عشان الموقع يبيع على قد المخزن بس.</p>
+ <div class="list" id="plist"></div>`;
+ $('#pq').oninput=e=>{stockQ=e.target.value;draw()};$('#newP').onclick=()=>openProduct(null);draw();
+ if(want){const p=O.products.find(x=>x.id===decodeURIComponent(want));if(p)openProduct(p)}}
+
+function openProduct(p){
+ const isNew=!p;p=p||{id:'',name:'',category:'',price:'',compare_at_price:null,colors:[],sizes:['XS','S','M','L','XL'],is_preorder:false,active:true,track_stock:true,sold_out_sizes:[]};
+ const site=!isNew&&isSiteProduct(p),cols=p.colors.length?p.colors:[''];
+ const st=(c,s)=>O.stock.find(x=>x.product_id===p.id&&x.c===c&&x.s===s);
+ const sh=sheet(isNew?'موديل جديد':esc(p.name),`<div class="grid">
+ <div class="card form">
+  <label class="f">اسم الموديل<input type="text" id="pn" value="${esc(p.name)}" maxlength="80" dir="auto"></label>
+  <div class="two"><label class="f">النوع (اختياري)<input type="text" id="pc" value="${esc(p.category||'')}" maxlength="40" dir="auto" placeholder="فستان، بنطلون…"></label>
+   <label class="f">تكلفة القطعة عليك<input type="number" id="pcost" min="0" step="0.01" value="${O.costs[p.id]??''}" class="tnum" placeholder="بتتحسب لوحدها من التشغيلات"></label></div>
+  <div class="two"><label class="f">سعر البيع<input type="number" id="pp" min="0" step="1" value="${p.price}" class="tnum"></label>
+   <label class="f">السعر قبل الخصم (اختياري)<input type="number" id="pw" min="0" step="1" value="${p.compare_at_price??''}" class="tnum"></label></div>
+  ${site?`<p class="small muted">الألوان: ${p.colors.map(cname).map(esc).join('، ')} · المقاسات: ${p.sizes.join(' ')}<br>ألوان ومقاسات منتجات الموقع بتتغير مع صورها على الموقع نفسه.</p>`
+   :`<label class="f">الألوان (افصل بينهم بفاصلة)<input type="text" id="pcol" value="${esc(p.colors.join('، '))}" dir="auto" placeholder="أسود، أوف وايت، بيج"></label>
+   <label class="f">المقاسات (افصل بينهم بفاصلة)<input type="text" id="psz" value="${esc(p.sizes.join(', '))}" dir="ltr"></label>`}
+  <label class="toggle"><input type="checkbox" id="pa"${p.active?' checked':''}> ${site?'ظاهر على الموقع':'متاح للبيع (في الأوردرات اليدوي)'}</label>
+  ${!site?'<p class="small muted" style="margin:-6px 0 0">عشان الموديل يظهر على الموقع محتاج صوره تتضاف للموقع.</p>':''}
+  <label class="toggle"><input type="checkbox" id="ppre"${p.is_preorder?' checked':''}> طلب مسبق بس (لسه مش متوفر)</label>
+  <label class="toggle"><input type="checkbox" id="ptr"${p.track_stock?' checked':''}> بيع على قد المخزن (المقاس يتقفل لوحده لما يخلص)</label>
+  <div id="manualSold"${p.track_stock?' hidden':''}><span class="small muted">مقاسات خلصانة (تقفلها بإيدك):</span><div class="sizes" style="margin-top:6px">${p.sizes.map(z=>`<button type="button" class="sz" data-z="${esc(z)}" aria-pressed="${(p.sold_out_sizes||[]).includes(z)}">${esc(z)}</button>`).join('')}</div></div>
+  <p class="err" id="pErr"></p><button class="btn" id="pSave">${isNew?'إضافة الموديل':'حفظ'}</button>
+ </div>
+ ${isNew?'':`<div class="card"><h2 style="margin-top:0">المخزن</h2>
+  <p class="small muted">اكتب عدد القطع اللي عندك فعلاً في المخزن، بما فيها القطع المحجوزة لأوردرات لسه ما اتشحنتش. "متاح" = اللي ممكن يتباع دلوقتي.</p>
+  ${!p.track_stock&&site?'<p class="small" style="color:var(--warn)">أول ما تحفظ الكميات، الموقع هيبيع على قد المخزن بس، والمقاس اللي كميته صفر هيتقفل.</p>':''}
+  <div class="tw"><table class="t"><thead><tr><th>اللون</th>${p.sizes.map(z=>`<th class="ltr">${esc(z)}</th>`).join('')}</tr></thead><tbody>
+  ${cols.map(c=>`<tr><td>${esc(cname(c))}</td>${p.sizes.map(z=>{const v=st(c,z);const held=v?v.on_hand-v.available:0;return `<td><input type="number" min="0" step="1" class="tnum" data-c="${esc(c)}" data-s="${esc(z)}" value="${v?v.on_hand:0}" style="min-width:62px;max-width:76px;padding:6px 8px;min-height:38px">
+   ${v?`<div class="small ${v.available<=0?'err':'muted'}" style="margin-top:2px">متاح ${v.available}${held>0?` · محجوز ${held}`:''}</div>`:''}</td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  <p class="err" id="sErr"></p><button class="btn ghost" id="sSave" style="margin-top:8px">حفظ الكميات</button></div>`}
+ </div>`);
+ $('#ptr',sh).onchange=e=>{$('#manualSold',sh).hidden=e.target.checked};
+ $$('.sz',sh).forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+ const list=s=>String(s||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+ $('#pSave',sh).onclick=async e=>{const price=N($('#pp',sh).value),was=N($('#pw',sh).value),cost=N($('#pcost',sh).value);
+  if(!$('#pn',sh).value.trim())return $('#pErr',sh).textContent='اكتب اسم الموديل';
+  if(price==null||!(price>=0)||price%1)return $('#pErr',sh).textContent='اكتب سعر البيع رقم صحيح';
+  if(was!=null&&was<=price)return $('#pErr',sh).textContent='السعر قبل الخصم لازم يكون أكبر من سعر البيع، أو سيبه فاضي';
+  const body={id:p.id||null,name:$('#pn',sh).value,category:$('#pc',sh).value,price,compare_at_price:was,unit_cost:cost,
+   is_preorder:$('#ppre',sh).checked,active:$('#pa',sh).checked,track_stock:$('#ptr',sh).checked,sold_out_sizes:$$('.sz[aria-pressed=true]',sh).map(b=>b.dataset.z)};
+  if(!site){body.colors=list($('#pcol',sh).value);body.sizes=list($('#psz',sh).value);if(!body.sizes.length)return $('#pErr',sh).textContent='اكتب مقاس واحد على الأقل'}
+  const id=await act(e.target,$('#pErr',sh),()=>rpc('owner_save_product',{p:body}),isNew?'اتضاف الموديل':'اتحفظ');
+  if(id){await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();const np=O.products.find(x=>x.id===id);if(np)openProduct(np)}};
+ if($('#sSave',sh))$('#sSave',sh).onclick=async e=>{const items=[];let bad=false;
+  $$('input[data-s]',sh).forEach(i=>{const v=N(i.value);if(v==null||v<0||v%1)bad=true;items.push({c:i.dataset.c,s:i.dataset.s,on_hand:v})});
+  if(bad)return $('#sErr',sh).textContent='الكميات لازم تكون أرقام صحيحة';
+  const ok=await act(e.target,$('#sErr',sh),()=>rpc('owner_set_stock',{p_product:p.id,p_items:items}),'اتحفظت الكميات');
+  if(ok){await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();openProduct(O.products.find(x=>x.id===p.id))}};
+}
+
+/* ---------------- making: runs, materials, suppliers ---------------- */
+async function makingView(){
+ const sub=part('runs',['runs','materials','suppliers']);
+ app.innerHTML=`<h1>التصنيع</h1>${subSeg('making',sub,[['runs','التشغيلات'],['materials','الخامات'],['suppliers','الموردين والورش']])}<div id="ov"><div class="empty">جاري التحميل…</div></div>`;bindSeg('making');
+ const el=$('#ov');
+ try{await Promise.all([loadProducts(),loadSuppliers(),loadMaterials(),loadVaults()]);
+  if(sub==='runs'){const {data,error}=await sb.from('workshop_runs').select('*').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(200);if(error)throw error;O.runs=data||[]}}
+ catch(e){return failed(el,e)}if(!el.isConnected)return;
+ if(sub==='runs'){
+  el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="newRun">+ تشغيلة جديدة</button></div>
+  <p class="small muted">التشغيلة: خامات من مخزنك راحت للورشة ورجعت قطع جاهزة. لما تسجلها، القطع بتدخل المخزن والخامات بتتخصم، وبتتحسب تكلفة القطعة.</p>
+  <div class="list">${O.runs.map(r=>{const ws=O.suppliers.find(s=>s.id===r.workshop_id);return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(prodName(r.product_id))}</b><span class="small muted">${fmtDay(r.happened_on)} · <span class="ltr">${esc(r.code)}</span></span></div>
+   <div class="small">${r.pieces} قطعة · القطعة بـ <b>${money(r.cost_per_piece)}</b> · الإجمالي ${money(r.total_cost)}</div>
+   <div class="small muted">${ws?esc(ws.name)+' · ':''}خامات ${money(r.materials_cost)} · مصنعية ${money(r.fee_per_piece*r.pieces)}${+r.extras?` · مصاريف تانية ${money(r.extras)}`:''}${r.notes?` · ${esc(r.notes)}`:''}</div></div>`}).join('')||'<div class="empty">مفيش تشغيلات لسه</div>'}</div>`;
+  $('#newRun').onclick=openRun}
+ if(sub==='materials'){
+  el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="buy">+ شراء خامات</button><button class="btn ghost" id="newMat">+ خامة</button></div>
+  <div class="list">${O.materials.map(m=>`<button class="ord" data-m="${m.id}"><div class="l1"><b>${esc(m.name)}${m.color?` <span class="muted">· ${esc(m.color)}</span>`:''}</b><b class="tnum" style="color:${+m.low_alert>0&&+m.on_hand<=+m.low_alert?'var(--warn)':'inherit'}">${amt(m.on_hand)} ${UNIT_AR[m.unit]}</b></div>
+   <div class="meta"><span>متوسط التكلفة ${money(m.avg_cost)} / ${UNIT_AR[m.unit]}</span>${m.active?'':'<span class="badge s-cancelled">مش مستخدمة</span>'}</div></button>`).join('')||'<div class="empty">مفيش خامات. سجّل أول شراء خامات.</div>'}</div>`;
+  $('#buy').onclick=()=>openPurchase();$('#newMat').onclick=()=>openMaterial(null);
+  $$('[data-m]').forEach(b=>b.onclick=()=>openMaterial(O.materials.find(m=>m.id===+b.dataset.m)))}
+ if(sub==='suppliers'){
+  const total=O.suppliers.reduce((a,s)=>a+Math.max(0,supBalance(s.id)),0);
+  el.innerHTML=`<div class="row" style="margin-bottom:10px;justify-content:space-between"><button class="btn" id="newSup">+ مورد / ورشة</button><span>عليك: <b class="tnum">${money(total)}</b></span></div>
+  <div class="list">${O.suppliers.map(s=>{const b=supBalance(s.id);return `<button class="ord" data-s="${s.id}"><div class="l1"><b>${esc(s.name)}</b><b class="tnum" style="color:${b>0?'var(--bad)':b<0?'var(--ok)':'inherit'}">${b>0?'ليه '+money(b):b<0?'دافع مقدم '+money(-b):'خالص'}</b></div>
+   <div class="meta"><span>${SUP_KIND[s.kind]}</span>${s.phone?`<span class="ltr">${esc(s.phone)}</span>`:''}${s.active?'':'<span class="badge s-cancelled">موقوف</span>'}</div></button>`}).join('')||'<div class="empty">مفيش موردين</div>'}</div>`;
+  $('#newSup').onclick=()=>openSupplier(null);$$('[data-s]').forEach(b=>b.onclick=()=>openSupplier(O.suppliers.find(s=>s.id===+b.dataset.s)))}
+}
+
+function openMaterial(m){const isNew=!m;m=m||{name:'',unit:'meter',color:'',on_hand:0,avg_cost:0,low_alert:0,active:true};
+ const sh=sheet(isNew?'خامة جديدة':esc(m.name),`<div class="card form">
+  <label class="f">الاسم<input type="text" id="mn" value="${esc(m.name)}" maxlength="80" dir="auto" placeholder="ميلتون 400 جرام"></label>
+  <div class="two"><label class="f">الوحدة<select id="mu">${Object.entries(UNIT_AR).map(([k,l])=>opt(k,l,m.unit)).join('')}</select></label>
+   <label class="f">اللون (اختياري)<input type="text" id="mc" value="${esc(m.color||'')}" dir="auto"></label></div>
+  <div class="two"><label class="f">${isNew?'عندك كام دلوقتي':'الموجود فعلاً (لو عايز تصحّح)'}<input type="number" id="mq" min="0" step="0.01" value="${m.on_hand}" class="tnum"></label>
+   <label class="f">تكلفة الوحدة${isNew?'':' (المتوسط)'}<input type="number" id="ma" min="0" step="0.01" value="${m.avg_cost}" class="tnum"></label></div>
+  <label class="f">نبهني لما يقل عن (اختياري)<input type="number" id="ml" min="0" step="0.01" value="${+m.low_alert||''}" class="tnum"></label>
+  ${isNew?'':`<label class="toggle"><input type="checkbox" id="mact"${m.active?' checked':''}> لسه بستخدمها</label>`}
+  <p class="err" id="mErr"></p><button class="btn" id="mSave">حفظ</button></div>`);
+ $('#mSave',sh).onclick=async e=>{const body={id:m.id||null,name:$('#mn',sh).value,unit:$('#mu',sh).value,color:$('#mc',sh).value,on_hand:N($('#mq',sh).value)??0,avg_cost:N($('#ma',sh).value)??0,low_alert:N($('#ml',sh).value)??0};
+  if($('#mact',sh))body.active=$('#mact',sh).checked;
+  if(await act(e.target,$('#mErr',sh),()=>rpc('owner_save_material',{p:body}),'اتحفظت الخامة')){closeSheet();makingView()}}}
+
+function openPurchase(){
+ const sups=O.suppliers.filter(s=>s.active&&s.kind!=='workshop').concat(O.suppliers.filter(s=>s.active&&s.kind==='workshop'));
+ if(!sups.length){sheet('شراء خامات',`<div class="card"><p>ضيف المورد الأول.</p><button class="btn" id="goSup">+ مورد</button></div>`);$('#goSup').onclick=()=>openSupplier(null);return}
+ const mats=O.materials.filter(m=>m.active);
+ const lineHTML=()=>`<div class="card line" style="display:grid;gap:8px;padding:10px"><label class="f">الخامة<select data-k="mat">${mats.map(m=>opt(m.id,`${m.name}${m.color?' · '+m.color:''} (${UNIT_AR[m.unit]})`)).join('')}<option value="new">+ خامة جديدة…</option></select></label>
+  <div class="two" data-k="newbox" hidden><input type="text" data-k="nname" placeholder="اسم الخامة الجديدة" dir="auto"><select data-k="nunit">${Object.entries(UNIT_AR).map(([k,l])=>opt(k,l)).join('')}</select></div>
+  <div class="two"><label class="f">الكمية<input type="number" data-k="qty" min="0" step="0.01" class="tnum"></label><label class="f">سعر الوحدة<input type="number" data-k="price" min="0" step="0.01" class="tnum"></label></div>
+  <button type="button" class="btn small ghost" data-k="rm">شيل</button></div>`;
+ const sh=sheet('شراء خامات',`<div class="form">
+  <label class="f">المورد<select id="bs">${sups.map(s=>opt(s.id,`${s.name} (${SUP_KIND[s.kind]})`)).join('')}</select></label>
+  <div id="lines"></div><button type="button" class="btn ghost small" id="addLine">+ خامة تانية</button>
+  <div class="card tot"><div class="g"><span>إجمالي الفاتورة</span><span id="bTot" class="tnum">0</span></div></div>
+  <div class="two"><label class="f">دفعت كام دلوقتي (الباقي على حسابه)<input type="number" id="bp" min="0" step="0.01" value="0" class="tnum"></label>${vaultSel('bv')}</div>
+  <label class="f">التاريخ<input type="date" id="bd" value="${todayISO()}"></label>
+  <label class="f">ملاحظات (اختياري)<input type="text" id="bn" dir="auto"></label>
+  <p class="err" id="bErr"></p><button class="btn" id="bSave">تسجيل الشراء</button></div>`);
+ const addLine=()=>{$('#lines',sh).insertAdjacentHTML('beforeend',lineHTML());const l=$('#lines',sh).lastElementChild;
+  const sel=$('[data-k=mat]',l);const tog=()=>{$('[data-k=newbox]',l).hidden=sel.value!=='new'};sel.onchange=tog;if(!mats.length)sel.value='new';tog();
+  $('[data-k=rm]',l).onclick=()=>{l.remove();calc()};$$('input',l).forEach(i=>i.oninput=calc)};
+ const calc=()=>{let t=0;$$('.line',sh).forEach(l=>{t+=(N($('[data-k=qty]',l).value)||0)*(N($('[data-k=price]',l).value)||0)});$('#bTot',sh).textContent=money(Math.round(t*100)/100)};
+ $('#addLine',sh).onclick=addLine;addLine();
+ $('#bSave',sh).onclick=async e=>{const err=$('#bErr',sh);err.textContent='';const lines=$$('.line',sh);if(!lines.length)return err.textContent='ضيف خامة';
+  const items=[];for(const l of lines){const q=N($('[data-k=qty]',l).value),pr=N($('[data-k=price]',l).value);if(!(q>0)||pr==null||pr<0)return err.textContent='اكتب الكمية والسعر لكل خامة';
+   const sel=$('[data-k=mat]',l).value;if(sel==='new'&&!$('[data-k=nname]',l).value.trim())return err.textContent='اكتب اسم الخامة الجديدة';
+   items.push({l,sel,q,pr})}
+  const paid=N($('#bp',sh).value)||0;e.target.disabled=true;
+  try{for(const it of items){if(it.sel==='new'){const {data,error}=await rpc('owner_save_material',{p:{name:$('[data-k=nname]',it.l).value,unit:$('[data-k=nunit]',it.l).value}});if(error)throw error;it.sel=data;$('[data-k=mat]',it.l).insertAdjacentHTML('afterbegin',opt(data,$('[data-k=nname]',it.l).value));$('[data-k=mat]',it.l).value=data}}
+   const {error}=await rpc('owner_record_purchase',{p:{supplier_id:+$('#bs',sh).value,items:items.map(i=>({material_id:+i.sel,qty:i.q,unit_price:i.pr})),paid,vault_id:paid>0?+$('#bv',sh).value:null,happened_on:$('#bd',sh).value,notes:$('#bn',sh).value}});
+   if(error)throw error;toast('اتسجّل الشراء');closeSheet();makingView()}catch(x){err.textContent=opsErr(x)}finally{e.target.disabled=false}}}
+
+function openSupplier(s){const isNew=!s;s=s||{name:'',kind:'fabric',phone:'',notes:'',active:true};
+ const bal=isNew?0:supBalance(s.id),moves=isNew?[]:O.smoves.filter(m=>m.supplier_id===s.id);
+ const KM={purchase:'فاتورة خامات',workshop:'مصنعية تشغيلة',payment:'دفعة',adjust:'تعديل رصيد'};
+ const sh=sheet(isNew?'مورد / ورشة جديدة':esc(s.name),`<div class="grid">
+  ${isNew?'':`<div class="card"><div class="row" style="justify-content:space-between"><span>الرصيد</span><b class="tnum" style="color:${bal>0?'var(--bad)':'var(--ok)'}">${bal>0?'ليه عندك '+money(bal):bal<0?'دافعله مقدم '+money(-bal):'خالص'}</b></div>
+   <div class="form" style="margin-top:10px"><div class="two"><label class="f">دفعة جديدة<input type="number" id="pa" min="0" step="0.01" class="tnum" value="${bal>0?bal:''}"></label>${vaultSel('pv')}</div>
+   <div class="two"><label class="f">التاريخ<input type="date" id="pd" value="${todayISO()}"></label><label class="f">ملاحظة<input type="text" id="pn" dir="auto"></label></div>
+   <p class="err" id="payErr"></p><button class="btn ok" id="pay">تسجيل الدفعة</button></div></div>`}
+  <div class="card form"><label class="f">الاسم<input type="text" id="sn" value="${esc(s.name)}" maxlength="80" dir="auto"></label>
+   <div class="two"><label class="f">النوع<select id="sk">${Object.entries(SUP_KIND).map(([k,l])=>opt(k,l,s.kind)).join('')}</select></label><label class="f">التليفون<input type="text" id="sp" value="${esc(s.phone||'')}" dir="ltr"></label></div>
+   <label class="f">ملاحظات<input type="text" id="sno" value="${esc(s.notes||'')}" dir="auto"></label>
+   ${isNew?'<label class="f">ليه عندك فلوس من قبل كده؟ (اختياري)<input type="number" id="so" min="0" step="0.01" class="tnum"></label>':`<label class="toggle"><input type="checkbox" id="sa"${s.active?' checked':''}> لسه بتعامل معاه</label>`}
+   <p class="err" id="sErr"></p><button class="btn ${isNew?'':'ghost'}" id="sSave">حفظ</button></div>
+  ${isNew?'':`<div class="card"><h2 style="margin-top:0">كشف الحساب</h2><div class="items">${moves.map(m=>`<div class="item"><span>${KM[m.kind]}${m.note?` <span class="small muted">· ${esc(m.note)}</span>`:''}<br><span class="small muted">${fmtDay(m.happened_on)}</span></span><b class="tnum" style="color:${+m.amount>0?'var(--bad)':'var(--ok)'}">${+m.amount>0?'+':'−'} ${money(Math.abs(m.amount))}</b></div>`).join('')||'<p class="small muted">مفيش حركات لسه</p>'}</div><p class="small muted">+ يعني زاد اللي ليه عندك، − يعني دفعتله.</p></div>`}</div>`);
+ $('#sSave',sh).onclick=async e=>{const body={id:s.id||null,name:$('#sn',sh).value,kind:$('#sk',sh).value,phone:$('#sp',sh).value,notes:$('#sno',sh).value};
+  if(isNew)body.opening_owed=N($('#so',sh).value)||0;else body.active=$('#sa',sh).checked;
+  if(await act(e.target,$('#sErr',sh),()=>rpc('owner_save_supplier',{p:body}),'اتحفظ')){closeSheet();if(curRoute()==='making')makingView()}};
+ if($('#pay',sh))$('#pay',sh).onclick=async e=>{const a=N($('#pa',sh).value);if(!(a>0))return $('#payErr',sh).textContent='اكتب المبلغ';
+  if(await act(e.target,$('#payErr',sh),()=>rpc('owner_pay_supplier',{p:{supplier_id:s.id,amount:a,vault_id:+$('#pv',sh).value,happened_on:$('#pd',sh).value,note:$('#pn',sh).value}}),'اتسجلت الدفعة')){if(curRoute()==='making')await makingView();else await Promise.all([loadSuppliers(),loadVaults()]);openSupplier(O.suppliers.find(x=>x.id===s.id))}}}
+
+function openRun(){
+ if(!O.products.length){toast('ضيف موديل الأول');return}
+ const wss=O.suppliers.filter(s=>s.active&&s.kind==='workshop').concat(O.suppliers.filter(s=>s.active&&s.kind!=='workshop'));
+ const mats=O.materials.filter(m=>m.active&&+m.on_hand>0);
+ const sh=sheet('تشغيلة جديدة',`<div class="form">
+  <label class="f">الموديل<select id="rp">${O.products.map(p=>opt(p.id,p.name)).join('')}</select></label>
+  <label class="f">الورشة<select id="rw"><option value="">— من غير ورشة —</option>${wss.map(s=>opt(s.id,s.name)).join('')}</select></label>
+  <div class="card"><b>الخامات اللي راحت للورشة</b>${mats.length?'':'<p class="small muted">مفيش خامات في المخزن. تقدر تسجل التشغيلة من غير خامات، أو سجّل شراء الخامات الأول.</p>'}<div id="rml" class="grid" style="margin-top:8px"></div>${mats.length?'<button type="button" class="btn ghost small" id="rmAdd" style="margin-top:8px">+ خامة</button>':''}</div>
+  <div class="card"><b>القطع اللي استلمتها</b><div id="rpc" style="margin-top:8px"></div></div>
+  <div class="two"><label class="f">مصنعية القطعة<input type="number" id="rf" min="0" step="0.01" value="0" class="tnum"></label><label class="f">مصاريف تانية (نقل، طباعة…)<input type="number" id="rx" min="0" step="0.01" value="0" class="tnum"></label></div>
+  <div id="rxv" hidden>${vaultSel('rxvault','','المصاريف التانية اتدفعت من')}</div>
+  <div class="card tot"><div><span>عدد القطع</span><span id="sPcs" class="tnum">0</span></div><div><span>الخامات</span><span id="sMat" class="tnum">0</span></div><div><span>المصنعية</span><span id="sFee" class="tnum">0</span></div><div><span>مصاريف تانية</span><span id="sX" class="tnum">0</span></div><div class="g"><span>تكلفة القطعة</span><span id="sCpp" class="tnum">—</span></div></div>
+  <div class="two"><label class="f">دفعت للورشة دلوقتي (الباقي على حسابها)<input type="number" id="rpd" min="0" step="0.01" value="0" class="tnum"></label>${vaultSel('rpv')}</div>
+  <div class="two"><label class="f">التاريخ<input type="date" id="rd" value="${todayISO()}"></label><label class="f">ملاحظات<input type="text" id="rn" dir="auto"></label></div>
+  <p class="err" id="rErr"></p><button class="btn" id="rSave">تسجيل التشغيلة</button></div>`);
+ const piecesGrid=()=>{const p=O.products.find(x=>x.id===$('#rp',sh).value),cols=p.colors.length?p.colors:[''];
+  $('#rpc',sh).innerHTML=`<div class="tw"><table class="t"><thead><tr><th>اللون</th>${p.sizes.map(z=>`<th class="ltr">${esc(z)}</th>`).join('')}</tr></thead><tbody>${cols.map(c=>`<tr><td>${esc(cname(c))}</td>${p.sizes.map(z=>`<td><input type="number" min="0" step="1" class="tnum" data-c="${esc(c)}" data-s="${esc(z)}" style="min-width:56px;max-width:70px;padding:6px 8px;min-height:38px"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $$('#rpc input',sh).forEach(i=>i.oninput=calc);calc()};
+ const addMat=()=>{$('#rml',sh).insertAdjacentHTML('beforeend',`<div class="mline"><select data-k="m">${mats.map(m=>opt(m.id,`${m.name}${m.color?' · '+m.color:''} (عندك ${(+m.on_hand).toLocaleString('en-US')} ${UNIT_AR[m.unit]})`)).join('')}</select><input type="number" data-k="q" min="0" step="0.01" placeholder="الكمية" class="tnum"></div>`);
+  const l=$('#rml',sh).lastElementChild;$$('select,input',l).forEach(i=>i.oninput=i.onchange=calc)};
+ const calc=()=>{let pcs=0;$$('#rpc input',sh).forEach(i=>pcs+=Math.max(0,Math.floor(N(i.value)||0)));
+  let mat=0;$$('.mline',sh).forEach(l=>{const m=O.materials.find(x=>x.id===+$('[data-k=m]',l).value);mat+=(N($('[data-k=q]',l).value)||0)*(m?+m.avg_cost:0)});
+  const fee=(N($('#rf',sh).value)||0)*pcs,x=N($('#rx',sh).value)||0;$('#rxv',sh).hidden=!(x>0);
+  $('#sPcs',sh).textContent=pcs;$('#sMat',sh).textContent=money(Math.round(mat*100)/100);$('#sFee',sh).textContent=money(fee);$('#sX',sh).textContent=money(x);
+  $('#sCpp',sh).textContent=pcs?money(Math.round((mat+fee+x)/pcs*100)/100):'—'};
+ $('#rp',sh).onchange=piecesGrid;if($('#rmAdd',sh))$('#rmAdd',sh).onclick=addMat;['#rf','#rx'].forEach(k=>$(k,sh).oninput=calc);piecesGrid();if(mats.length)addMat();
+ $('#rSave',sh).onclick=async e=>{const pieces=$$('#rpc input',sh).map(i=>({c:i.dataset.c,s:i.dataset.s,q:Math.max(0,Math.floor(N(i.value)||0))})).filter(x=>x.q>0);
+  if(!pieces.length)return $('#rErr',sh).textContent='اكتب عدد القطع اللي استلمتها';
+  const materials=$$('.mline',sh).map(l=>({material_id:+$('[data-k=m]',l).value,qty:N($('[data-k=q]',l).value)||0})).filter(x=>x.qty>0);
+  const paid=N($('#rpd',sh).value)||0,extras=N($('#rx',sh).value)||0;
+  const r=await act(e.target,$('#rErr',sh),()=>rpc('owner_record_run',{p:{product_id:$('#rp',sh).value,workshop_id:$('#rw',sh).value?+$('#rw',sh).value:null,materials,pieces,
+   fee_per_piece:N($('#rf',sh).value)||0,extras,extras_vault_id:extras>0?+$('#rxvault',sh).value:null,paid,vault_id:paid>0?+$('#rpv',sh).value:null,happened_on:$('#rd',sh).value,notes:$('#rn',sh).value}}),
+   d=>`اتسجلت التشغيلة ${d.code}: ${d.pieces} قطعة، القطعة بـ ${money(d.cost_per_piece)}`);
+  if(r){closeSheet();makingView();if(!r.tracking)setTimeout(()=>toast('القطع اتضافت للمخزن. الموديل ده لسه بيتباع من غير حد على الموقع، فعّل "بيع على قد المخزن" من صفحة الموديل.'),3200)}}}
+
+/* ---------------- money ---------------- */
+async function moneyView(){
+ const sub=part('vaults',['vaults','staff','report']);
+ app.innerHTML=`<h1>الفلوس</h1>${subSeg('money',sub,[['vaults','الخزن والحركات'],['staff','الموظفين'],['report','حساب الشهر']])}<div id="ov"><div class="empty">جاري التحميل…</div></div>`;bindSeg('money');
+ const el=$('#ov');
+ try{await loadVaults();
+  if(sub==='vaults'){const {data,error}=await sb.from('money_moves').select('*').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(300);if(error)throw error;O.moves=data||[]}
+  if(sub==='staff'){const [e,m]=await Promise.all([sb.from('employees').select('*').order('name'),sb.from('employee_moves').select('*').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(1000)]);if(e.error)throw e.error;O.employees=e.data||[];O.emoves=m.data||[]}}
+ catch(e){return failed(el,e)}if(!el.isConnected)return;
+ if(sub==='vaults')vaultsPart(el);if(sub==='staff')staffPart(el);if(sub==='report')reportPart(el)}
+
+let vaultFilter=0;
+function vaultsPart(el){
+ const vname=id=>(O.vaults.find(v=>v.id===id)||{}).name||'';
+ const moves=O.moves.filter(m=>!vaultFilter||m.vault_id===vaultFilter);
+ el.innerHTML=`<div class="kpis">${O.vaults.filter(v=>v.active).map(v=>`<button class="kpi" data-v="${v.id}" style="text-align:start;cursor:pointer${vaultFilter===v.id?';outline:2px solid var(--ink)':''}"><b class="tnum" style="color:${+v.balance<0?'var(--bad)':'inherit'}">${money(v.balance)}</b><span>${esc(v.name)}</span></button>`).join('')}</div>
+ <div class="row" style="margin:12px 0"><button class="btn" id="mExp">+ مصروف</button><button class="btn ghost" id="mTr">تحويل بين خزن</button><button class="btn ghost" id="mOwn">فلوس داخلة / طالعة</button><button class="btn ghost" id="mVault">+ خزنة</button></div>
+ <p class="small muted">فلوس الأوردرات بتدخل لوحدها: الدفع عند الاستلام لما الأوردر يتسلّم، والتحويلات لما تأكد إنها وصلت. دفعات الموردين والمرتبات بتتسجل من صفحاتها.</p>
+ <div class="row" style="justify-content:space-between;margin-top:6px"><h2 style="margin:8px 0">${vaultFilter?'حركات '+esc(vname(vaultFilter)):'آخر الحركات'}</h2>${vaultFilter?`<button class="btn small ghost" id="vEdit">تعديل الخزنة</button>`:''}</div>
+ ${vaultFilter?'<button class="chip" id="vAll" style="margin-bottom:8px">كل الخزن</button>':''}
+ <div class="card"><div class="items">${moves.map(m=>`<div class="item" data-mv="${m.id}"><span>${MOVE_AR[m.kind]}${m.kind==='expense'&&m.category?' · '+(EXP_CAT[m.category]||m.category):''}${m.note?` <span class="small muted">· ${esc(m.note)}</span>`:''}<br><span class="small muted">${fmtDay(m.happened_on)} · ${esc(vname(m.vault_id))}</span>${DELETABLE.includes(m.kind)?` <button class="btn small ghost" data-del="${m.id}" style="min-height:26px;padding:0 8px;font-size:.75rem">مسح</button>`:''}<span data-ask></span></span><b class="tnum" style="color:${+m.amount<0?'var(--bad)':'var(--ok)'}">${+m.amount<0?'−':'+'} ${money(Math.abs(m.amount))}</b></div>`).join('')||'<p class="small muted">مفيش حركات لسه</p>'}</div></div>`;
+ $$('[data-v]',el).forEach(b=>b.onclick=()=>{vaultFilter=vaultFilter===+b.dataset.v?0:+b.dataset.v;vaultsPart(el)});
+ if($('#vAll'))$('#vAll').onclick=()=>{vaultFilter=0;vaultsPart(el)};if($('#vEdit'))$('#vEdit').onclick=()=>openVault(O.vaults.find(v=>v.id===vaultFilter));
+ $('#mExp').onclick=openExpense;$('#mTr').onclick=openTransfer;$('#mOwn').onclick=openOwnerMoney;$('#mVault').onclick=()=>openVault(null);
+ $$('[data-del]',el).forEach(b=>b.onclick=()=>{const m=O.moves.find(x=>x.id===+b.dataset.del),a=b.parentElement.querySelector('[data-ask]');
+  a.innerHTML=`<div class="confirm" style="margin-top:6px"><span>تمسح الحركة دي؟${m.kind==='transfer'?' (التحويل هيتمسح من الخزنتين)':''}</span><div class="row"><button class="btn small bad">امسح</button><button class="btn small ghost">لأ</button></div></div>`;
+  const [y,n]=$$('button',a);n.onclick=()=>a.innerHTML='';y.onclick=async()=>{if(await act(y,null,()=>rpc('owner_delete_move',{p_id:m.id}),'اتمسحت'))moneyView()}})}
+
+function openExpense(){const sh=sheet('مصروف جديد',`<div class="form">
+ <div class="two"><label class="f">المبلغ<input type="number" id="ea" min="0" step="0.01" class="tnum"></label><label class="f">النوع<select id="ec">${Object.entries(EXP_CAT).map(([k,l])=>opt(k,l)).join('')}</select></label></div>
+ ${vaultSel('ev','','اتدفع من')}<div class="two"><label class="f">التاريخ<input type="date" id="ed" value="${todayISO()}"></label><label class="f">تفاصيل (اختياري)<input type="text" id="en" dir="auto"></label></div>
+ <p class="small muted">مصاريف شحن الأوردرات اللي بتدفعها لشركة الشحن سجّلها هنا تحت "شحن ومرتجعات".</p>
+ <p class="err" id="eErr"></p><button class="btn" id="eSave">تسجيل</button></div>`);
+ $('#eSave',sh).onclick=async e=>{const a=N($('#ea',sh).value);if(!(a>0))return $('#eErr',sh).textContent='اكتب المبلغ';
+  if(await act(e.target,$('#eErr',sh),()=>rpc('owner_add_money',{p:{kind:'expense',amount:a,category:$('#ec',sh).value,vault_id:+$('#ev',sh).value,happened_on:$('#ed',sh).value,note:$('#en',sh).value}}),'اتسجل المصروف')){closeSheet();if(curRoute()==='money')moneyView()}}}
+function openTransfer(){const act_=O.vaults.filter(v=>v.active);if(act_.length<2)return toast('محتاج خزنتين على الأقل');
+ const sh=sheet('تحويل بين خزن',`<div class="form"><div class="two">${vaultSel('tf',act_[0].id,'من')}${vaultSel('tt',act_[1].id,'إلى')}</div>
+ <label class="f">المبلغ<input type="number" id="ta" min="0" step="0.01" class="tnum"></label>
+ <div class="two"><label class="f">التاريخ<input type="date" id="td" value="${todayISO()}"></label><label class="f">ملاحظة<input type="text" id="tn" dir="auto" placeholder="مثلاً: شركة الشحن حوّلت فلوس الأوردرات"></label></div>
+ <p class="err" id="tErr"></p><button class="btn" id="tSave">تحويل</button></div>`);
+ $('#tSave',sh).onclick=async e=>{const a=N($('#ta',sh).value);if(!(a>0))return $('#tErr',sh).textContent='اكتب المبلغ';
+  if(await act(e.target,$('#tErr',sh),()=>rpc('owner_transfer',{p:{from_vault:+$('#tf',sh).value,to_vault:+$('#tt',sh).value,amount:a,happened_on:$('#td',sh).value,note:$('#tn',sh).value}}),'اتحوّل')){closeSheet();moneyView()}}}
+function openOwnerMoney(){const sh=sheet('فلوس داخلة / طالعة',`<div class="form">
+ <label class="f">النوع<select id="ok"><option value="owner_in">فلوس حطيتها في البراند (رأس مال)</option><option value="owner_out">فلوس سحبتها لنفسك</option><option value="adjust:in">تصحيح: الخزنة فيها أكتر من المسجل</option><option value="adjust:out">تصحيح: الخزنة فيها أقل من المسجل</option></select></label>
+ <div class="two"><label class="f">المبلغ<input type="number" id="oa" min="0" step="0.01" class="tnum"></label>${vaultSel('ov2')}</div>
+ <div class="two"><label class="f">التاريخ<input type="date" id="od" value="${todayISO()}"></label><label class="f">ملاحظة<input type="text" id="on" dir="auto"></label></div>
+ <p class="err" id="oErr2"></p><button class="btn" id="oSave">تسجيل</button></div>`);
+ $('#oSave',sh).onclick=async e=>{const a=N($('#oa',sh).value);if(!(a>0))return $('#oErr2',sh).textContent='اكتب المبلغ';const [kind,dir]=$('#ok',sh).value.split(':');
+  if(await act(e.target,$('#oErr2',sh),()=>rpc('owner_add_money',{p:{kind,direction:dir||null,amount:a,vault_id:+$('#ov2',sh).value,happened_on:$('#od',sh).value,note:$('#on',sh).value}}),'اتسجل')){closeSheet();moneyView()}}}
+function openVault(v){const isNew=!v;v=v||{name:'',kind:'cash',active:true};
+ const sh=sheet(isNew?'خزنة جديدة':esc(v.name),`<div class="form"><label class="f">الاسم<input type="text" id="vn" value="${esc(v.name)}" maxlength="60" dir="auto" placeholder="مثلاً: بوسطة، البنك الأهلي"></label>
+ <label class="f">النوع<select id="vk">${Object.entries(VAULT_KIND).map(([k,l])=>opt(k,l,v.kind)).join('')}</select></label>
+ ${isNew?'<label class="f">فيها كام دلوقتي<input type="number" id="vo" step="0.01" class="tnum" value="0"></label>':`<label class="toggle"><input type="checkbox" id="va"${v.active?' checked':''}> شغالة</label>`}
+ <p class="err" id="vErr"></p><button class="btn" id="vSave">حفظ</button></div>`);
+ $('#vSave',sh).onclick=async e=>{const body={id:v.id||null,name:$('#vn',sh).value,kind:$('#vk',sh).value};if(isNew)body.opening=N($('#vo',sh).value)||0;else body.active=$('#va',sh).checked;
+  if(await act(e.target,$('#vErr',sh),()=>rpc('owner_save_vault',{p:body}),'اتحفظت الخزنة')){closeSheet();moneyView()}}}
+
+function staffPart(el){
+ const owed=id=>O.emoves.filter(m=>m.employee_id===id).reduce((a,m)=>a+(m.kind==='advance'?+m.amount:m.kind==='deduct'?-m.amount:0),0);
+ el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="newEmp">+ موظف</button></div>
+ <div class="list">${O.employees.map(e=>{const o=owed(e.id);return `<button class="ord" data-e="${e.id}"><div class="l1"><b>${esc(e.name)}</b><b class="tnum">${money(e.salary)}</b></div><div class="meta">${e.job?`<span>${esc(e.job)}</span>`:''}${o>0?`<span style="color:var(--warn)">عليه سلفة ${money(o)}</span>`:''}${e.active?'':'<span class="badge s-cancelled">مش شغال</span>'}</div></button>`}).join('')||'<div class="empty">مفيش موظفين</div>'}</div>`;
+ $('#newEmp').onclick=()=>openEmployee(null,0);$$('[data-e]',el).forEach(b=>b.onclick=()=>{const e=O.employees.find(x=>x.id===+b.dataset.e);openEmployee(e,owed(e.id))})}
+function openEmployee(e,owed){const isNew=!e;e=e||{name:'',job:'',phone:'',salary:0,active:true};
+ const month=todayISO().slice(0,7),hist=isNew?[]:O.emoves.filter(m=>m.employee_id===e.id).slice(0,30);
+ const KM={salary:'مرتب',advance:'سلفة',deduct:'خصم من السلفة',bonus:'مكافأة'};
+ const sh=sheet(isNew?'موظف جديد':esc(e.name),`<div class="grid">
+ ${isNew?'':`<div class="card form"><label class="f">العملية<select id="ek"><option value="salary">صرف مرتب</option><option value="advance">سلفة</option><option value="bonus">مكافأة</option></select></label>
+  <div class="two"><label class="f">المبلغ<input type="number" id="eam" min="0" step="0.01" class="tnum" value="${e.salary}"></label><label class="f" id="ewm">عن شهر<input type="month" id="em" value="${month}"></label></div>
+  <label class="f" id="edw"${owed>0?'':' hidden'}>اخصم من السلفة (عليه ${money(owed)})<input type="number" id="ede" min="0" step="0.01" value="0" class="tnum"></label>
+  ${vaultSel('evlt','','من خزنة')}<label class="f">التاريخ<input type="date" id="edt" value="${todayISO()}"></label>
+  <p class="err" id="ePayErr"></p><button class="btn ok" id="ePay">تسجيل</button></div>`}
+ <div class="card form"><label class="f">الاسم<input type="text" id="enm" value="${esc(e.name)}" dir="auto"></label>
+  <div class="two"><label class="f">الشغلانة<input type="text" id="ej" value="${esc(e.job||'')}" dir="auto" placeholder="تغليف، مودريتور…"></label><label class="f">التليفون<input type="text" id="eph" value="${esc(e.phone||'')}" dir="ltr"></label></div>
+  <label class="f">المرتب الشهري<input type="number" id="esal" min="0" step="0.01" value="${e.salary}" class="tnum"></label>
+  ${isNew?'':`<label class="toggle"><input type="checkbox" id="eact"${e.active?' checked':''}> لسه شغال</label>`}
+  <p class="err" id="eErr"></p><button class="btn ${isNew?'':'ghost'}" id="eSave">حفظ</button></div>
+ ${isNew?'':`<div class="card"><h2 style="margin-top:0">آخر الحركات</h2><div class="items">${hist.map(m=>`<div class="item"><span>${KM[m.kind]}<br><span class="small muted">${fmtDay(m.happened_on)}</span></span><b class="tnum">${money(m.amount)}</b></div>`).join('')||'<p class="small muted">مفيش حركات</p>'}</div></div>`}</div>`);
+ if(!isNew){const sync=()=>{const k=$('#ek',sh).value;$('#edw',sh).hidden=!(k==='salary'&&owed>0);$('#ewm',sh).hidden=k==='advance';if(k!=='salary')$('#eam',sh).value='';else $('#eam',sh).value=e.salary};$('#ek',sh).onchange=sync;
+  $('#ePay',sh).onclick=async b=>{const a=N($('#eam',sh).value);if(!(a>0))return $('#ePayErr',sh).textContent='اكتب المبلغ';const k=$('#ek',sh).value;
+   if(await act(b.target,$('#ePayErr',sh),()=>rpc('owner_pay_employee',{p:{employee_id:e.id,kind:k,amount:a,deduct:k==='salary'?(N($('#ede',sh).value)||0):0,vault_id:+$('#evlt',sh).value,for_month:$('#em',sh).value?$('#em',sh).value+'-01':null,happened_on:$('#edt',sh).value}}),'اتسجل')){closeSheet();moneyView()}}}
+ $('#eSave',sh).onclick=async b=>{const body={id:e.id||null,name:$('#enm',sh).value,job:$('#ej',sh).value,phone:$('#eph',sh).value,salary:N($('#esal',sh).value)||0};if(!isNew)body.active=$('#eact',sh).checked;
+  if(await act(b.target,$('#eErr',sh),()=>rpc('owner_save_employee',{p:body}),'اتحفظ')){closeSheet();moneyView()}}}
+
+async function reportPart(el,month){
+ month=month||todayISO().slice(0,7);
+ el.innerHTML=`<label class="f" style="max-width:220px;margin-bottom:12px">الشهر<input type="month" id="rm" value="${month}"></label><div id="rv"><div class="empty">جاري الحساب…</div></div>`;
+ $('#rm').onchange=e=>reportPart(el,e.target.value);
+ const {data:r,error}=await rpc('owner_month_report',{p_month:month+'-01'});const rv=$('#rv');if(!rv)return;if(error)return failed(rv,error);
+ const exp=Object.entries(r.expenses||{});
+ rv.innerHTML=`<div class="card tot">
+  <div><span>مبيعات اتسلمت (${r.orders} أوردر، ${r.pieces} قطعة)</span><span class="tnum">${money(r.revenue)}</span></div>
+  <div class="small muted"><span>منها مصاريف شحن دفعها العملاء</span><span class="tnum">${money(r.delivery_fees)}</span></div>
+  <div><span>تكلفة القطع اللي اتباعت</span><span class="tnum">− ${money(r.cogs)}</span></div>
+  <div class="g"><span>مكسب البضاعة</span><span class="tnum">${money(r.gross)}</span></div>
+  ${exp.map(([k,v])=>`<div><span>${EXP_CAT[k]||k}</span><span class="tnum">− ${money(v)}</span></div>`).join('')}
+  <div><span>مرتبات ومكافآت</span><span class="tnum">− ${money(r.salaries)}</span></div>
+  <div class="g" style="border-top:1px solid var(--line);padding-top:6px;margin-top:4px"><span>صافي المكسب</span><span class="tnum" style="color:${+r.net<0?'var(--bad)':'var(--ok)'}">${money(r.net)}</span></div></div>
+ ${r.missing_cost?'<p class="small" style="color:var(--warn)">فيه قطع اتباعت من غير ما تكون تكلفتها متسجلة، فالمكسب هنا أعلى من الحقيقي. سجّل تكلفة القطعة من صفحة الموديل أو سجّل تشغيلاته.</p>':''}
+ <p class="small muted">المبيعات هنا هي الأوردرات اللي اتسلمت في الشهر ده بس. شراء الخامات والمصنعية مش مصاريف هنا، لأنهم داخلين في تكلفة القطعة.</p>`}
+
+/* ---------------- more: pre-orders, delivery, codes, team, order money ---------------- */
+function moreView(){const w=S.preorders.filter(r=>!r.notified).length;
+ app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
+
+async function shippingView(){const el=loadingInto('مصاريف الشحن');el.id='sv';
+ const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(!el.isConnected)return;
+ if(z.error||s.error)return failed(el,z.error||s.error);
+ el.innerHTML=`<div class="card"><div class="tw"><table class="t"><thead><tr><th>المنطقة</th><th>المصاريف (ج.م)</th><th>المدة (أيام)</th><th>متاحة</th></tr></thead><tbody>${z.data.map(r=>`<tr data-z="${r.id}"><td>${esc(r.name_ar)}<div class="small muted">${r.governorates.map(g=>GOV_AR[g]||g).join('، ')}</div></td><td><input type="number" min="0" data-k="fee" value="${r.fee}" class="tnum" style="max-width:110px"></td><td><input type="text" data-k="days" value="${esc(r.days||'')}" style="max-width:90px" dir="ltr"></td><td><input type="checkbox" data-k="active"${r.active?' checked':''}></td></tr>`).join('')}</tbody></table></div>
+ <label class="f" style="margin-top:12px">شحن مجاني للطلبات من (ج.م) — اكتب 0 عشان تقفله<input type="number" min="0" id="fso" value="${s.data?s.data.free_shipping_over:0}" class="tnum" style="max-width:180px"></label>
+ <div class="row" style="margin-top:12px"><button class="btn" id="saveShip">حفظ</button><span class="okmsg" id="shipOk"></span><span class="err" id="shipErr"></span></div></div>`;
+ $('#saveShip').onclick=async e=>{e.target.disabled=true;$('#shipErr').textContent='';$('#shipOk').textContent='';
+  try{for(const tr of $$('tr[data-z]')){const fee=parseInt($('[data-k=fee]',tr).value,10);if(!(fee>=0))throw new Error('اكتب مصاريف كل منطقة');
+    const {data,error}=await sb.from('shipping_zones').update({fee,days:$('[data-k=days]',tr).value.trim()||null,active:$('[data-k=active]',tr).checked}).eq('id',+tr.dataset.z).select('id');if(error||!data.length)throw error||new Error('not_allowed')}
+   const v=parseInt($('#fso').value,10)||0;const {data,error}=await sb.from('store_settings').update({free_shipping_over:Math.max(0,v)}).eq('id',1).select('id');if(error||!data.length)throw error||new Error('not_allowed');
+   $('#shipOk').textContent='اتحفظ. الموقع هيستخدم الأرقام الجديدة على طول.'}catch(x){$('#shipErr').textContent=x.message&&!/^[a-z_]+$/.test(x.message)&&!x.code?x.message:errMsg(x)}finally{e.target.disabled=false}}}
+
+async function codesView(){const el=loadingInto('أكواد الخصم');el.id='sv';
+ const {data,error}=await sb.from('coupons').select('*').order('created_at',{ascending:false});if(!el.isConnected)return;if(error)return failed(el,error);
+ const today=todayISO();
+ el.innerHTML=`<div class="card"><h2 style="margin-top:0">كود جديد</h2><form class="form" id="newCode">
+  <div class="two"><label class="f">الكود<input type="text" id="cc" required maxlength="30" dir="ltr" style="text-transform:uppercase" placeholder="SUMMER15"></label><label class="f">النوع<select id="ck">${Object.entries(KIND).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label></div>
+  <div class="two"><label class="f" id="cvw">القيمة<input type="number" id="cv" min="0" value="10" class="tnum"></label><label class="f">أقل طلب (ج.م)<input type="number" id="cm" min="0" value="0" class="tnum"></label></div>
+  <div class="two"><label class="f">آخر يوم (اختياري)<input type="date" id="cu" min="${today}"></label><label class="f">أقصى عدد استخدام (اختياري)<input type="number" id="cx" min="1" class="tnum"></label></div>
+  <p class="err" id="codeErr"></p><button class="btn">إضافة الكود</button></form></div>
+ <h2>الأكواد</h2><div class="list">${data.map(c=>{const expired=c.valid_until&&c.valid_until<today,usedUp=c.max_uses&&c.used_count>=c.max_uses;return `<div class="card" data-c="${esc(c.code)}"><div class="row" style="justify-content:space-between"><b class="ltr">${esc(c.code)}</b>${!c.active?'<span class="badge s-cancelled">متوقف</span>':expired?'<span class="badge s-cancelled">انتهى</span>':usedUp?'<span class="badge s-cancelled">خلص</span>':'<span class="badge s-delivered">شغال</span>'}</div>
+  <div class="small">${c.kind==='percent'?`خصم ${c.value}%`:c.kind==='fixed'?`خصم ${money(c.value)}`:'شحن مجاني'}${c.min_order?` · على طلب من ${money(c.min_order)}`:''}${c.valid_until?` · لحد ${esc(c.valid_until)}`:''}</div>
+  <div class="small muted">اتستخدم ${c.used_count}${c.max_uses?` من ${c.max_uses}`:''} مرة</div>
+  <div class="row" style="margin-top:8px"><button class="btn small ghost" data-act>${c.active?'إيقاف':'تشغيل'}</button><button class="btn small bad" data-del>حذف</button></div><div data-ask></div></div>`}).join('')||'<div class="empty">مفيش أكواد</div>'}</div>`;
+ const kindSync=()=>{const k=$('#ck').value;$('#cvw').hidden=k==='free_shipping';$('#cvw').firstChild.textContent=k==='percent'?'النسبة %':'المبلغ (ج.م)'};$('#ck').onchange=kindSync;kindSync();
+ $('#newCode').onsubmit=async e=>{e.preventDefault();$('#codeErr').textContent='';const kind=$('#ck').value,value=kind==='free_shipping'?0:parseInt($('#cv').value,10);
+  if(kind==='percent'&&!(value>=1&&value<=100))return $('#codeErr').textContent='النسبة لازم تكون من 1 لـ 100';
+  if(kind==='fixed'&&!(value>0))return $('#codeErr').textContent='اكتب مبلغ الخصم';
+  const row={code:$('#cc').value.trim().toUpperCase().replace(/\s+/g,''),kind,value,min_order:parseInt($('#cm').value,10)||0,valid_until:$('#cu').value||null,max_uses:parseInt($('#cx').value,10)||null};
+  if(!row.code)return $('#codeErr').textContent='اكتب الكود';
+  const {error:er}=await sb.from('coupons').insert(row);if(er)return $('#codeErr').textContent=errMsg(er);toast('اتضاف الكود '+row.code);codesView()};
+ $$('[data-c]').forEach(card=>{const code=card.dataset.c,c=data.find(x=>x.code===code);
+  $('[data-act]',card).onclick=async()=>{const {data:d,error:er}=await sb.from('coupons').update({active:!c.active}).eq('code',code).select('code');if(er||!d.length)return toast(errMsg(er||'not_allowed'));codesView()};
+  $('[data-del]',card).onclick=()=>{const a=$('[data-ask]',card);a.innerHTML=`<div class="confirm" style="margin-top:8px"><span>تحذف الكود ${esc(code)} نهائي؟ (الأوردرات القديمة اللي استخدمته مش هتتأثر)</span><div class="row"><button class="btn small bad">احذف</button><button class="btn small ghost">لأ</button></div></div>`;
+   const [y,n]=$$('button',a);n.onclick=()=>a.innerHTML='';y.onclick=async()=>{const {error:er}=await sb.from('coupons').delete().eq('code',code);if(er)return toast(errMsg(er));toast('اتحذف');codesView()}}})}
+
+async function orderVaultsView(){const el=loadingInto('فلوس الأوردرات بتدخل فين');
+ try{await loadVaults()}catch(e){return failed(el,e)}const {data:st,error}=await sb.from('owner_settings').select('*').eq('id',1).maybeSingle();if(!el.isConnected)return;if(error)return failed(el,error);
+ el.innerHTML=`<div class="card form"><p class="small muted" style="margin:0">لما أوردر يتسلّم (الدفع عند الاستلام) أو تأكد إن تحويله وصل، قيمته بتدخل الخزنة دي لوحدها.</p>
+  ${vaultSel('vc',st&&st.cod_vault_id,'الدفع عند الاستلام')}${vaultSel('vi',st&&st.instapay_vault_id,'إنستاباي')}${vaultSel('vf',st&&st.vodafone_vault_id,'فودافون كاش')}
+  <p class="err" id="ovErr"></p><button class="btn" id="ovSave">حفظ</button></div>`;
+ $('#ovSave').onclick=e=>act(e.target,$('#ovErr'),()=>rpc('owner_set_order_vaults',{p:{cod:+$('#vc').value,instapay:+$('#vi').value,vodafone:+$('#vf').value}}),'اتحفظ')}
+
+/* ---------------- new order by hand (owner and staff) ---------------- */
+async function openNewOrder(){
+ sheet('أوردر جديد','<div class="empty">جاري التحميل…</div>');
+ const {data:prods,error}=await sb.from('products').select('id,name,price,colors,sizes,out_of_stock,sold_out_sizes,is_preorder,track_stock,active').eq('active',true).eq('is_preorder',false).order('name');
+ if(error){$('.sheet').insertAdjacentHTML('beforeend',`<p class="err">${esc(opsErr(error))}</p>`);return}
+ if(!O.products.length)O.products=prods;
+ const out=(p,c,s)=>(p.sold_out_sizes||[]).includes(s)||((p.out_of_stock||{})[c]||[]).includes(s);
+ const sh=sheet('أوردر جديد',`<div class="form">
+  <div class="two"><label class="f">جه منين<select id="no_src">${['whatsapp','instagram','facebook','phone','store','other'].map(k=>opt(k,SRC_AR[k])).join('')}</select></label>
+   <label class="f">الدفع<select id="no_pay">${Object.entries(PAY).map(([k,l])=>opt(k,l)).join('')}</select></label></div>
+  <div class="two"><label class="f">اسم العميل<input type="text" id="no_name" dir="auto"></label><label class="f">الموبايل<input type="tel" id="no_phone" dir="ltr" inputmode="tel"></label></div>
+  <div class="two"><label class="f">المحافظة<select id="no_gov"><option value="">اختار…</option>${Object.entries(GOV_AR).map(([k,l])=>opt(k,l)).join('')}</select></label><label class="f">المنطقة<input type="text" id="no_city" dir="auto"></label></div>
+  <label class="f">العنوان<input type="text" id="no_addr" dir="auto"></label>
+  <div class="card"><b>القطع</b><div id="no_lines" class="grid" style="margin-top:8px"></div><button type="button" class="btn ghost small" id="no_add" style="margin-top:8px">+ قطعة تانية</button></div>
+  <div class="two"><label class="f">خصم (ج.م، اختياري)<input type="number" id="no_disc" min="0" step="1" class="tnum"></label><label class="f">مصاريف الشحن<input type="number" id="no_fee" min="0" step="1" class="tnum" placeholder="حسب المحافظة"></label></div>
+  <label class="f">ملاحظات<input type="text" id="no_notes" dir="auto"></label>
+  <div class="card tot" id="no_tot"><div class="small muted">اختار المحافظة والقطع عشان يتحسب الإجمالي</div></div>
+  <p class="err" id="no_err"></p><button class="btn" id="no_save">تسجيل الأوردر</button></div>`);
+ const lineHTML=`<div class="card nline" style="display:grid;gap:8px;padding:10px"><select data-k="p">${prods.map(p=>opt(p.id,`${p.name} — ${money(p.price)}`)).join('')}</select>
+  <div class="two"><select data-k="c"></select><select data-k="s"></select></div><div class="row"><label class="f" style="flex:1">العدد<input type="number" data-k="q" min="1" max="20" value="1" class="tnum"></label><button type="button" class="btn small ghost" data-k="rm" style="align-self:end">شيل</button></div></div>`;
+ const fill=l=>{const p=prods.find(x=>x.id===$('[data-k=p]',l).value);if(!p)return;const cs=p.colors.length?p.colors:[''];const cSel=$('[data-k=c]',l),keepC=cSel.value;
+  cSel.innerHTML=cs.map(c=>opt(c,cname(c),keepC)).join('');cSel.hidden=!p.colors.length;const c=cSel.value,sSel=$('[data-k=s]',l),keepS=sSel.value;
+  sSel.innerHTML=p.sizes.map(s=>`<option value="${esc(s)}"${out(p,c,s)?' disabled':''}${s===keepS&&!out(p,c,s)?' selected':''}>${esc(s)}${out(p,c,s)?' (خلص)':''}</option>`).join('');
+  if(sSel.selectedOptions[0]&&sSel.selectedOptions[0].disabled){const f=[...sSel.options].find(o=>!o.disabled);if(f)sSel.value=f.value}};
+ const addLine=()=>{$('#no_lines',sh).insertAdjacentHTML('beforeend',lineHTML);const l=$('#no_lines',sh).lastElementChild;fill(l);
+  $('[data-k=p]',l).onchange=()=>{fill(l);quote()};$('[data-k=c]',l).onchange=()=>{fill(l);quote()};$('[data-k=s]',l).onchange=quote;$('[data-k=q]',l).oninput=quote;$('[data-k=rm]',l).onclick=()=>{l.remove();quote()}};
+ const items=()=>$$('.nline',sh).map(l=>({id:$('[data-k=p]',l).value,c:$('[data-k=c]',l).value,s:$('[data-k=s]',l).value,q:Math.floor(N($('[data-k=q]',l).value)||0)}));
+ let qt=null,last=null;
+ const quote=()=>{clearTimeout(qt);qt=setTimeout(async()=>{const tot=$('#no_tot',sh);if(!tot)return;const gov=$('#no_gov',sh).value,its=items();
+  if(!gov||!its.length){tot.innerHTML='<div class="small muted">اختار المحافظة والقطع عشان يتحسب الإجمالي</div>';return}
+  const {data,error}=await rpc('quote_order',{p_items:its,p_governorate:gov,p_coupon:null});if(!$('#no_tot'))return;
+  if(error){tot.innerHTML=`<p class="err">${esc(opsErr(error))}</p>`;last=null;return}last=data;
+  const disc=N($('#no_disc',sh).value)||0,fee=N($('#no_fee',sh).value)??data.delivery_fee??0;
+  tot.innerHTML=`<div><span>القطع</span><span class="tnum">${money(data.subtotal)}</span></div>${disc?`<div><span>خصم</span><span class="tnum">− ${money(disc)}</span></div>`:''}<div><span>الشحن</span><span class="tnum">${money(fee)}</span></div><div class="g"><span>الإجمالي</span><span class="tnum">${money(data.subtotal-disc+fee)}</span></div>`},250)};
+ ['#no_gov','#no_disc','#no_fee'].forEach(k=>{$(k,sh).oninput=quote;$(k,sh).onchange=quote});
+ $('#no_add',sh).onclick=addLine;if(prods.length)addLine();else $('#no_lines',sh).innerHTML='<p class="small muted">مفيش موديلات متاحة للبيع.</p>';
+ $('#no_save',sh).onclick=async e=>{const err=$('#no_err',sh);err.textContent='';const its=items();
+  if(!$('#no_name',sh).value.trim())return err.textContent='اكتب اسم العميل';if($('#no_phone',sh).value.replace(/\D/g,'').length<10)return err.textContent='رقم الموبايل مش مظبوط';
+  if(!$('#no_gov',sh).value)return err.textContent='اختار المحافظة';if(!its.length||its.some(i=>!(i.q>=1)))return err.textContent='ضيف القطع وعددها';
+  const fee=N($('#no_fee',sh).value);
+  const r=await act(e.target,err,()=>rpc('staff_create_order',{p:{source:$('#no_src',sh).value,payment_method:$('#no_pay',sh).value,name:$('#no_name',sh).value,phone:$('#no_phone',sh).value,
+   governorate:$('#no_gov',sh).value,city:$('#no_city',sh).value,address:$('#no_addr',sh).value,items:its,discount:N($('#no_disc',sh).value)||0,delivery_fee:fee,notes:$('#no_notes',sh).value}}),d=>'اتسجل الأوردر '+d.order_no);
+  if(r){closeSheet();await refresh();if(curRoute()==='orders'||curRoute()==='home')route();openOrder(r.id)}}}
+
+/* ---------------- wire into the main app ---------------- */
+Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView});
