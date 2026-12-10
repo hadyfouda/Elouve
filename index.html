@@ -503,6 +503,8 @@ const CP_ERR={invalid:'This code is not valid',expired:'This code has expired',u
 // Prices, sale prices, sold-out sizes and pre-order flags follow the database, so a change there shows on the site.
 function syncCatalogue(){api('/rest/v1/products?select=id,price,compare_at_price,sold_out_sizes,is_preorder,out_of_stock').then(rows=>{
  if(!Array.isArray(rows))return;let ch=false;const m=new Map(rows.map(r=>[r.id,r]));
+ if(rows.length){for(let i=P.length-1;i>=0;i--)if(!m.has(P[i].id)){P.splice(i,1);ch=true}
+  const kept=bag.filter(l=>by(l.id));if(kept.length!==bag.length){bag=kept;save()}}
  P.forEach(p=>{const r=m.get(p.id);if(!r)return;const so=r.sold_out_sizes||[],all=SIZES.every(z=>so.includes(z)),was=r.compare_at_price||undefined,ss=all?[]:so;
   if(p.price!==r.price||p.was!==was||!!p.pre!==r.is_preorder||!!p.soldOut!==all||JSON.stringify(p.soldSizes||[])!==JSON.stringify(ss)||JSON.stringify(p.oos||{})!==JSON.stringify(r.out_of_stock||{})){p.oos=r.out_of_stock||{};p.price=r.price;p.was=was;p.pre=r.is_preorder;p.soldOut=all;p.soldSizes=ss;ch=true}});
  if(!ch)return;updateCount();const h=location.hash.slice(1);if(h==='checkout')requote();else if(h!=='track'&&!overlays.innerHTML){keepF=true;route(true)}}).catch(()=>{})}
@@ -591,7 +593,7 @@ return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.
 ${reviewsHTML()}`}
 const starTxt=r=>'★'.repeat(r)+'☆'.repeat(5-r);
 const starLabel=r=>AR_ON()?`${r} من 5`:`${r} out of 5`;
-function rcard(x,mine){const p=by(x.id);return `<article class="rcard${mine?' mine':''}"><div class="stars" role="img" aria-label="${starLabel(x.r)}">${starTxt(x.r)}</div><blockquote></blockquote><div class="meta">${mine?`<span>${esc(x.name)}</span>`:''}<a href="#${p.id}">${esc(t(p.name))}</a><span class="draft">${mine?t('Your review, visible only on this device'):t('Sample review')}</span></div></article>`}
+function rcard(x,mine){const p=by(x.id);if(!p)return '';return `<article class="rcard${mine?' mine':''}"><div class="stars" role="img" aria-label="${starLabel(x.r)}">${starTxt(x.r)}</div><blockquote></blockquote><div class="meta">${mine?`<span>${esc(x.name)}</span>`:''}<a href="#${p.id}">${esc(t(p.name))}</a><span class="draft">${mine?t('Your review, visible only on this device'):t('Sample review')}</span></div></article>`}
 function reviewsHTML(){const mine=loadRev().slice().reverse();
  return `<section class="block wrap reviews" id="reviews"><div class="head"><div><h2>${t('Reviews')}</h2><p class="sub">${t('These are sample reviews that show the layout. Replace them with real reviews from your customers before launch.')}</p></div></div>
  <div class="row" role="region" aria-label="${t('Reviews')}" tabindex="0">${mine.map(x=>rcard(x,true)).join('')}${REVIEWS.map(x=>rcard(x,false)).join('')}</div>

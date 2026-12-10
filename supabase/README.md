@@ -70,3 +70,14 @@ order adds its total when delivered, a transfer when its payment is confirmed; r
 add a correcting entry (`private.sync_order_money`). `owner_settings` says which vault each payment
 method lands in. `employees` + `employee_moves` track salaries, bonuses and advances.
 `owner_month_report(month)`: delivered sales − cost of pieces sold − expenses − salaries.
+
+## Deleting
+
+Every delete button in the management app goes through `owner_delete(kind, id, extra, confirm)`.
+Called with `confirm = false` it returns what would happen (`delete`, `archive` = stop and hide but
+keep history, or `blocked` with the reason) and the effects in Arabic; the app shows that before
+anything happens. Things with history are stopped rather than deleted so reports stay right; undoing
+a workshop run or a material purchase reverses stock, supplier balances and money, and is refused
+once its pieces were sold or its materials used. Only cancelled orders can be deleted.
+Kinds: product, product_restore, color, size, run, purchase, supplier_payment, supplier, material,
+vault, employee, employee_move, order, preorder, staff.

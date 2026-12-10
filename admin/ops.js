@@ -5,7 +5,7 @@
    Every write goes through an owner_* / staff_* database function that re-checks the role. */
 
 /* ---------------- shared bits ---------------- */
-const O={products:[],stock:[],costs:{},suppliers:[],smoves:[],materials:[],runs:[],vaults:[],moves:[],employees:[],emoves:[]};
+const O={purchases:[],products:[],stock:[],costs:{},suppliers:[],smoves:[],materials:[],runs:[],vaults:[],moves:[],employees:[],emoves:[]};
 const N=s=>{s=String(s??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'');return s===''?null:Number(s)};
 const todayISO=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const fmtDay=d=>d?new Date(d+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'}):'';
@@ -56,6 +56,19 @@ async function loadMaterials(){const {data,error}=await sb.from('materials').sel
 function loadingInto(title){app.innerHTML=`${title?`<h1>${title}</h1>`:''}<div id="ov"><div class="empty">جاري التحميل…</div></div>`;return $('#ov')}
 const failed=(el,e)=>{if(el)el.innerHTML=`<p class="err">${esc(opsErr(e))}</p><button class="btn ghost small" onclick="route()">حاول تاني</button>`};
 
+/* ---------------- delete / stop, with the server's preview first ---------------- */
+async function confirmDelete(kind,id,extra,box,onDone){
+ if(!box)return;box.innerHTML='<p class="small muted">لحظة…</p>';
+ const args={p_kind:kind,p_id:String(id),p_extra:extra??null};
+ const {data,error}=await rpc('owner_delete',{...args,p_confirm:false});
+ if(error){box.innerHTML=`<p class="err">${esc(opsErr(error))}</p>`;return}
+ const lbl={delete:'امسح نهائي',archive:'وقّفه',restore:'رجّعه'}[data.action];
+ box.innerHTML=`<div class="confirm" style="margin-top:8px"><span>${esc(data.message)}</span>${data.effects.length?`<ul style="margin:0;padding-inline-start:18px">${data.effects.map(e=>`<li class="small">${esc(e)}</li>`).join('')}</ul>`:''}
+  <div class="row">${data.action==='blocked'?'<button class="btn small ghost" data-n>تمام</button>':`<button class="btn small ${data.action==='restore'?'ok':'bad'}" data-y>${lbl}</button><button class="btn small ghost" data-n>لأ</button>`}</div><p class="err small" data-e></p></div>`;
+ $('[data-n]',box).onclick=()=>box.innerHTML='';
+ const y=$('[data-y]',box);if(y)y.onclick=async()=>{const r=await act(y,$('[data-e]',box),()=>rpc('owner_delete',{...args,p_confirm:true}),d=>d.action==='archive'?'اتوقف':d.action==='restore'?'رجع للقوايم':'اتمسح');if(r&&onDone)onDone(r)}}
+const delBtn=(label,attrs='')=>`<button type="button" class="btn small bad" ${attrs}>${label}</button>`;
+
 /* ---------------- owner home ---------------- */
 async function ownerHome(){
  const el=loadingInto(`أهلاً ${esc((S.me.name||'').split(' ')[0])}`);let d;
@@ -81,21 +94,23 @@ async function ownerHome(){
  $('#newOrd').onclick=openNewOrder;bindOrderRows()}
 
 /* ---------------- stock (models) ---------------- */
-let stockQ='';
+let stockQ='',showArchived=false;
 async function stockView(){
  const el=loadingInto('الموديلات والمخزن');
  try{await Promise.all([loadProducts(),loadStock()])}catch(e){return failed(el,e)}if(!el.isConnected)return;
  const want=location.hash.split('/')[1];
  const sumAvail=id=>O.stock.filter(s=>s.product_id===id).reduce((a,s)=>a+Math.max(0,s.available),0);
- const draw=()=>{const q=stockQ.trim().toLowerCase();const list=O.products.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));
+ const draw=()=>{const q=stockQ.trim().toLowerCase();const list=O.products.filter(p=>(showArchived?p.archived:!p.archived)&&(!q||p.name.toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q)));
   $('#plist').innerHTML=list.map(p=>`<button class="ord" data-p="${esc(p.id)}"><div class="l1"><b>${esc(p.name)}</b><b class="tnum">${money(p.price)}</b></div>
    <div class="meta">${p.category?`<span>${esc(p.category)}</span>`:''}${isSiteProduct(p)?(p.active?'<span class="badge s-delivered">على الموقع</span>':'<span class="badge s-cancelled">مخفي من الموقع</span>'):(p.active?'<span class="badge">متاح للبيع</span>':'<span class="badge s-cancelled">مش متاح للبيع</span>')}
-   ${p.is_preorder?'<span class="badge s-preparing">طلب مسبق</span>':''}${p.track_stock?`<span>متاح ${sumAvail(p.id)} قطعة</span>`:'<span class="badge p-awaiting">المخزن مش متسجل</span>'}${O.costs[p.id]?`<span>تكلفة القطعة ${money(O.costs[p.id])}</span>`:''}</div></button>`).join('')||'<div class="empty">مفيش موديلات</div>';
+   ${p.archived?'<span class="badge s-cancelled">موقوف</span>':''}${p.is_preorder?'<span class="badge s-preparing">طلب مسبق</span>':''}${p.track_stock?`<span>متاح ${sumAvail(p.id)} قطعة</span>`:'<span class="badge p-awaiting">المخزن مش متسجل</span>'}${O.costs[p.id]?`<span>تكلفة القطعة ${money(O.costs[p.id])}</span>`:''}</div></button>`).join('')||`<div class="empty">${showArchived?'مفيش موديلات موقوفة':'مفيش موديلات'}</div>`;
   $$('[data-p]').forEach(b=>b.onclick=()=>openProduct(O.products.find(p=>p.id===b.dataset.p)))};
  el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="newP">+ موديل جديد</button></div>
  <input type="search" id="pq" placeholder="دوّر باسم الموديل" value="${esc(stockQ)}" style="margin-bottom:10px">
  <p class="small muted">الموديلات اللي مكتوب عليها "المخزن مش متسجل" بتتباع على الموقع من غير حد. افتح الموديل واكتب الكميات عشان الموقع يبيع على قد المخزن بس.</p>
+ <label class="toggle" style="margin-bottom:10px"><input type="checkbox" id="pArch"${showArchived?' checked':''}> اعرض الموديلات الموقوفة${O.products.some(p=>p.archived)?` (${O.products.filter(p=>p.archived).length})`:''}</label>
  <div class="list" id="plist"></div>`;
+ $('#pArch').onchange=e=>{showArchived=e.target.checked;draw()};
  $('#pq').oninput=e=>{stockQ=e.target.value;draw()};$('#newP').onclick=()=>openProduct(null);draw();
  if(want){const p=O.products.find(x=>x.id===decodeURIComponent(want));if(p)openProduct(p)}}
 
@@ -111,8 +126,12 @@ function openProduct(p){
   <div class="two"><label class="f">سعر البيع<input type="number" id="pp" min="0" step="1" value="${p.price}" class="tnum"></label>
    <label class="f">السعر قبل الخصم (اختياري)<input type="number" id="pw" min="0" step="1" value="${p.compare_at_price??''}" class="tnum"></label></div>
   ${site?`<p class="small muted">الألوان: ${p.colors.map(cname).map(esc).join('، ')} · المقاسات: ${p.sizes.join(' ')}<br>ألوان ومقاسات منتجات الموقع بتتغير مع صورها على الموقع نفسه.</p>`
-   :`<label class="f">الألوان (افصل بينهم بفاصلة)<input type="text" id="pcol" value="${esc(p.colors.join('، '))}" dir="auto" placeholder="أسود، أوف وايت، بيج"></label>
-   <label class="f">المقاسات (افصل بينهم بفاصلة)<input type="text" id="psz" value="${esc(p.sizes.join(', '))}" dir="ltr"></label>`}
+   :isNew?`<label class="f">الألوان (افصل بينهم بفاصلة)<input type="text" id="pcol" value="" dir="auto" placeholder="أسود، أوف وايت، بيج"></label>
+   <label class="f">المقاسات (افصل بينهم بفاصلة)<input type="text" id="psz" value="${esc(p.sizes.join(', '))}" dir="ltr"></label>`
+   :`<div><span class="small muted">الألوان (دوس ✕ عشان تشيل لون):</span><div class="chips" style="flex-wrap:wrap;margin-top:6px">${p.colors.map(c=>`<span class="chip">${esc(cname(c))} <button type="button" class="x" data-rmc="${esc(c)}" style="width:22px;height:22px;font-size:.7rem" aria-label="شيل ${esc(cname(c))}">✕</button></span>`).join('')}</div>
+    <input type="text" id="pcol" dir="auto" placeholder="ضيف ألوان جديدة (افصل بفاصلة)" style="margin-top:6px"></div>
+   <div><span class="small muted">المقاسات:</span><div class="chips" style="flex-wrap:wrap;margin-top:6px">${p.sizes.map(z=>`<span class="chip ltr">${esc(z)} <button type="button" class="x" data-rms="${esc(z)}" style="width:22px;height:22px;font-size:.7rem" aria-label="شيل ${esc(z)}">✕</button></span>`).join('')}</div>
+    <input type="text" id="psz" dir="ltr" placeholder="ضيف مقاسات جديدة (افصل بفاصلة)" style="margin-top:6px"></div><div id="varDel"></div>`}
   <label class="toggle"><input type="checkbox" id="pa"${p.active?' checked':''}> ${site?'ظاهر على الموقع':'متاح للبيع (في الأوردرات اليدوي)'}</label>
   ${!site?'<p class="small muted" style="margin:-6px 0 0">عشان الموديل يظهر على الموقع محتاج صوره تتضاف للموقع.</p>':''}
   <label class="toggle"><input type="checkbox" id="ppre"${p.is_preorder?' checked':''}> طلب مسبق بس (لسه مش متوفر)</label>
@@ -128,7 +147,12 @@ function openProduct(p){
    ${v?`<div class="small ${v.available<=0?'err':'muted'}" style="margin-top:2px">متاح ${v.available}${held>0?` · محجوز ${held}`:''}</div>`:''}</td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>
   <p class="err" id="sErr"></p><button class="btn ghost" id="sSave" style="margin-top:8px">حفظ الكميات</button></div>`}
+ ${isNew?'':`<div class="card">${p.archived?`<button class="btn small ok" id="pDel">رجّع الموديل للقوايم</button>`:delBtn(isSiteProduct(p)?'إخفاء الموديل':'مسح الموديل','id="pDel"')}<div id="pDelBox"></div></div>`}
  </div>`);
+ const reopen=async()=>{await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();const np=O.products.find(x=>x.id===p.id);if(np)openProduct(np);else closeSheet()};
+ if($('#pDel',sh))$('#pDel',sh).onclick=()=>confirmDelete(p.archived?'product_restore':'product',p.id,null,$('#pDelBox',sh),async r=>{if(r.action==='delete'){closeSheet();await loadProducts();if(curRoute()==='stock')stockView()}else reopen()});
+ $$('[data-rmc]',sh).forEach(b=>b.onclick=()=>confirmDelete('color',p.id,b.dataset.rmc,$('#varDel',sh),reopen));
+ $$('[data-rms]',sh).forEach(b=>b.onclick=()=>confirmDelete('size',p.id,b.dataset.rms,$('#varDel',sh),reopen));
  $('#ptr',sh).onchange=e=>{$('#manualSold',sh).hidden=e.target.checked};
  $$('.sz',sh).forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
  const list=s=>String(s||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
@@ -138,7 +162,7 @@ function openProduct(p){
   if(was!=null&&was<=price)return $('#pErr',sh).textContent='السعر قبل الخصم لازم يكون أكبر من سعر البيع، أو سيبه فاضي';
   const body={id:p.id||null,name:$('#pn',sh).value,category:$('#pc',sh).value,price,compare_at_price:was,unit_cost:cost,
    is_preorder:$('#ppre',sh).checked,active:$('#pa',sh).checked,track_stock:$('#ptr',sh).checked,sold_out_sizes:$$('.sz[aria-pressed=true]',sh).map(b=>b.dataset.z)};
-  if(!site){body.colors=list($('#pcol',sh).value);body.sizes=list($('#psz',sh).value);if(!body.sizes.length)return $('#pErr',sh).textContent='اكتب مقاس واحد على الأقل'}
+  if(!site){const nc=list($('#pcol',sh).value),ns=list($('#psz',sh).value);body.colors=isNew?nc:[...p.colors,...nc.filter(c=>!p.colors.includes(c))];body.sizes=isNew?ns:[...p.sizes,...ns.filter(z=>!p.sizes.includes(z))];if(!body.sizes.length)return $('#pErr',sh).textContent='اكتب مقاس واحد على الأقل'}
   const id=await act(e.target,$('#pErr',sh),()=>rpc('owner_save_product',{p:body}),isNew?'اتضاف الموديل':'اتحفظ');
   if(id){await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();const np=O.products.find(x=>x.id===id);if(np)openProduct(np)}};
  if($('#sSave',sh))$('#sSave',sh).onclick=async e=>{const items=[];let bad=false;
@@ -154,6 +178,7 @@ async function makingView(){
  app.innerHTML=`<h1>التصنيع</h1>${subSeg('making',sub,[['runs','التشغيلات'],['materials','الخامات'],['suppliers','الموردين والورش']])}<div id="ov"><div class="empty">جاري التحميل…</div></div>`;bindSeg('making');
  const el=$('#ov');
  try{await Promise.all([loadProducts(),loadSuppliers(),loadMaterials(),loadVaults()]);
+  if(sub==='materials'){const {data,error}=await sb.from('purchases').select('*,purchase_items(*)').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(50);if(error)throw error;O.purchases=data||[]}
   if(sub==='runs'){const {data,error}=await sb.from('workshop_runs').select('*').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(200);if(error)throw error;O.runs=data||[]}}
  catch(e){return failed(el,e)}if(!el.isConnected)return;
  if(sub==='runs'){
@@ -161,13 +186,19 @@ async function makingView(){
   <p class="small muted">التشغيلة: خامات من مخزنك راحت للورشة ورجعت قطع جاهزة. لما تسجلها، القطع بتدخل المخزن والخامات بتتخصم، وبتتحسب تكلفة القطعة.</p>
   <div class="list">${O.runs.map(r=>{const ws=O.suppliers.find(s=>s.id===r.workshop_id);return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(prodName(r.product_id))}</b><span class="small muted">${fmtDay(r.happened_on)} · <span class="ltr">${esc(r.code)}</span></span></div>
    <div class="small">${r.pieces} قطعة · القطعة بـ <b>${money(r.cost_per_piece)}</b> · الإجمالي ${money(r.total_cost)}</div>
-   <div class="small muted">${ws?esc(ws.name)+' · ':''}خامات ${money(r.materials_cost)} · مصنعية ${money(r.fee_per_piece*r.pieces)}${+r.extras?` · مصاريف تانية ${money(r.extras)}`:''}${r.notes?` · ${esc(r.notes)}`:''}</div></div>`}).join('')||'<div class="empty">مفيش تشغيلات لسه</div>'}</div>`;
-  $('#newRun').onclick=openRun}
+   <div class="small muted">${ws?esc(ws.name)+' · ':''}خامات ${money(r.materials_cost)} · مصنعية ${money(r.fee_per_piece*r.pieces)}${+r.extras?` · مصاريف تانية ${money(r.extras)}`:''}${r.notes?` · ${esc(r.notes)}`:''}</div>
+   <div class="row" style="margin-top:6px"><button class="btn small ghost" data-delrun="${r.id}">إلغاء التشغيلة</button></div><div data-box="run${r.id}"></div></div>`}).join('')||'<div class="empty">مفيش تشغيلات لسه</div>'}</div>`;
+  $('#newRun').onclick=openRun;
+  $$('[data-delrun]',el).forEach(b=>b.onclick=()=>confirmDelete('run',b.dataset.delrun,null,$(`[data-box="run${b.dataset.delrun}"]`,el),()=>makingView()))}
  if(sub==='materials'){
   el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="buy">+ شراء خامات</button><button class="btn ghost" id="newMat">+ خامة</button></div>
-  <div class="list">${O.materials.map(m=>`<button class="ord" data-m="${m.id}"><div class="l1"><b>${esc(m.name)}${m.color?` <span class="muted">· ${esc(m.color)}</span>`:''}</b><b class="tnum" style="color:${+m.low_alert>0&&+m.on_hand<=+m.low_alert?'var(--warn)':'inherit'}">${amt(m.on_hand)} ${UNIT_AR[m.unit]}</b></div>
-   <div class="meta"><span>متوسط التكلفة ${money(m.avg_cost)} / ${UNIT_AR[m.unit]}</span>${m.active?'':'<span class="badge s-cancelled">مش مستخدمة</span>'}</div></button>`).join('')||'<div class="empty">مفيش خامات. سجّل أول شراء خامات.</div>'}</div>`;
-  $('#buy').onclick=()=>openPurchase();$('#newMat').onclick=()=>openMaterial(null);
+  <div class="list">${[...O.materials].sort((a,b)=>b.active-a.active).map(m=>`<button class="ord" data-m="${m.id}"><div class="l1"><b>${esc(m.name)}${m.color?` <span class="muted">· ${esc(m.color)}</span>`:''}</b><b class="tnum" style="color:${+m.low_alert>0&&+m.on_hand<=+m.low_alert?'var(--warn)':'inherit'}">${amt(m.on_hand)} ${UNIT_AR[m.unit]}</b></div>
+   <div class="meta"><span>متوسط التكلفة ${money(m.avg_cost)} / ${UNIT_AR[m.unit]}</span>${m.active?'':'<span class="badge s-cancelled">مش مستخدمة</span>'}</div></button>`).join('')||'<div class="empty">مفيش خامات. سجّل أول شراء خامات.</div>'}</div>
+  ${O.purchases.length?`<h2>آخر فواتير الشراء</h2><div class="list">${O.purchases.map(pu=>{const sp=O.suppliers.find(x=>x.id===pu.supplier_id);return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(sp?sp.name:'')}</b><b class="tnum">${money(pu.total)}</b></div>
+   <div class="small muted">${fmtDay(pu.happened_on)} · ${(pu.purchase_items||[]).map(i=>{const m=O.materials.find(x=>x.id===i.material_id);return `${esc(m?m.name:'')} ${amt(i.qty)}`}).join('، ')}${+pu.paid?` · دفعت ${money(pu.paid)}`:''}</div>
+   <div class="row" style="margin-top:6px"><button class="btn small ghost" data-delpur="${pu.id}">إلغاء الفاتورة</button></div><div data-box="pur${pu.id}"></div></div>`}).join('')}</div>`:''}`;
+  $('#buy').onclick=()=>openPurchase();
+  $$('[data-delpur]',el).forEach(b=>b.onclick=()=>confirmDelete('purchase',b.dataset.delpur,null,$(`[data-box="pur${b.dataset.delpur}"]`,el),()=>makingView()));$('#newMat').onclick=()=>openMaterial(null);
   $$('[data-m]').forEach(b=>b.onclick=()=>openMaterial(O.materials.find(m=>m.id===+b.dataset.m)))}
  if(sub==='suppliers'){
   const total=O.suppliers.reduce((a,s)=>a+Math.max(0,supBalance(s.id)),0);
@@ -186,7 +217,9 @@ function openMaterial(m){const isNew=!m;m=m||{name:'',unit:'meter',color:'',on_h
    <label class="f">تكلفة الوحدة${isNew?'':' (المتوسط)'}<input type="number" id="ma" min="0" step="0.01" value="${m.avg_cost}" class="tnum"></label></div>
   <label class="f">نبهني لما يقل عن (اختياري)<input type="number" id="ml" min="0" step="0.01" value="${+m.low_alert||''}" class="tnum"></label>
   ${isNew?'':`<label class="toggle"><input type="checkbox" id="mact"${m.active?' checked':''}> لسه بستخدمها</label>`}
-  <p class="err" id="mErr"></p><button class="btn" id="mSave">حفظ</button></div>`);
+  <p class="err" id="mErr"></p><button class="btn" id="mSave">حفظ</button>
+  ${isNew?'':`${delBtn('مسح الخامة','id="mDel"')}<div id="mDelBox"></div>`}</div>`);
+ if($('#mDel',sh))$('#mDel',sh).onclick=()=>confirmDelete('material',m.id,null,$('#mDelBox',sh),()=>{closeSheet();makingView()});
  $('#mSave',sh).onclick=async e=>{const body={id:m.id||null,name:$('#mn',sh).value,unit:$('#mu',sh).value,color:$('#mc',sh).value,on_hand:N($('#mq',sh).value)??0,avg_cost:N($('#ma',sh).value)??0,low_alert:N($('#ml',sh).value)??0};
   if($('#mact',sh))body.active=$('#mact',sh).checked;
   if(await act(e.target,$('#mErr',sh),()=>rpc('owner_save_material',{p:body}),'اتحفظت الخامة')){closeSheet();makingView()}}}
@@ -233,11 +266,15 @@ function openSupplier(s){const isNew=!s;s=s||{name:'',kind:'fabric',phone:'',not
    <div class="two"><label class="f">النوع<select id="sk">${Object.entries(SUP_KIND).map(([k,l])=>opt(k,l,s.kind)).join('')}</select></label><label class="f">التليفون<input type="text" id="sp" value="${esc(s.phone||'')}" dir="ltr"></label></div>
    <label class="f">ملاحظات<input type="text" id="sno" value="${esc(s.notes||'')}" dir="auto"></label>
    ${isNew?'<label class="f">ليه عندك فلوس من قبل كده؟ (اختياري)<input type="number" id="so" min="0" step="0.01" class="tnum"></label>':`<label class="toggle"><input type="checkbox" id="sa"${s.active?' checked':''}> لسه بتعامل معاه</label>`}
-   <p class="err" id="sErr"></p><button class="btn ${isNew?'':'ghost'}" id="sSave">حفظ</button></div>
-  ${isNew?'':`<div class="card"><h2 style="margin-top:0">كشف الحساب</h2><div class="items">${moves.map(m=>`<div class="item"><span>${KM[m.kind]}${m.note?` <span class="small muted">· ${esc(m.note)}</span>`:''}<br><span class="small muted">${fmtDay(m.happened_on)}</span></span><b class="tnum" style="color:${+m.amount>0?'var(--bad)':'var(--ok)'}">${+m.amount>0?'+':'−'} ${money(Math.abs(m.amount))}</b></div>`).join('')||'<p class="small muted">مفيش حركات لسه</p>'}</div><p class="small muted">+ يعني زاد اللي ليه عندك، − يعني دفعتله.</p></div>`}</div>`);
+   <p class="err" id="sErr"></p><button class="btn ${isNew?'':'ghost'}" id="sSave">حفظ</button>${isNew?'':`${delBtn('مسح المورد','id="supDel"')}<div id="supDelBox"></div>`}</div>
+  ${isNew?'':`<div class="card"><h2 style="margin-top:0">كشف الحساب</h2><div class="items">${moves.map(m=>`<div class="item"><span>${KM[m.kind]}${m.note?` <span class="small muted">· ${esc(m.note)}</span>`:''}<br><span class="small muted">${fmtDay(m.happened_on)}</span>
+   ${m.kind==='payment'?`<button class="btn small ghost" data-sdel="supplier_payment" data-sid="${m.id}" style="min-height:26px;padding:0 8px;font-size:.75rem">مسح الدفعة</button>`:m.kind==='purchase'&&m.purchase_id?`<button class="btn small ghost" data-sdel="purchase" data-sid="${m.purchase_id}" style="min-height:26px;padding:0 8px;font-size:.75rem">إلغاء الفاتورة</button>`:m.kind==='workshop'&&m.run_id?`<button class="btn small ghost" data-sdel="run" data-sid="${m.run_id}" style="min-height:26px;padding:0 8px;font-size:.75rem">إلغاء التشغيلة</button>`:''}<span data-sbox></span></span><b class="tnum" style="color:${+m.amount>0?'var(--bad)':'var(--ok)'}">${+m.amount>0?'+':'−'} ${money(Math.abs(m.amount))}</b></div>`).join('')||'<p class="small muted">مفيش حركات لسه</p>'}</div><p class="small muted">+ يعني زاد اللي ليه عندك، − يعني دفعتله.</p></div>`}</div>`);
  $('#sSave',sh).onclick=async e=>{const body={id:s.id||null,name:$('#sn',sh).value,kind:$('#sk',sh).value,phone:$('#sp',sh).value,notes:$('#sno',sh).value};
   if(isNew)body.opening_owed=N($('#so',sh).value)||0;else body.active=$('#sa',sh).checked;
   if(await act(e.target,$('#sErr',sh),()=>rpc('owner_save_supplier',{p:body}),'اتحفظ')){closeSheet();if(curRoute()==='making')makingView()}};
+ const afterSup=async()=>{if(curRoute()==='making')await makingView();else await Promise.all([loadSuppliers(),loadVaults()]);const ns=O.suppliers.find(x=>x.id===s.id);if(ns)openSupplier(ns);else closeSheet()};
+ if($('#supDel',sh))$('#supDel',sh).onclick=()=>confirmDelete('supplier',s.id,null,$('#supDelBox',sh),afterSup);
+ $$('[data-sdel]',sh).forEach(b=>b.onclick=()=>confirmDelete(b.dataset.sdel,b.dataset.sid,null,b.parentElement.querySelector('[data-sbox]'),afterSup));
  if($('#pay',sh))$('#pay',sh).onclick=async e=>{const a=N($('#pa',sh).value);if(!(a>0))return $('#payErr',sh).textContent='اكتب المبلغ';
   if(await act(e.target,$('#payErr',sh),()=>rpc('owner_pay_supplier',{p:{supplier_id:s.id,amount:a,vault_id:+$('#pv',sh).value,happened_on:$('#pd',sh).value,note:$('#pn',sh).value}}),'اتسجلت الدفعة')){if(curRoute()==='making')await makingView();else await Promise.all([loadSuppliers(),loadVaults()]);openSupplier(O.suppliers.find(x=>x.id===s.id))}}}
 
@@ -246,7 +283,7 @@ function openRun(){
  const wss=O.suppliers.filter(s=>s.active&&s.kind==='workshop').concat(O.suppliers.filter(s=>s.active&&s.kind!=='workshop'));
  const mats=O.materials.filter(m=>m.active&&+m.on_hand>0);
  const sh=sheet('تشغيلة جديدة',`<div class="form">
-  <label class="f">الموديل<select id="rp">${O.products.map(p=>opt(p.id,p.name)).join('')}</select></label>
+  <label class="f">الموديل<select id="rp">${O.products.filter(p=>!p.archived).map(p=>opt(p.id,p.name)).join('')}</select></label>
   <label class="f">الورشة<select id="rw"><option value="">— من غير ورشة —</option>${wss.map(s=>opt(s.id,s.name)).join('')}</select></label>
   <div class="card"><b>الخامات اللي راحت للورشة</b>${mats.length?'':'<p class="small muted">مفيش خامات في المخزن. تقدر تسجل التشغيلة من غير خامات، أو سجّل شراء الخامات الأول.</p>'}<div id="rml" class="grid" style="margin-top:8px"></div>${mats.length?'<button type="button" class="btn ghost small" id="rmAdd" style="margin-top:8px">+ خامة</button>':''}</div>
   <div class="card"><b>القطع اللي استلمتها</b><div id="rpc" style="margin-top:8px"></div></div>
@@ -329,7 +366,8 @@ function openVault(v){const isNew=!v;v=v||{name:'',kind:'cash',active:true};
  const sh=sheet(isNew?'خزنة جديدة':esc(v.name),`<div class="form"><label class="f">الاسم<input type="text" id="vn" value="${esc(v.name)}" maxlength="60" dir="auto" placeholder="مثلاً: بوسطة، البنك الأهلي"></label>
  <label class="f">النوع<select id="vk">${Object.entries(VAULT_KIND).map(([k,l])=>opt(k,l,v.kind)).join('')}</select></label>
  ${isNew?'<label class="f">فيها كام دلوقتي<input type="number" id="vo" step="0.01" class="tnum" value="0"></label>':`<label class="toggle"><input type="checkbox" id="va"${v.active?' checked':''}> شغالة</label>`}
- <p class="err" id="vErr"></p><button class="btn" id="vSave">حفظ</button></div>`);
+ <p class="err" id="vErr"></p><button class="btn" id="vSave">حفظ</button>${isNew?'':`${delBtn('مسح الخزنة','id="vDel"')}<div id="vDelBox"></div>`}</div>`);
+ if($('#vDel',sh))$('#vDel',sh).onclick=()=>confirmDelete('vault',v.id,null,$('#vDelBox',sh),()=>{vaultFilter=0;closeSheet();moneyView()});
  $('#vSave',sh).onclick=async e=>{const body={id:v.id||null,name:$('#vn',sh).value,kind:$('#vk',sh).value};if(isNew)body.opening=N($('#vo',sh).value)||0;else body.active=$('#va',sh).checked;
   if(await act(e.target,$('#vErr',sh),()=>rpc('owner_save_vault',{p:body}),'اتحفظت الخزنة')){closeSheet();moneyView()}}}
 
@@ -351,11 +389,13 @@ function openEmployee(e,owed){const isNew=!e;e=e||{name:'',job:'',phone:'',salar
   <div class="two"><label class="f">الشغلانة<input type="text" id="ej" value="${esc(e.job||'')}" dir="auto" placeholder="تغليف، مودريتور…"></label><label class="f">التليفون<input type="text" id="eph" value="${esc(e.phone||'')}" dir="ltr"></label></div>
   <label class="f">المرتب الشهري<input type="number" id="esal" min="0" step="0.01" value="${e.salary}" class="tnum"></label>
   ${isNew?'':`<label class="toggle"><input type="checkbox" id="eact"${e.active?' checked':''}> لسه شغال</label>`}
-  <p class="err" id="eErr"></p><button class="btn ${isNew?'':'ghost'}" id="eSave">حفظ</button></div>
- ${isNew?'':`<div class="card"><h2 style="margin-top:0">آخر الحركات</h2><div class="items">${hist.map(m=>`<div class="item"><span>${KM[m.kind]}<br><span class="small muted">${fmtDay(m.happened_on)}</span></span><b class="tnum">${money(m.amount)}</b></div>`).join('')||'<p class="small muted">مفيش حركات</p>'}</div></div>`}</div>`);
+  <p class="err" id="eErr"></p><button class="btn ${isNew?'':'ghost'}" id="eSave">حفظ</button>${isNew?'':`${delBtn('مسح الموظف','id="empDel"')}<div id="empDelBox"></div>`}</div>
+ ${isNew?'':`<div class="card"><h2 style="margin-top:0">آخر الحركات</h2><div class="items">${hist.map(m=>`<div class="item"><span>${KM[m.kind]}<br><span class="small muted">${fmtDay(m.happened_on)}</span> <button class="btn small ghost" data-emdel="${m.id}" style="min-height:26px;padding:0 8px;font-size:.75rem">مسح</button><span data-embox></span></span><b class="tnum">${money(m.amount)}</b></div>`).join('')||'<p class="small muted">مفيش حركات</p>'}</div></div>`}</div>`);
  if(!isNew){const sync=()=>{const k=$('#ek',sh).value;$('#edw',sh).hidden=!(k==='salary'&&owed>0);$('#ewm',sh).hidden=k==='advance';if(k!=='salary')$('#eam',sh).value='';else $('#eam',sh).value=e.salary};$('#ek',sh).onchange=sync;
   $('#ePay',sh).onclick=async b=>{const a=N($('#eam',sh).value);if(!(a>0))return $('#ePayErr',sh).textContent='اكتب المبلغ';const k=$('#ek',sh).value;
    if(await act(b.target,$('#ePayErr',sh),()=>rpc('owner_pay_employee',{p:{employee_id:e.id,kind:k,amount:a,deduct:k==='salary'?(N($('#ede',sh).value)||0):0,vault_id:+$('#evlt',sh).value,for_month:$('#em',sh).value?$('#em',sh).value+'-01':null,happened_on:$('#edt',sh).value}}),'اتسجل')){closeSheet();moneyView()}}}
+ if($('#empDel',sh))$('#empDel',sh).onclick=()=>confirmDelete('employee',e.id,null,$('#empDelBox',sh),()=>{closeSheet();moneyView()});
+ $$('[data-emdel]',sh).forEach(b=>b.onclick=()=>confirmDelete('employee_move',b.dataset.emdel,null,b.parentElement.querySelector('[data-embox]'),()=>{closeSheet();moneyView()}));
  $('#eSave',sh).onclick=async b=>{const body={id:e.id||null,name:$('#enm',sh).value,job:$('#ej',sh).value,phone:$('#eph',sh).value,salary:N($('#esal',sh).value)||0};if(!isNew)body.active=$('#eact',sh).checked;
   if(await act(b.target,$('#eErr',sh),()=>rpc('owner_save_employee',{p:body}),'اتحفظ')){closeSheet();moneyView()}}}
 
