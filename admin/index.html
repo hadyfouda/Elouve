@@ -59,7 +59,7 @@ select{max-width:100%;min-width:0;text-overflow:ellipsis}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:.85rem;white-space:nowrap;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .chip .n{opacity:.7;margin-inline-start:4px}
-input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],input[type=tel],input[type=month],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--rc);padding:10px 12px;min-height:44px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],input[type=tel],input[type=url],input[type=month],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--rc);padding:10px 12px;min-height:44px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
 label.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 label.f>input,label.f>select,label.f>textarea{color:var(--ink);font-size:15px}
@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Dat
 const ICON={stock:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',making:'<path d="M6 3v18M18 3v18M6 8h12M6 16h12"/>',money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',orders:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',preorders:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
 const VIEWS={home:homeView,orders:ordersView,preorders:preordersView,team:teamView};
 const OWNER_TABS=[['home','الرئيسية'],['orders','الأوردرات'],['stock','المخزن'],['making','التصنيع'],['money','الفلوس'],['more','المزيد']];
-const UNDER_MORE=['more','preorders','shipping','codes','team','ordervaults'];
+const UNDER_MORE=['more','preorders','payment','shipping','codes','colors','team','ordervaults'];
 function renderTabs(){if(!S.me)return;
  $('#tabs').hidden=!isOwner();document.body.style.paddingBottom=isOwner()?'':'24px';if(!isOwner())return;
  const newCount=S.orders.filter(o=>o.status==='received').length,preCount=S.preorders.filter(r=>!r.notified).length;
@@ -309,7 +309,7 @@ async function enablePush(){
  const {error}=await sb.rpc('push_subscribe',{p:{endpoint:j.endpoint,keys:j.keys,device:deviceName()}});if(error)throw error;
  lsSet('elouve-push-later',null);return sub}
 async function disablePush(){const sub=await currentSub();if(!sub)return;
- const ep=sub.endpoint;await sub.unsubscribe();for(const a of [{p_endpoint:ep},{endpoint:ep},{p:ep}]){const {error}=await sb.rpc('push_unsubscribe',a);if(!error||!/PGRST202|Could not find/i.test(error.code+' '+error.message))break}}
+ const ep=sub.endpoint;await sub.unsubscribe();await sb.rpc('push_unsubscribe',{p_endpoint:ep}).then(()=>{},()=>{})}
 async function testPush(){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('not_allowed');
  const r=await fetch(SB_URL+'/functions/v1/notify-order',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'test'})});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('http '+r.status));return j}
@@ -424,6 +424,6 @@ async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div 
 
 document.addEventListener('DOMContentLoaded',start);
 </script>
-<script src="ops.js?v=4"></script>
+<script src="ops.js?v=5"></script>
 </body>
 </html>

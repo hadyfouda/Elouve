@@ -497,7 +497,7 @@ async function reportPart(el,month){
 
 /* ---------------- more: pre-orders, delivery, codes, team, order money ---------------- */
 function moreView(){const w=S.preorders.filter(r=>!r.notified).length;
- app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
+ app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
 
 async function shippingView(){const el=loadingInto('مصاريف الشحن');el.id='sv';
  const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(!el.isConnected)return;
@@ -510,6 +510,36 @@ async function shippingView(){const el=loadingInto('مصاريف الشحن');el
     const {data,error}=await sb.from('shipping_zones').update({fee,days:$('[data-k=days]',tr).value.trim()||null,active:$('[data-k=active]',tr).checked}).eq('id',+tr.dataset.z).select('id');if(error||!data.length)throw error||new Error('not_allowed')}
    const v=parseInt($('#fso').value,10)||0;const {data,error}=await sb.from('store_settings').update({free_shipping_over:Math.max(0,v)}).eq('id',1).select('id');if(error||!data.length)throw error||new Error('not_allowed');
    $('#shipOk').textContent='اتحفظ. الموقع هيستخدم الأرقام الجديدة على طول.'}catch(x){$('#shipErr').textContent=x.message&&!/^[a-z_]+$/.test(x.message)&&!x.code?x.message:errMsg(x)}finally{e.target.disabled=false}}}
+
+/* Where customers send InstaPay / Vodafone Cash transfers. Shown at checkout on the site;
+   a method stays hidden from customers until its details are filled in. */
+async function paymentView(){const el=loadingInto('بيانات الدفع');el.id='sv';
+ const {data:s,error}=await sb.from('store_settings').select('instapay_address,instapay_link,vodafone_number').eq('id',1).maybeSingle();if(!el.isConnected)return;if(error)return failed(el,error);
+ const v=s||{};
+ el.innerHTML=`<p class="small muted" style="margin-top:0">اللي هتكتبه هنا هو اللي العميل هيشوفه في صفحة الدفع على الموقع. لو سبت طريقة فاضية مش هتظهر للعملاء خالص، وهيفضل الدفع عند الاستلام شغال عادي.</p>
+ <form class="form" id="payForm">
+ <div class="card"><h2 style="margin-top:0">إنستاباي</h2>
+  <label class="f">عنوان إنستاباي (أو الموبايل المربوط بيه)<input type="text" id="ipA" maxlength="100" dir="ltr" placeholder="elouve@instapay" value="${esc(v.instapay_address||'')}"></label>
+  <label class="f">رابط الدفع (اختياري)<input type="url" id="ipL" maxlength="300" dir="ltr" placeholder="https://ipn.eg/S/..." value="${esc(v.instapay_link||'')}"></label>
+  <p class="small muted" style="margin:0">الرابط بتجيبه من تطبيق إنستاباي: «طلب فلوس» أو «رابط الدفع». العميل بيدوس عليه فيفتح التطبيق على حسابك على طول.</p></div>
+ <div class="card"><h2 style="margin-top:0">فودافون كاش</h2>
+  <label class="f">رقم المحفظة<input type="tel" id="vfN" maxlength="14" dir="ltr" inputmode="numeric" placeholder="010xxxxxxxx" value="${esc(v.vodafone_number||'')}"></label></div>
+ <div class="card"><h2 style="margin-top:0">العميل هيشوف كده</h2><div id="payPrev"></div></div>
+ <div class="row"><button class="btn">حفظ</button><span class="okmsg" id="payOk"></span></div><p class="err" id="payErr"></p></form>`;
+ const digits=x=>x.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+ const prev=()=>{const a=$('#ipA').value.trim(),n=digits($('#vfN').value);
+  $('#payPrev').innerHTML=`<dl class="kv"><dt>الدفع عند الاستلام</dt><dd>ظاهر دايمًا</dd><dt>إنستاباي</dt><dd>${a?`ظاهر · <span class="ltr">${esc(a)}</span>`:'<span class="muted">مخفي</span>'}</dd><dt>فودافون كاش</dt><dd>${n?`ظاهر · <span class="ltr tnum">${esc(n)}</span>`:'<span class="muted">مخفي</span>'}</dd></dl>`};
+ ['#ipA','#vfN'].forEach(k=>$(k).oninput=()=>{$('#payOk').textContent='';prev()});prev();
+ $('#payForm').onsubmit=async e=>{e.preventDefault();const err=$('#payErr'),ok=$('#payOk'),btn=e.target.querySelector('button');err.textContent='';ok.textContent='';
+  const a=$('#ipA').value.trim(),l=$('#ipL').value.trim(),n=digits($('#vfN').value);
+  if(a&&a.length<3)return err.textContent='عنوان إنستاباي قصير أوي';
+  if(l&&!/^https:\/\/[^\s<>"']+$/.test(l))return err.textContent='الرابط لازم يبدأ بـ https://';
+  if(l&&!a)return err.textContent='اكتب عنوان إنستاباي الأول، الرابط لوحده مش كفاية';
+  if(n&&!/^01[0-9]{9}$/.test(n))return err.textContent='رقم فودافون كاش لازم يكون 11 رقم ويبدأ بـ 01';
+  btn.disabled=true;
+  try{const {data,error}=await sb.from('store_settings').update({instapay_address:a||null,instapay_link:l||null,vodafone_number:n||null}).eq('id',1).select('id');if(error||!data.length)throw error||new Error('not_allowed');
+   $('#vfN').value=n;ok.textContent='اتحفظ. الموقع هيعرض البيانات الجديدة على طول.'}
+  catch(x){err.textContent=errMsg(x)}finally{btn.disabled=false}}}
 
 async function codesView(){const el=loadingInto('أكواد الخصم');el.id='sv';
  const {data,error}=await sb.from('coupons').select('*').order('created_at',{ascending:false});if(!el.isConnected)return;if(error)return failed(el,error);
@@ -587,4 +617,4 @@ async function openNewOrder(){
   if(r){closeSheet();await refresh();if(curRoute()==='orders'||curRoute()==='home')route();openOrder(r.id)}}}
 
 /* ---------------- wire into the main app ---------------- */
-Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
+Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,payment:paymentView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});

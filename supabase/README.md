@@ -103,3 +103,7 @@ prices and photos.
 - When a row is inserted into `orders`, the trigger `orders_notify` calls the Edge Function `notify-order` (via pg_net) with a shared secret kept in Vault (`push_notify_secret`). The function sends a push to every device in `push_subscriptions` that belongs to an active team member.
 - VAPID keys are generated once by the function itself and kept in Vault; they never leave the server. Dead devices (404/410) are removed automatically.
 - The admin's `sw.js` shows the notification and opens the orders list when tapped.
+
+## Payment details (InstaPay, Vodafone Cash)
+- Written by the owner in the admin: More → بيانات الدفع. Stored in `store_settings` (`instapay_address`, `instapay_link`, `vodafone_number`); the database checks the formats (link must be https, wallet number 01xxxxxxxxx).
+- The site reads them at checkout. A method whose details are empty is hidden from customers, and `place_order` refuses it (`pay_unavailable`), so nobody can pay to a missing number. Staff-entered orders are not affected.
