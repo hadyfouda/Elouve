@@ -81,3 +81,19 @@ a workshop run or a material purchase reverses stock, supplier balances and mone
 once its pieces were sold or its materials used. Only cancelled orders can be deleted.
 Kinds: product, product_restore, color, size, run, purchase, supplier_payment, supplier, material,
 vault, employee, employee_move, order, preorder, staff.
+
+## Catalogue (products and photos)
+
+The website reads its catalogue from the database (`products` where `active`, and `colors`) and keeps
+the last copy on the visitor's device so repeat visits show at once. Owners manage everything from
+the admin (Stock → a model): English/Arabic name, description and fabric, category, collection
+(Summer / Winter), "new", "best seller", pre-order arrival date, display order, colours, sizes,
+prices and photos.
+
+- `colors`: the colour list (key, English and Arabic names, swatch hex); managed under More → Colours.
+- `products.images`: `{"<colour>": [{"src", "thumb"}, ...]}`, first photo = main. Paths starting with
+  `img/` are files in this repository (the sample products); others are in the public Storage bucket
+  `products` (`p/<product>/<colour>-<id>-1600.webp` and `-700.webp`). The admin resizes photos in the
+  browser before uploading. Only owners can upload or delete (storage policies); anyone can view.
+- A product shows on the site only when it is active, has at least one colour and a photo.
+- New products get a readable id from their English name (used in the link, e.g. `#the-linen-dress`).

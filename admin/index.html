@@ -39,7 +39,9 @@ nav.tabs a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 nav.tabs a[aria-current]{color:var(--ink);background:var(--mist);font-weight:600}
 nav.tabs .dot{position:absolute;top:2px;inset-inline-end:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.68rem;line-height:18px;padding:0 5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.grid{display:grid;gap:10px}
+.grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.grid>*,.form>*{min-width:0}
+select{max-width:100%;min-width:0;text-overflow:ellipsis}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:720px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-decoration:none;display:grid;gap:2px}
@@ -204,6 +206,7 @@ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')loginView('newpass'
 
 /* ---------------- data ---------------- */
 async function refresh(){
+ sb.from('colors').select('key,name_ar').then(({data})=>(data||[]).forEach(c=>COLOR_AR[c.key]=c.name_ar));
  const [o,p]=await Promise.all([
   sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(300),
   isOwner()?sb.from('preorder_requests').select('*').order('created_at',{ascending:false}).limit(500):Promise.resolve({data:[]})]);
@@ -348,6 +351,6 @@ async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div 
 
 document.addEventListener('DOMContentLoaded',start);
 </script>
-<script src="ops.js?v=2"></script>
+<script src="ops.js?v=3"></script>
 </body>
 </html>

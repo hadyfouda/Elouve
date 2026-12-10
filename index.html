@@ -28,6 +28,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F4F1EC'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%231D2120'%3EE%3C/text%3E%3C/svg%3E">
 <script>/* Home only: start the hero download before the app script builds the page. */
 if(!location.hash||location.hash==='#'){const l=document.createElement('link');l.rel='preload';l.as='image';l.href='img/hero.webp';l.setAttribute('imagesrcset','img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero.webp 1500w');l.setAttribute('imagesizes','(max-width:860px) 100vw, min(75vw,1140px)');l.setAttribute('fetchpriority','high');document.head.appendChild(l)}</script>
+<link rel="preconnect" href="https://awnvpamrvyzfbwjlwnro.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
@@ -422,7 +423,7 @@ const AR={
 'Sold out':'نفدت الكمية','Sale':'خصم','New':'جديد',
 'The collection':'المجموعة','Sample products and prices, ready to swap for your real catalogue.':'منتجات وأسعار تجريبية، جاهزة للاستبدال بمنتجاتكم الحقيقية.','Shop by shape':'تسوّق حسب القطعة',
 'Sort':'ترتيب','Featured':'المميز','Price, low to high':'السعر: من الأقل للأعلى','Price, high to low':'السعر: من الأعلى للأقل','A to Z':'أبجديًا','Nothing matches those filters':'لا توجد منتجات مطابقة','Clear filters':'مسح الفلاتر',
-'Trousers':'بناطيل','Dresses':'فساتين','Tops':'بلوزات','Skirts':'جيبات','Outerwear':'جواكت',
+'Trousers':'بناطيل','Dresses':'فساتين','Tops':'بلوزات','Skirts':'جيبات','Outerwear':'جواكت','Sets':'أطقم','Accessories':'إكسسوارات',
 'Sand':'رملي','Ink':'أسود','Chalk':'أوف وايت','Olive':'زيتي','Taupe':'بني رمادي','Clay':'طوبي',
 'Colour':'اللون','Size':'المقاس','Decrease quantity':'تقليل الكمية','Increase quantity':'زيادة الكمية','Add to bag':'أضف إلى الحقيبة','Buy it now':'اشترِ الآن','Fabric & care':'الخامة والعناية','Delivery':'التوصيل','Sample':'مثال',
 'Delivered across Egypt. Add your real timing and fees here.':'التوصيل لكل محافظات مصر. أضف هنا المدة والمصاريف الحقيقية.','Exchange':'الاستبدال','See the <a href="#exchange">exchange policy</a>.':'راجع <a href="#exchange">سياسة الاستبدال</a>.','Wear it with':'أكمل الإطلالة',
@@ -470,7 +471,7 @@ const AR={
 'The Maxi Skirt':'الجيبة الماكسي','A floor-length skirt with deep pleats that open as you walk.':'جيبة طويلة حتى الأرض بكسرات عميقة تنفتح مع المشي.','Heavy satin. Dry clean only.':'ساتان ثقيل. تنظيف جاف فقط.',
 'Discount code':'كود الخصم','Apply':'تطبيق','Discount':'الخصم','Choose your governorate':'اختر المحافظة','Free':'مجاني','Free delivery':'توصيل مجاني','Total':'الإجمالي','This code is not valid':'هذا الكود غير صالح','This code has expired':'انتهت صلاحية هذا الكود','Minimum order for this code is':'الحد الأدنى للطلب لهذا الكود','Code applied':'تم تطبيق الكود','Thank you':'شكرًا','Your order number':'رقم طلبك','Keep this number to track your order.':'احتفظ بهذا الرقم لتتبّع طلبك.','Preview: this order was saved on this device only and was not sent to the store yet.':'نسخة تجريبية: الطلب محفوظ على هذا الجهاز فقط ولم يُرسل إلى المتجر بعد.','Track your order':'تتبّع طلبك','Order number':'رقم الطلب','Track':'تتبّع','Order received':'تم استلام الطلب','Preparing':'جارٍ التجهيز','Shipped':'تم الشحن','Delivered':'تم التوصيل','Orders on this device':'الطلبات من هذا الجهاز','Placed on':'بتاريخ','pieces':'قطعة','Delivery to':'التوصيل إلى','We couldn\'t find an order with this number and mobile on this device.':'لم نجد طلبًا بهذا الرقم ورقم الموبايل على هذا الجهاز.','Live tracking from any device starts once the store system is connected. For now, orders placed on this device appear here.':'التتبّع من أي جهاز سيعمل بعد ربط نظام المتجر. حاليًا تظهر هنا الطلبات التي تمت من هذا الجهاز.','Area':'المنطقة','Fee':'المصاريف','Days':'المدة (أيام)','Free delivery on orders of':'توصيل مجاني للطلبات من','or more':'فأكثر',
 'Vodafone Cash':'فودافون كاش','Card, once a payment provider is connected':'بطاقة، بعد ربط بوابة دفع','Send the total by InstaPay to':'حوّل الإجمالي عن طريق إنستاباي إلى','Send the total by Vodafone Cash to':'حوّل الإجمالي على فودافون كاش إلى','Copy':'نسخ','Copied':'تم النسخ','The store’s payment details will appear here soon.':'ستظهر بيانات الدفع الخاصة بالمتجر هنا قريبًا.','Pay in the InstaPay app':'ادفع من تطبيق إنستاباي','Amount':'المبلغ','Your InstaPay address or mobile':'عنوان إنستاباي أو رقم الموبايل الذي حوّلت منه','The wallet number you sent from':'رقم المحفظة الذي حوّلت منه','Transaction reference (optional)':'رقم العملية (اختياري)','We confirm your order once the transfer arrives.':'سنؤكد طلبك فور وصول التحويل.','awaiting transfer confirmation':'في انتظار تأكيد التحويل','Card':'بطاقة',
-'We couldn’t reach the store. Check your connection and try again.':'تعذّر الاتصال بالمتجر. تأكد من الإنترنت وحاول مرة أخرى.','This size has just sold out.':'نفد هذا المقاس للتو.','This size has just sold out in this colour.':'نفد هذا المقاس في هذا اللون للتو.','One of the pieces is available for pre-order only.':'إحدى القطع متاحة للطلب المسبق فقط.','One of the pieces is no longer available. Please check your bag.':'إحدى القطع لم تعد متاحة. راجع الحقيبة من فضلك.','Too many requests from this number. Please wait a few minutes.':'طلبات كثيرة من هذا الرقم. انتظر بضع دقائق من فضلك.','Please check the mobile number.':'راجع رقم الموبايل من فضلك.','Enter the number or address you sent the transfer from.':'اكتب الرقم أو العنوان الذي حوّلت منه.','Please check your details and try again.':'راجع بياناتك وحاول مرة أخرى.','Something went wrong. Please try again.':'حدث خطأ. حاول مرة أخرى.','This code has reached its limit':'وصل هذا الكود إلى الحد الأقصى للاستخدام','This code needs a larger order':'هذا الكود يحتاج طلبًا أكبر','Sending your order…':'جارٍ إرسال الطلب…','This order was cancelled.':'تم إلغاء هذا الطلب.','This order was returned.':'تم إرجاع هذا الطلب.','transfer received':'تم استلام التحويل','Use the order number and the mobile number you ordered with.':'استخدم رقم الطلب ورقم الموبايل الذي طلبت به.','We couldn\'t find an order with this number and mobile.':'لم نجد طلبًا بهذا الرقم ورقم الموبايل.'
+'We couldn’t reach the store. Check your connection and try again.':'تعذّر الاتصال بالمتجر. تأكد من الإنترنت وحاول مرة أخرى.','This size has just sold out.':'نفد هذا المقاس للتو.','Loading…':'جاري التحميل…','Try again':'حاول مرة أخرى','This size has just sold out in this colour.':'نفد هذا المقاس في هذا اللون للتو.','One of the pieces is available for pre-order only.':'إحدى القطع متاحة للطلب المسبق فقط.','One of the pieces is no longer available. Please check your bag.':'إحدى القطع لم تعد متاحة. راجع الحقيبة من فضلك.','Too many requests from this number. Please wait a few minutes.':'طلبات كثيرة من هذا الرقم. انتظر بضع دقائق من فضلك.','Please check the mobile number.':'راجع رقم الموبايل من فضلك.','Enter the number or address you sent the transfer from.':'اكتب الرقم أو العنوان الذي حوّلت منه.','Please check your details and try again.':'راجع بياناتك وحاول مرة أخرى.','Something went wrong. Please try again.':'حدث خطأ. حاول مرة أخرى.','This code has reached its limit':'وصل هذا الكود إلى الحد الأقصى للاستخدام','This code needs a larger order':'هذا الكود يحتاج طلبًا أكبر','Sending your order…':'جارٍ إرسال الطلب…','This order was cancelled.':'تم إلغاء هذا الطلب.','This order was returned.':'تم إرجاع هذا الطلب.','transfer received':'تم استلام التحويل','Use the order number and the mobile number you ordered with.':'استخدم رقم الطلب ورقم الموبايل الذي طلبت به.','We couldn\'t find an order with this number and mobile.':'لم نجد طلبًا بهذا الرقم ورقم الموبايل.'
 };
 const GOV=['Cairo','Giza','Alexandria','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','North Sinai','South Sinai','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh'];
 const GOV_AR=['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
@@ -500,14 +501,33 @@ function errText(e){const m=String((e&&e.message)||'');
  if(/^bad_|^unknown_governorate/.test(m))return t('Please check your details and try again.');
  return t('Something went wrong. Please try again.')}
 const CP_ERR={invalid:'This code is not valid',expired:'This code has expired',used_up:'This code has reached its limit',min:'This code needs a larger order'};
-// Prices, sale prices, sold-out sizes and pre-order flags follow the database, so a change there shows on the site.
-function syncCatalogue(){api('/rest/v1/products?select=id,price,compare_at_price,sold_out_sizes,is_preorder,out_of_stock').then(rows=>{
- if(!Array.isArray(rows))return;let ch=false;const m=new Map(rows.map(r=>[r.id,r]));
- if(rows.length){for(let i=P.length-1;i>=0;i--)if(!m.has(P[i].id)){P.splice(i,1);ch=true}
-  const kept=bag.filter(l=>by(l.id));if(kept.length!==bag.length){bag=kept;save()}}
- P.forEach(p=>{const r=m.get(p.id);if(!r)return;const so=r.sold_out_sizes||[],all=SIZES.every(z=>so.includes(z)),was=r.compare_at_price||undefined,ss=all?[]:so;
-  if(p.price!==r.price||p.was!==was||!!p.pre!==r.is_preorder||!!p.soldOut!==all||JSON.stringify(p.soldSizes||[])!==JSON.stringify(ss)||JSON.stringify(p.oos||{})!==JSON.stringify(r.out_of_stock||{})){p.oos=r.out_of_stock||{};p.price=r.price;p.was=was;p.pre=r.is_preorder;p.soldOut=all;p.soldSizes=ss;ch=true}});
- if(!ch)return;updateCount();const h=location.hash.slice(1);if(h==='checkout')requote();else if(h!=='track'&&!overlays.innerHTML){keepF=true;route(true)}}).catch(()=>{})}
+// The catalogue (products, colours, photos, texts, prices, stock) comes from the database and is managed
+// from the admin. The last copy is kept on the device, so repeat visits show instantly while it refreshes.
+const CAT_KEY='elouve-catalogue-v1';
+const CAT_COLS='id,name,name_ar,category,price,compare_at_price,colors,sizes,sold_out_sizes,is_preorder,out_of_stock,description,description_ar,fabric,fabric_ar,collection,is_new,is_best,eta,eta_ar,images';
+function applyCatalogue(d){
+ Object.keys(COLORS).forEach(k=>delete COLORS[k]);
+ (d.colors||[]).forEach(c=>{COLORS[c.key]=[c.name_en,c.hex];if(c.name_ar)AR[c.name_en]=c.name_ar});
+ P.length=0;
+ (d.products||[]).forEach(r=>{const colors=(r.colors||[]).filter(c=>COLORS[c]);if(!colors.length)return;
+  const sizes=r.sizes&&r.sizes.length?r.sizes:SIZES,so=r.sold_out_sizes||[],pre=!!r.is_preorder,all=!pre&&sizes.every(z=>so.includes(z));
+  const p={id:r.id,name:r.name,cat:r.category||'',price:r.price,was:r.compare_at_price||undefined,colors,sizes,pre,eta:r.eta||'',desc:r.description||'',fabric:r.fabric||'',
+   images:r.images||{},best:!!r.is_best,isNew:!!r.is_new,oos:r.out_of_stock||{},soldOut:all,soldSizes:all?[]:so,season:pre?'Upcoming':(r.collection||'')};
+  if(!img(p,colors[0]))return;
+  if(r.name_ar)AR[p.name]=r.name_ar;if(r.description_ar&&p.desc)AR[p.desc]=r.description_ar;if(r.fabric_ar&&p.fabric)AR[p.fabric]=r.fabric_ar;if(r.eta_ar&&p.eta)AR[p.eta]=r.eta_ar;
+  P.push(p)});
+ const kept=bag.filter(l=>by(l.id));if(kept.length!==bag.length){bag=kept;save()}else updateCount()}
+function loadCatalogue(){return Promise.all([api('/rest/v1/products?select='+CAT_COLS+'&order=sort.asc,name.asc'),api('/rest/v1/colors?select=key,name_en,name_ar,hex&order=sort.asc')])
+ .then(([products,colors])=>{if(!Array.isArray(products)||!Array.isArray(colors))throw new Error('catalogue');return {products,colors}})}
+function startCatalogue(){let cached=null;try{cached=JSON.parse(localStorage.getItem(CAT_KEY)||'null')}catch(e){}
+ const h=location.hash.slice(1),noCatalogue=['','about','shipping','privacy','exchange','contact','track'].includes(h);
+ if(cached&&Array.isArray(cached.products)){applyCatalogue(cached);route()}
+ else if(noCatalogue)route();
+ else app.innerHTML=`<div class="wrap"><p class="empty" style="padding:80px 0;text-align:center">${t('Loading…')}</p></div>`;
+ loadCatalogue().then(d=>{const fresh=JSON.stringify(d);if(cached&&fresh===JSON.stringify(cached))return;
+  try{localStorage.setItem(CAT_KEY,fresh)}catch(e){}applyCatalogue(d);
+  const r=location.hash.slice(1);if(r==='checkout')route(true);else if(r!=='track'&&!overlays.innerHTML){keepF=true;route(true)}})
+ .catch(()=>{if(cached||noCatalogue)return;app.innerHTML=`<div class="wrap"><div class="empty" style="padding:80px 0;text-align:center"><p>${t('We couldn’t reach the store. Check your connection and try again.')}</p><button class="btn" onclick="location.reload()">${t('Try again')}</button></div></div>`})}
 /* ---- Transfer payments (InstaPay, Vodafone Cash). Fill in the store's details.
    Until a value is set, checkout says the details are coming soon instead of showing a number. ---- */
 const PAY_INFO={
@@ -516,31 +536,10 @@ const PAY_INFO={
 let lang='en';try{if(localStorage.getItem('elouve-lang')==='ar')lang='ar'}catch(e){}
 const t=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
 const AR_ON=()=>lang==='ar';
-const COLORS={sand:['Sand','#CDBDA5'],ink:['Ink','#1B1F1E'],chalk:['Chalk','#F0ECE4'],olive:['Olive','#74755A'],taupe:['Taupe','#92826F'],clay:['Clay','#AC8F7A']};
-const cn=c=>t(COLORS[c][0]);
-const P=[
- {id:'wide-trouser',name:'The Wide Trouser',cat:'Trousers',shape:'trouser',price:1650,colors:['sand','ink','olive'],soldSizes:['XS'],desc:'High at the waist and straight through the leg, with a pressed crease that holds its line all day.',fabric:'Mid-weight linen. Cool wash, dry flat, warm iron.'},
- {id:'column-dress',name:'The Column Dress',cat:'Dresses',shape:'dress',price:2200,colors:['ink','clay'],soldSizes:[],desc:'A long, narrow dress with a square neckline and a seam at the waist. It needs very little else.',fabric:'Heavy cotton poplin. Cool wash, line dry.'},
- {id:'long-shirt',name:'The Long Shirt',cat:'Tops',shape:'shirt',price:1450,colors:['chalk','sand'],soldSizes:['L'],desc:'A generous collared shirt, long enough to wear open as a layer or tucked into a high waist.',fabric:'Crisp cotton poplin. Cool wash, iron while damp.'},
- {id:'bias-skirt',name:'The Bias Skirt',cat:'Skirts',shape:'skirt',price:1400,was:1950,colors:['olive','taupe'],soldSizes:['XL'],desc:'Cut on the bias so it moves when you do, falling to a soft flare at the ankle.',fabric:'Fluid viscose satin. Hand wash, hang to dry.'},
- {id:'soft-blazer',name:'The Soft Blazer',cat:'Outerwear',shape:'blazer',price:2900,colors:['taupe','ink'],soldSizes:[],desc:'One button, soft shoulders and a long lapel. Structured enough for work, easy enough for everything after.',fabric:'Wool-blend suiting, half lined. Dry clean only.'},
- {id:'shell-top',name:'The Shell Top',cat:'Tops',shape:'top',price:950,was:1200,colors:['ink','chalk','clay'],soldSizes:['XS'],desc:'A clean sleeveless top with a high round neck, made to sit under tailoring or alone.',fabric:'Washed cotton. Cool wash, dry flat.'},
- {id:'pleated-trouser',name:'The Pleated Trouser',cat:'Trousers',shape:'trouser',price:1500,was:1850,colors:['olive','ink'],soldSizes:['M'],desc:'A fuller trouser with a deep front pleat and a clean waistband.',fabric:'Linen-viscose blend. Cool wash, warm iron.'},
- {id:'evening-dress',name:'The Evening Dress',cat:'Dresses',shape:'dress',price:2600,colors:['clay'],soldOut:true,soldSizes:[],desc:'The same long line as our column dress, in a warmer shade for after dark.',fabric:'Heavy cotton poplin. Cool wash, line dry.'},
- {id:'wool-trouser',name:'The Wool Trouser',cat:'Trousers',shape:'trouser',price:1950,colors:['ink','olive'],soldSizes:[],desc:'A warmer take on the wide trouser, with the same high waist and a heavier drape for cold mornings.',fabric:'Wool-blend suiting. Dry clean only.'},
- {id:'wool-skirt',name:'The Wool Skirt',cat:'Skirts',shape:'skirt',price:1700,was:2100,colors:['taupe','olive'],soldSizes:['S'],desc:'A long skirt in a brushed wool blend that flares softly from the hip.',fabric:'Brushed wool blend. Dry clean only.'},
- {id:'knit-dress',name:'The Knit Dress',cat:'Dresses',shape:'dress',price:2400,colors:['clay','ink'],soldSizes:[],desc:'A close, long dress in fine knit, made to wear under a coat all winter.',fabric:'Fine wool-blend jersey. Hand wash cool, dry flat.'},
- {id:'belted-blazer',name:'The Belted Blazer',cat:'Outerwear',shape:'blazer',price:3400,colors:['ink'],soldSizes:[],pre:true,eta:'mid-January',desc:'A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.',fabric:'Wool-blend suiting, fully lined. Dry clean only.'},
- {id:'wrap-dress',name:'The Wrap Dress',cat:'Dresses',shape:'dress',price:2600,colors:['ink'],soldSizes:[],pre:true,eta:'late January',desc:'A long dress that wraps and ties at the side, with a soft V neck and a full skirt.',fabric:'Fluid viscose crepe. Hand wash, hang to dry.'},
- {id:'silk-shirt',name:'The Silk Shirt',cat:'Tops',shape:'shirt',price:2100,colors:['sand'],soldSizes:[],pre:true,eta:'early February',desc:'A relaxed shirt in washed silk with a soft collar and covered buttons.',fabric:'Washed silk. Hand wash cold, iron on low.'},
- {id:'maxi-skirt',name:'The Maxi Skirt',cat:'Skirts',shape:'skirt',price:1900,colors:['taupe'],soldSizes:[],pre:true,eta:'mid-January',desc:'A floor-length skirt with deep pleats that open as you walk.',fabric:'Heavy satin. Dry clean only.'}
-];
-const SEASON={'wide-trouser':'Summer','column-dress':'Summer','long-shirt':'Summer','bias-skirt':'Summer','shell-top':'Summer','pleated-trouser':'Summer','evening-dress':'Summer','soft-blazer':'Winter','wool-trouser':'Winter','wool-skirt':'Winter','knit-dress':'Winter'};
-P.forEach(p=>p.season=p.pre?'Upcoming':(SEASON[p.id]||'Summer'));
-const BEST=['soft-blazer','column-dress','wool-trouser'];
-P.forEach(p=>p.best=BEST.includes(p.id));
-const NEW=['soft-blazer','wool-trouser','wool-skirt','knit-dress'];
-P.forEach(p=>p.isNew=NEW.includes(p.id));
+/* The catalogue (products, colours, photos, texts) comes from the database: see loadCatalogue(). */
+const COLORS={};
+const cn=c=>t((COLORS[c]||[c])[0]);
+const P=[];
 const SIZES=['XS','S','M','L','XL'];
 /* Sample size chart in cm, by category: replace with the real chart */
 const M={bust:[80,84,88,94,100],waist:[62,66,70,76,82],hip:[88,92,96,102,108],shoulder:[37,38,39,40.5,42]};
@@ -564,9 +563,13 @@ const money=n=>AR_ON()?n.toLocaleString('en-US')+' ج.م':'LE '+n.toLocaleString
 const nProd=n=>AR_ON()?(n===0?'لا توجد منتجات':n===1?'منتج واحد':n===2?'منتجان':n<=10?n+' منتجات':n+' منتج'):n+(n===1?' product':' products');
 const inColour=(p,c)=>AR_ON()?`${t(p.name)} باللون ${cn(c)}`:`${p.name} in ${cn(c)}`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const img=(p,c)=>`img/${p.shape}-${c}.webp`;
+const STORE=API.url+'/storage/v1/object/public/products/';
+const psrc=x=>x.startsWith('img/')?x:STORE+x;
+const pimgs=(p,c)=>(p.images&&p.images[c])||[];
+// First photo of a colour (or of any colour); thumb = the smaller version for cards.
+const img=(p,c,thumb)=>{const x=pimgs(p,c)[0]||Object.values(p.images||{}).flat()[0];return x?psrc(thumb?x.thumb:x.src):''};
 const by=id=>P.find(p=>p.id===id);
-const load=()=>{try{const v=JSON.parse(localStorage.getItem('elouve-bag')||'[]');return Array.isArray(v)?v.filter(l=>by(l.id)):[]}catch(e){return[]}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem('elouve-bag')||'[]');return Array.isArray(v)?v.filter(l=>l&&typeof l.id==='string'&&l.q>0):[]}catch(e){return[]}};
 let bag=load();
 const save=()=>{try{localStorage.setItem('elouve-bag',JSON.stringify(bag))}catch(e){}updateCount()};
 let coupon='';try{coupon=localStorage.getItem('elouve-coupon')||''}catch(e){}
@@ -579,15 +582,15 @@ const price=p=>`<div class="price">${p.was?`<s aria-label="${AR_ON()?'السعر
 const etaText=p=>AR_ON()?`يصل ${t(p.eta)}`:`Arrives ${p.eta}`;
 // Touch screens never show the hover fabric swatch, so they don't download it.
 const CAN_HOVER=matchMedia('(hover:hover)');
-function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.pre?`<span class="badge pre">${t('Pre-order')}</span>`:p.soldOut?`<span class="badge out">${t('Sold out')}</span>`:p.was?`<span class="badge">${t('Sale')}</span>`:p.isNew?`<span class="badge">${t('New')}</span>`:''}${CAN_HOVER.matches?`<img class="alt" loading="lazy" src="img/fabric-${p.colors[0]}.webp" alt="">`:''}<img loading="lazy" style="z-index:0" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"></span><h3>${esc(t(p.name))}</h3>${price(p)}${p.pre?`<span class="eta">${etaText(p)}</span>`:''}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${cn(c)}"></span>`).join('')}</span></a>`}
-function pcard(p){return `<a class="pc" role="listitem" href="#${p.id}"><span class="idx">${t(p.cat)}</span><img loading="lazy" src="${img(p,p.colors[0])}" alt="${esc(inColour(p,p.colors[0]))}"><span class="nm">${esc(t(p.name))}</span><span class="pr">${money(p.price)}</span></a>`}
+function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.pre?`<span class="badge pre">${t('Pre-order')}</span>`:p.soldOut?`<span class="badge out">${t('Sold out')}</span>`:p.was?`<span class="badge">${t('Sale')}</span>`:p.isNew?`<span class="badge">${t('New')}</span>`:''}${CAN_HOVER.matches&&pimgs(p,p.colors[0]).length>1?`<img class="alt" loading="lazy" src="${psrc(pimgs(p,p.colors[0])[1].thumb)}" alt="">`:''}<img loading="lazy" style="z-index:0" src="${img(p,p.colors[0],true)}" alt="${esc(inColour(p,p.colors[0]))}"></span><h3>${esc(t(p.name))}</h3>${price(p)}${p.pre?`<span class="eta">${etaText(p)}</span>`:''}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${cn(c)}"></span>`).join('')}</span></a>`}
+function pcard(p){return `<a class="pc" role="listitem" href="#${p.id}"><span class="idx">${t(p.cat)}</span><img loading="lazy" src="${img(p,p.colors[0],true)}" alt="${esc(inColour(p,p.colors[0]))}"><span class="nm">${esc(t(p.name))}</span><span class="pr">${money(p.price)}</span></a>`}
 
 /* Views */
 function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
 return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero.webp 1500w" sizes="(max-width:860px) 100vw, min(75vw,1140px)" fetchpriority="high" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink"><h1>${t('Clothes that outlast the season')}</h1><p>${t('Considered shapes in linen, poplin and satin, in colours that work together year after year.')}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
 <section class="block wrap"><div class="head"><div><h2>${t('Pre-order')}</h2><p class="sub">${t('Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.')}</p></div><a class="textlink" href="#pre-order">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Pre-order')}" tabindex="0">${P.filter(p=>p.pre).map(p=>card(p)).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
-<section class="block wrap"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="fan" role="list" aria-label="${t('Best Sellers')}">${BEST.map(by).filter(p=>p&&!p.soldOut).slice(0,3).map(pcard).join('')}</div></section>
+<section class="block wrap"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="fan" role="list" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).slice(0,3).map(pcard).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>
 <section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${t('Less to choose, more to keep')}</h2><p>${t('Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.')}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>
 ${reviewsHTML()}`}
@@ -616,18 +619,18 @@ function renderResults(){const q=F.q.toLowerCase();
  $('#results').innerHTML=r.length?`<div class="grid">${r.map(p=>card(p)).join('')}</div>`:`<div class="empty"><h2>${t('Nothing matches those filters')}</h2><button class="btn ghost" id="clearF">${t('Clear filters')}</button></div>`;
  const c=$('#clearF');if(c)c.onclick=()=>{Object.assign(F,{cat:'All',color:'All',sale:false,q:''});route()};
 }
-function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(s)||((p.oos||{})[c]||[]).includes(s));const st={c:p.colors[0],s:SIZES.find(s=>!outIn(p.colors[0],s))||'M',q:1};const isOut=s=>outIn(st.c,s);
- app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery"><img id="pdpMain" src="${img(p,st.c)}" fetchpriority="high" alt=""><img id="pdpFabric" src="img/fabric-${st.c}.webp" alt=""></div>
+function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(s)||((p.oos||{})[c]||[]).includes(s));const SZ=p.sizes||SIZES;const st={c:p.colors[0],s:SZ.find(s=>!outIn(p.colors[0],s))||SZ[0],q:1};const isOut=s=>outIn(st.c,s);
+ const gallery=c=>{const a=pimgs(p,c);return (a.length?a:[{src:'',thumb:''}]).map((x,i)=>`<img${i?' loading="lazy"':' id="pdpMain" fetchpriority="high"'} src="${x.src?psrc(x.src):img(p,c)}" alt="${esc(inColour(p,c))}${i?' ('+(i+1)+')':''}">`).join('')};
+ app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery" id="gallery">${gallery(st.c)}</div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
- <fieldset><legend>${t('Size')}</legend><div class="opts">${SIZES.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${SIZE_CHART[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</fieldset>
+ <fieldset><legend>${t('Size')}</legend><div class="opts">${SZ.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${SIZE_CHART[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</fieldset>
  <p class="prenote" id="preNote" hidden></p>
  <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
  <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
  <div><details open><summary>${t('Fabric & care')}</summary><p>${esc(t(p.fabric))}</p></details><details><summary>${t('Delivery')}</summary><p><span class="draft">${t('Sample')}</span> ${t('Delivered across Egypt. Add your real timing and fees here.')}</p></details><details><summary>${t('Exchange')}</summary><p><span class="draft">${t('Sample')}</span> ${t('See the <a href="#exchange">exchange policy</a>.')}</p></details></div></div></div>
  <section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${P.filter(x=>x.id!==p.id&&!x.soldOut&&!x.pre&&x.cat!==p.cat).slice(0,4).map(x=>card(x)).join('')}</div></section></div>`;
- const setAlt=()=>{$('#pdpMain').alt=inColour(p,st.c);$('#pdpFabric').alt=AR_ON()?`قماش ${cn(st.c)} عن قرب`:`${cn(st.c)} fabric, close up`};setAlt();
- $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#pdpMain').src=img(p,st.c);$('#pdpFabric').src=`img/fabric-${st.c}.webp`;$('#colorName').textContent=cn(st.c);setAlt();
+ $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#gallery').innerHTML=gallery(st.c);$('#colorName').textContent=cn(st.c);
   $$('input[name=ps]').forEach(r=>{const off=isOut(r.value);r.toggleAttribute('data-out',off);r.setAttribute('aria-label',r.value+(off?(AR_ON()?'، نفد':', sold out'):''))});if(typeof sync==='function')sync()});
  const sync=()=>{const pre=p.pre||isOut(st.s),add=$('#add'),note=$('#preNote');
   $('#stepper').hidden=pre;$('#now').hidden=pre;add.classList.toggle('full',pre);
@@ -685,7 +688,7 @@ function checkout(){if(!bag.length)return `<div class="wrap empty" style="paddin
  <div class="row"><div class="field"><label for="gv">${t('Governorate')}</label><select id="gv" required><option value="">${t('Choose')}</option>${GOV.map((g,i)=>`<option value="${g}">${AR_ON()?GOV_AR[i]:g}</option>`).join('')}</select></div><div class="field"><label for="ct">${t('City or area')}</label><input id="ct" required></div></div>
  <fieldset><legend>${t('Payment')}</legend><div class="pay"><label><input type="radio" name="pay" value="cod" id="payCod" checked> ${t('Cash on delivery')}</label><label><input type="radio" name="pay" value="instapay"> InstaPay ${AR_ON()?'(إنستاباي)':''}</label><label><input type="radio" name="pay" value="vodafone"> ${t('Vodafone Cash')}</label><label class="off"><input type="radio" name="pay" value="card" disabled> ${t('Card, once a payment provider is connected')}</label></div><div id="payInfo"></div></fieldset>
  <p class="err" id="coErr" role="alert"></p><button class="btn">${t('Place order')}</button></form>
- <aside class="sum" aria-label="${t('Order summary')}"><span class="caps">${t('Your order')}</span>${bag.map(l=>{const p=by(l.id);return `<div class="sumline"><img src="${img(p,l.c)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(l.c)} / ${l.s} / ${t('Qty')} ${l.q}</div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}<div class="coupon"><label class="small" for="cpIn">${t('Discount code')}</label><div class="cprow"><input id="cpIn" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(coupon)}"><button type="button" class="btn ghost" id="cpBtn">${t('Apply')}</button></div><p class="small" id="cpMsg" role="status"></p></div><div class="totals tnum" id="coTotals"></div></aside></div></div>`}
+ <aside class="sum" aria-label="${t('Order summary')}"><span class="caps">${t('Your order')}</span>${bag.map(l=>{const p=by(l.id);return `<div class="sumline"><img src="${img(p,l.c,true)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(l.c)} / ${l.s} / ${t('Qty')} ${l.q}</div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}<div class="coupon"><label class="small" for="cpIn">${t('Discount code')}</label><div class="cprow"><input id="cpIn" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(coupon)}"><button type="button" class="btn ghost" id="cpBtn">${t('Apply')}</button></div><p class="small" id="cpMsg" role="status"></p></div><div class="totals tnum" id="coTotals"></div></aside></div></div>`}
 // The server prices the order; Q holds its latest quote for this checkout.
 let Q=null,qSeq=0;
 const coItems=()=>bag.map(l=>({id:l.id,c:l.c,s:l.s,q:l.q}));
@@ -770,7 +773,7 @@ $('#langBtn').onclick=()=>{const y=scrollY;lang=AR_ON()?'en':'ar';try{localStora
 let lastFocus;
 function closeOverlays(){overlays.innerHTML='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
 function bagHTML(){return `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${t('Your bag')}"><header><h2>${t('Your bag')}</h2><button class="icon-btn" data-close aria-label="${t('Close bag')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
- ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(t(p.name))}</a><div class="small">${cn(l.c)} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="${t('Decrease quantity')}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="${t('Increase quantity')}">+</button></div><button class="linkbtn" data-rm="${i}">${t('Remove')}</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
+ ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c,true)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(t(p.name))}</a><div class="small">${cn(l.c)} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="${t('Decrease quantity')}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="${t('Increase quantity')}">+</button></div><button class="linkbtn" data-rm="${i}">${t('Remove')}</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
  <div class="totals tnum"><div class="grand"><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div><p class="small">${t('Delivery is added at checkout.')}</p></div><a class="btn" href="#checkout">${t('Checkout')}</a>`
  :`<div class="lines"><p class="small">${t('Nothing here yet. Your selections will appear in this bag.')}</p></div><a class="btn ghost" href="#shop">${t('Shop the collection')}</a>`}</aside>`}
 function openSizeGuide(p,sel){lastFocus=document.activeElement;const ch=SIZE_CHART[p.cat];if(!ch)return;
@@ -803,7 +806,7 @@ function openReview(){lastFocus=document.activeElement;const opts=P.filter(p=>!p
 }
 function openPre(p,c,s){lastFocus=document.activeElement;
  overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('Pre-order')}"><header><h2>${t('Pre-order')}</h2><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
- <div class="sumline"><img src="${img(p,c)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(c)} / ${s}${p.pre?' · '+etaText(p):''}</div></div><span class="tnum">${money(p.price)}</span></div>
+ <div class="sumline"><img src="${img(p,c,true)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(c)} / ${s}${p.pre?' · '+etaText(p):''}</div></div><span class="tnum">${money(p.price)}</span></div>
  <div id="preBody"><form class="form" id="preForm"><p class="lede">${t('We\'ll message you on WhatsApp as soon as this piece is available, so you can order it.')}</p>
  <div class="field"><label for="pn">${t('Name')}</label><input id="pn" required autocomplete="name"></div>
  <div class="field"><label for="pp">${t('WhatsApp number')}</label><input id="pp" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
@@ -880,7 +883,7 @@ function initMarquee(){if(mq){cancelAnimationFrame(mq.raf);mq.off();mq=null}
 }
 $$('#mainNav [data-tog]').forEach(b=>b.onclick=e=>{e.stopPropagation();const d=document.getElementById(b.dataset.tog),o=d.hidden;closeDD();d.hidden=!o;b.setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(!e.target.closest('.navgrp')||e.target.closest('.dd a'))closeDD()});
-addEventListener('hashchange',()=>route());applyLang();route();syncCatalogue();
+addEventListener('hashchange',()=>route());applyLang();startCatalogue();
 </script>
 
 </html>

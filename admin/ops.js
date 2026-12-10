@@ -5,11 +5,11 @@
    Every write goes through an owner_* / staff_* database function that re-checks the role. */
 
 /* ---------------- shared bits ---------------- */
-const O={purchases:[],products:[],stock:[],costs:{},suppliers:[],smoves:[],materials:[],runs:[],vaults:[],moves:[],employees:[],emoves:[]};
+const O={colors:[],purchases:[],products:[],stock:[],costs:{},suppliers:[],smoves:[],materials:[],runs:[],vaults:[],moves:[],employees:[],emoves:[]};
 const N=s=>{s=String(s??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'');return s===''?null:Number(s)};
 const todayISO=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const fmtDay=d=>d?new Date(d+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'}):'';
-const cname=c=>COLOR_AR[c]||c||'بدون لون';
+const cname=c=>{const k=O.colors.find(x=>x.key===c);return k?k.name_ar:(COLOR_AR[c]||c||'بدون لون')};
 const SRC_AR={web:'الموقع',whatsapp:'واتساب',instagram:'إنستجرام',facebook:'فيسبوك',phone:'تليفون',store:'من المحل',other:'تاني'};
 const UNIT_AR={meter:'متر',piece:'قطعة',kg:'كيلو',roll:'توب',yard:'ياردة'};
 const SUP_KIND={fabric:'قماش',workshop:'ورشة',accessories:'إكسسوارات وتغليف',other:'تاني'};
@@ -17,7 +17,6 @@ const VAULT_KIND={cash:'كاش',wallet:'محفظة',bank:'بنك',courier:'شر�
 const MOVE_AR={opening:'رصيد بداية',order:'تحصيل أوردر',refund:'رد فلوس أوردر',expense:'مصروف',supplier:'دفعة مورد',salary:'مرتب',advance:'سلفة',transfer:'تحويل',owner_in:'فلوس داخلة من المالك',owner_out:'سحب المالك',adjust:'تصحيح رصيد',workshop:'مصاريف تشغيلة'};
 const EXP_CAT={marketing:'إعلانات',photoshoot:'تصوير',shipping:'شحن ومرتجعات',rent:'إيجار',utilities:'فواتير (كهربا، نت…)',packaging:'تغليف',supplies:'نثريات ومستلزمات',other:'أخرى'};
 const DELETABLE=['expense','transfer','owner_in','owner_out','adjust','opening'];
-const isSiteProduct=p=>!String(p.id).startsWith('m-');
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(l)}</option>`;
 const amt=n=>`<span class="tnum ltr">${(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})}</span>`;
 
@@ -31,7 +30,7 @@ const OPS_ERR=[[/^out_of_stock:([^:]+):([^:]*):(.+)$/,m=>`${prodName(m[1])} ${cn
  [/^cannot_delete/,()=>'الحركة دي بتتظبط لوحدها ومينفعش تتمسح'],[/^bad_list/,()=>'الألوان أو المقاسات مش مظبوطة'],[/^unknown_product/,()=>'الموديل ده مش موجود أو مش متاح'],
  [/^bad_discount/,()=>'الخصم أكبر من قيمة الأوردر'],[/^coupon_/,()=>'كود الخصم مش شغال']];
 function opsErr(e){const m=String((e&&e.message)||e||'');for(const [re,f] of OPS_ERR){const x=m.match(re);if(x)return f(x)}return errMsg(e)}
-function prodName(id){const p=O.products.find(x=>x.id===id);return p?p.name:id}
+function prodName(id){const p=O.products.find(x=>x.id===id);return p?(p.name_ar||p.name):id}
 
 function sheet(title,body){
  $('#sheet').innerHTML=`<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true"><header><h2>${title}</h2><button class="x" id="sx" aria-label="إغلاق">✕</button></header>${body}</div></div>`;
@@ -46,7 +45,7 @@ const subSeg=(base,cur,list)=>`<div class="seg">${list.map(([k,l])=>`<button dat
 function bindSeg(base){$$('[data-sub]').forEach(b=>b.onclick=()=>{location.hash=base+'/'+b.dataset.sub})}
 const part=(def,list)=>{const p=location.hash.split('/')[1];return list.includes(p)?p:def};
 
-async function loadProducts(){const {data,error}=await sb.from('products').select('*').order('category').order('name');if(error)throw error;O.products=data||[]}
+async function loadProducts(){const [r]=await Promise.all([sb.from('products').select('*').order('sort').order('name'),loadColors()]);if(r.error)throw r.error;O.products=r.data||[]}
 async function loadVaults(){const {data,error}=await rpc('owner_dashboard');if(error)throw error;O.vaults=data.vaults||[];return data}
 async function loadStock(){const [s,c]=await Promise.all([rpc('owner_stock'),sb.from('product_costs').select('*')]);if(s.error)throw s.error;O.stock=s.data||[];O.costs={};(c.data||[]).forEach(r=>O.costs[r.product_id]=+r.unit_cost)}
 async function loadSuppliers(){const [s,m]=await Promise.all([sb.from('suppliers').select('*').order('name'),sb.from('supplier_moves').select('*').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(2000)]);
@@ -100,77 +99,157 @@ async function stockView(){
  try{await Promise.all([loadProducts(),loadStock()])}catch(e){return failed(el,e)}if(!el.isConnected)return;
  const want=location.hash.split('/')[1];
  const sumAvail=id=>O.stock.filter(s=>s.product_id===id).reduce((a,s)=>a+Math.max(0,s.available),0);
- const draw=()=>{const q=stockQ.trim().toLowerCase();const list=O.products.filter(p=>(showArchived?p.archived:!p.archived)&&(!q||p.name.toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q)));
-  $('#plist').innerHTML=list.map(p=>`<button class="ord" data-p="${esc(p.id)}"><div class="l1"><b>${esc(p.name)}</b><b class="tnum">${money(p.price)}</b></div>
-   <div class="meta">${p.category?`<span>${esc(p.category)}</span>`:''}${isSiteProduct(p)?(p.active?'<span class="badge s-delivered">على الموقع</span>':'<span class="badge s-cancelled">مخفي من الموقع</span>'):(p.active?'<span class="badge">متاح للبيع</span>':'<span class="badge s-cancelled">مش متاح للبيع</span>')}
+ const draw=()=>{const q=stockQ.trim().toLowerCase();const list=O.products.filter(p=>(showArchived?p.archived:!p.archived)&&(!q||p.name.toLowerCase().includes(q)||(p.name_ar||'').includes(q)||(p.category||'').toLowerCase().includes(q)));
+  $('#plist').innerHTML=list.map(p=>`<button class="ord" data-p="${esc(p.id)}" style="grid-template-columns:56px minmax(0,1fr);display:grid;gap:4px 12px;align-items:center"><span style="grid-row:span 2;width:56px;aspect-ratio:4/5;border-radius:8px;background:var(--mist) center/cover no-repeat${firstImg(p)?`;background-image:url('${firstImg(p)}')`:''}"></span><div class="l1"><b>${esc(p.name_ar||p.name)}</b><b class="tnum">${money(p.price)}</b></div>
+   <div class="meta">${p.category?`<span>${esc(p.category)}</span>`:''}${p.active?(firstImg(p)?'<span class="badge s-delivered">على الموقع</span>':'<span class="badge p-awaiting">ملوش صور</span>'):'<span class="badge s-cancelled">مش ظاهر</span>'}
    ${p.archived?'<span class="badge s-cancelled">موقوف</span>':''}${p.is_preorder?'<span class="badge s-preparing">طلب مسبق</span>':''}${p.track_stock?`<span>متاح ${sumAvail(p.id)} قطعة</span>`:'<span class="badge p-awaiting">المخزن مش متسجل</span>'}${O.costs[p.id]?`<span>تكلفة القطعة ${money(O.costs[p.id])}</span>`:''}</div></button>`).join('')||`<div class="empty">${showArchived?'مفيش موديلات موقوفة':'مفيش موديلات'}</div>`;
   $$('[data-p]').forEach(b=>b.onclick=()=>openProduct(O.products.find(p=>p.id===b.dataset.p)))};
  el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="newP">+ موديل جديد</button></div>
  <input type="search" id="pq" placeholder="دوّر باسم الموديل" value="${esc(stockQ)}" style="margin-bottom:10px">
- <p class="small muted">الموديلات اللي مكتوب عليها "المخزن مش متسجل" بتتباع على الموقع من غير حد. افتح الموديل واكتب الكميات عشان الموقع يبيع على قد المخزن بس.</p>
+ <p class="small muted">الموديلات بتظهر على الموقع بنفس الترتيب ده. "المخزن مش متسجل" يعني الموديل بيتباع من غير حد، لحد ما تكتب كمياته.</p>
  <label class="toggle" style="margin-bottom:10px"><input type="checkbox" id="pArch"${showArchived?' checked':''}> اعرض الموديلات الموقوفة${O.products.some(p=>p.archived)?` (${O.products.filter(p=>p.archived).length})`:''}</label>
  <div class="list" id="plist"></div>`;
  $('#pArch').onchange=e=>{showArchived=e.target.checked;draw()};
  $('#pq').oninput=e=>{stockQ=e.target.value;draw()};$('#newP').onclick=()=>openProduct(null);draw();
  if(want){const p=O.products.find(x=>x.id===decodeURIComponent(want));if(p)openProduct(p)}}
 
+const CATS={Dresses:'فساتين',Tops:'بلوزات وقمصان',Trousers:'بناطيل',Skirts:'جيبات',Outerwear:'جواكت وبليزرات',Sets:'أطقم',Accessories:'إكسسوارات'};
+const STORE=SB_URL+'/storage/v1/object/public/products/';
+const psrc=x=>!x?'':x.startsWith('img/')?'../'+x:STORE+x;
+const firstImg=p=>{const a=(p.images||{})[p.colors[0]]||Object.values(p.images||{}).flat();return a&&a[0]?psrc(a[0].thumb):''};
+async function loadColors(){const {data,error}=await sb.from('colors').select('*').order('sort');if(error)throw error;O.colors=data||[];O.colors.forEach(c=>COLOR_AR[c.key]=c.name_ar)}
+
+// Resizes a photo in the browser (long side = max) and returns a WebP blob (JPEG where WebP can't be made).
+async function shrink(file,max){
+ let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('bad_image'));i.src=URL.createObjectURL(file)})}
+ const w0=src.width||src.naturalWidth,h0=src.height||src.naturalHeight,sc=Math.min(1,max/Math.max(w0,h0)),w=Math.round(w0*sc),h=Math.round(h0*sc);
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(src,0,0,w,h);
+ let blob=await new Promise(r=>cv.toBlob(r,'image/webp',0.82));if(!blob||blob.type!=='image/webp')blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
+ if(!blob)throw new Error('bad_image');return blob}
+async function uploadPhoto(productId,color,file){
+ const [big,small]=await Promise.all([shrink(file,1600),shrink(file,700)]);
+ const ext=big.type==='image/webp'?'webp':'jpg',base=`p/${productId}/${color}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+ const up=async(path,blob)=>{const {error}=await sb.storage.from('products').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false});if(error)throw error};
+ await up(`${base}-1600.${ext}`,big);await up(`${base}-700.${ext}`,small);
+ return {src:`${base}-1600.${ext}`,thumb:`${base}-700.${ext}`}}
+const removePhotoFiles=x=>{const paths=[x.src,x.thumb].filter(v=>v&&!v.startsWith('img/'));if(paths.length)sb.storage.from('products').remove(paths).catch(()=>{})};
+
 function openProduct(p){
- const isNew=!p;p=p||{id:'',name:'',category:'',price:'',compare_at_price:null,colors:[],sizes:['XS','S','M','L','XL'],is_preorder:false,active:true,track_stock:true,sold_out_sizes:[]};
- const site=!isNew&&isSiteProduct(p),cols=p.colors.length?p.colors:[''];
+ const isNew=!p;p=p||{id:'',name:'',name_ar:'',category:'Dresses',price:'',compare_at_price:null,colors:[],sizes:['XS','S','M','L','XL'],is_preorder:false,active:false,track_stock:true,sold_out_sizes:[],images:{},sort:100};
+ const cols=[...p.colors],sizes=[...p.sizes];const colName=c=>{const k=O.colors.find(x=>x.key===c);return k?k.name_ar:c},colHex=c=>{const k=O.colors.find(x=>x.key===c);return k?k.hex:'#ccc'};
  const st=(c,s)=>O.stock.find(x=>x.product_id===p.id&&x.c===c&&x.s===s);
- const sh=sheet(isNew?'موديل جديد':esc(p.name),`<div class="grid">
+ const sw=c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${colHex(c)};border:1px solid var(--line);vertical-align:-2px"></span>`;
+ const sh=sheet(isNew?'موديل جديد':esc(p.name_ar||p.name),`<div class="grid">
  <div class="card form">
-  <label class="f">اسم الموديل<input type="text" id="pn" value="${esc(p.name)}" maxlength="80" dir="auto"></label>
-  <div class="two"><label class="f">النوع (اختياري)<input type="text" id="pc" value="${esc(p.category||'')}" maxlength="40" dir="auto" placeholder="فستان، بنطلون…"></label>
-   <label class="f">تكلفة القطعة عليك<input type="number" id="pcost" min="0" step="0.01" value="${O.costs[p.id]??''}" class="tnum" placeholder="بتتحسب لوحدها من التشغيلات"></label></div>
+  <div class="two"><label class="f">الاسم بالإنجليزي (بيظهر على الموقع)<input type="text" id="pn" value="${esc(p.name)}" maxlength="80" dir="ltr" placeholder="The Linen Dress"></label>
+   <label class="f">الاسم بالعربي<input type="text" id="pna" value="${esc(p.name_ar||'')}" maxlength="80" dir="rtl" placeholder="الفستان الكتان"></label></div>
+  <div class="two"><label class="f">النوع<select id="pc">${Object.entries(CATS).map(([k,l])=>opt(k,l,p.category)).join('')}${p.category&&!CATS[p.category]?opt(p.category,p.category,p.category):''}</select></label>
+   <label class="f">الكوليكشن<select id="pcoll">${opt('','من غير كوليكشن',p.collection||'')}${opt('Summer','كوليكشن الصيف',p.collection)}${opt('Winter','كوليكشن الشتا',p.collection)}</select></label></div>
   <div class="two"><label class="f">سعر البيع<input type="number" id="pp" min="0" step="1" value="${p.price}" class="tnum"></label>
    <label class="f">السعر قبل الخصم (اختياري)<input type="number" id="pw" min="0" step="1" value="${p.compare_at_price??''}" class="tnum"></label></div>
-  ${site?`<p class="small muted">الألوان: ${p.colors.map(cname).map(esc).join('، ')} · المقاسات: ${p.sizes.join(' ')}<br>ألوان ومقاسات منتجات الموقع بتتغير مع صورها على الموقع نفسه.</p>`
-   :isNew?`<label class="f">الألوان (افصل بينهم بفاصلة)<input type="text" id="pcol" value="" dir="auto" placeholder="أسود، أوف وايت، بيج"></label>
-   <label class="f">المقاسات (افصل بينهم بفاصلة)<input type="text" id="psz" value="${esc(p.sizes.join(', '))}" dir="ltr"></label>`
-   :`<div><span class="small muted">الألوان (دوس ✕ عشان تشيل لون):</span><div class="chips" style="flex-wrap:wrap;margin-top:6px">${p.colors.map(c=>`<span class="chip">${esc(cname(c))} <button type="button" class="x" data-rmc="${esc(c)}" style="width:22px;height:22px;font-size:.7rem" aria-label="شيل ${esc(cname(c))}">✕</button></span>`).join('')}</div>
-    <input type="text" id="pcol" dir="auto" placeholder="ضيف ألوان جديدة (افصل بفاصلة)" style="margin-top:6px"></div>
-   <div><span class="small muted">المقاسات:</span><div class="chips" style="flex-wrap:wrap;margin-top:6px">${p.sizes.map(z=>`<span class="chip ltr">${esc(z)} <button type="button" class="x" data-rms="${esc(z)}" style="width:22px;height:22px;font-size:.7rem" aria-label="شيل ${esc(z)}">✕</button></span>`).join('')}</div>
-    <input type="text" id="psz" dir="ltr" placeholder="ضيف مقاسات جديدة (افصل بفاصلة)" style="margin-top:6px"></div><div id="varDel"></div>`}
-  <label class="toggle"><input type="checkbox" id="pa"${p.active?' checked':''}> ${site?'ظاهر على الموقع':'متاح للبيع (في الأوردرات اليدوي)'}</label>
-  ${!site?'<p class="small muted" style="margin:-6px 0 0">عشان الموديل يظهر على الموقع محتاج صوره تتضاف للموقع.</p>':''}
+  <div class="two"><label class="f">تكلفة القطعة عليك<input type="number" id="pcost" min="0" step="0.01" value="${O.costs[p.id]??''}" class="tnum" placeholder="بتتحسب من التشغيلات"></label>
+   <label class="f">الترتيب على الموقع (الأصغر الأول)<input type="number" id="psort" step="1" value="${p.sort??100}" class="tnum"></label></div>
+  <label class="f">الوصف بالإنجليزي<textarea id="pd" rows="3" dir="ltr">${esc(p.description||'')}</textarea></label>
+  <label class="f">الوصف بالعربي<textarea id="pda" rows="3" dir="rtl">${esc(p.description_ar||'')}</textarea></label>
+  <div class="two"><label class="f">القماش والغسيل (إنجليزي)<input type="text" id="pf" value="${esc(p.fabric||'')}" dir="ltr" placeholder="Linen. Cool wash."></label>
+   <label class="f">القماش والغسيل (عربي)<input type="text" id="pfa" value="${esc(p.fabric_ar||'')}" dir="rtl" placeholder="كتان. غسيل بارد."></label></div>
+  <div><span class="small muted">الألوان:</span><div class="chips" id="colChips" style="flex-wrap:wrap;margin-top:6px"></div>
+   <div class="row" style="margin-top:6px"><select id="colAdd" style="max-width:220px"></select></div><div id="newColor"></div></div>
+  <div><span class="small muted">المقاسات:</span><div class="chips" id="sizeChips" style="flex-wrap:wrap;margin-top:6px"></div>
+   <input type="text" id="psz" dir="ltr" placeholder="ضيف مقاسات (افصل بفاصلة)، مثلاً: XXL" style="margin-top:6px"></div><div id="varDel"></div>
+  <label class="toggle"><input type="checkbox" id="pa"${p.active?' checked':''}> ظاهر على الموقع ومتاح للبيع</label>
+  <label class="toggle"><input type="checkbox" id="pnew"${p.is_new?' checked':''}> عليه علامة "جديد"</label>
+  <label class="toggle"><input type="checkbox" id="pbest"${p.is_best?' checked':''}> من "الأكثر مبيعًا" في الصفحة الرئيسية</label>
   <label class="toggle"><input type="checkbox" id="ppre"${p.is_preorder?' checked':''}> طلب مسبق بس (لسه مش متوفر)</label>
+  <div class="two" id="etaBox"${p.is_preorder?'':' hidden'}><label class="f">هيوصل إمتى (إنجليزي)<input type="text" id="peta" value="${esc(p.eta||'')}" dir="ltr" placeholder="mid-January"></label><label class="f">هيوصل إمتى (عربي)<input type="text" id="petaa" value="${esc(p.eta_ar||'')}" dir="rtl" placeholder="منتصف يناير"></label></div>
   <label class="toggle"><input type="checkbox" id="ptr"${p.track_stock?' checked':''}> بيع على قد المخزن (المقاس يتقفل لوحده لما يخلص)</label>
   <div id="manualSold"${p.track_stock?' hidden':''}><span class="small muted">مقاسات خلصانة (تقفلها بإيدك):</span><div class="sizes" style="margin-top:6px">${p.sizes.map(z=>`<button type="button" class="sz" data-z="${esc(z)}" aria-pressed="${(p.sold_out_sizes||[]).includes(z)}">${esc(z)}</button>`).join('')}</div></div>
   <p class="err" id="pErr"></p><button class="btn" id="pSave">${isNew?'إضافة الموديل':'حفظ'}</button>
+  ${isNew?'<p class="small muted" style="margin:0">بعد ما تضيفه هتقدر ترفع صوره. الموديل مش هيظهر على الموقع غير لما تعلّم "ظاهر على الموقع" ويكون ليه صور.</p>':''}
  </div>
+ ${isNew?'':`<div class="card"><h2 style="margin-top:0">الصور</h2><p class="small muted">أول صورة في كل لون هي اللي بتظهر في كارت الموديل، والتانية بتظهر لما الماوس يعدي عليه. الصور بتتصغّر لوحدها قبل الرفع.</p><div id="photos" class="grid"></div></div>`}
  ${isNew?'':`<div class="card"><h2 style="margin-top:0">المخزن</h2>
   <p class="small muted">اكتب عدد القطع اللي عندك فعلاً في المخزن، بما فيها القطع المحجوزة لأوردرات لسه ما اتشحنتش. "متاح" = اللي ممكن يتباع دلوقتي.</p>
-  ${!p.track_stock&&site?'<p class="small" style="color:var(--warn)">أول ما تحفظ الكميات، الموقع هيبيع على قد المخزن بس، والمقاس اللي كميته صفر هيتقفل.</p>':''}
+  ${!p.track_stock?'<p class="small" style="color:var(--warn)">أول ما تحفظ الكميات، الموقع هيبيع على قد المخزن بس، والمقاس اللي كميته صفر هيتقفل.</p>':''}
   <div class="tw"><table class="t"><thead><tr><th>اللون</th>${p.sizes.map(z=>`<th class="ltr">${esc(z)}</th>`).join('')}</tr></thead><tbody>
-  ${cols.map(c=>`<tr><td>${esc(cname(c))}</td>${p.sizes.map(z=>{const v=st(c,z);const held=v?v.on_hand-v.available:0;return `<td><input type="number" min="0" step="1" class="tnum" data-c="${esc(c)}" data-s="${esc(z)}" value="${v?v.on_hand:0}" style="min-width:62px;max-width:76px;padding:6px 8px;min-height:38px">
+  ${(p.colors.length?p.colors:['']).map(c=>`<tr><td>${c?sw(c)+' ':''}${esc(colName(c)||'—')}</td>${p.sizes.map(z=>{const v=st(c,z);const held=v?v.on_hand-v.available:0;return `<td><input type="number" min="0" step="1" class="tnum" data-c="${esc(c)}" data-s="${esc(z)}" value="${v?v.on_hand:0}" style="min-width:62px;max-width:76px;padding:6px 8px;min-height:38px">
    ${v?`<div class="small ${v.available<=0?'err':'muted'}" style="margin-top:2px">متاح ${v.available}${held>0?` · محجوز ${held}`:''}</div>`:''}</td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>
   <p class="err" id="sErr"></p><button class="btn ghost" id="sSave" style="margin-top:8px">حفظ الكميات</button></div>`}
- ${isNew?'':`<div class="card">${p.archived?`<button class="btn small ok" id="pDel">رجّع الموديل للقوايم</button>`:delBtn(isSiteProduct(p)?'إخفاء الموديل':'مسح الموديل','id="pDel"')}<div id="pDelBox"></div></div>`}
+ ${isNew?'':`<div class="card">${p.archived?`<button class="btn small ok" id="pDel">رجّع الموديل للقوايم</button>`:delBtn('مسح الموديل','id="pDel"')}<div id="pDelBox"></div></div>`}
  </div>`);
  const reopen=async()=>{await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();const np=O.products.find(x=>x.id===p.id);if(np)openProduct(np);else closeSheet()};
- if($('#pDel',sh))$('#pDel',sh).onclick=()=>confirmDelete(p.archived?'product_restore':'product',p.id,null,$('#pDelBox',sh),async r=>{if(r.action==='delete'){closeSheet();await loadProducts();if(curRoute()==='stock')stockView()}else reopen()});
- $$('[data-rmc]',sh).forEach(b=>b.onclick=()=>confirmDelete('color',p.id,b.dataset.rmc,$('#varDel',sh),reopen));
- $$('[data-rms]',sh).forEach(b=>b.onclick=()=>confirmDelete('size',p.id,b.dataset.rms,$('#varDel',sh),reopen));
+
+ // colours
+ const drawCols=()=>{$('#colChips',sh).innerHTML=cols.map(c=>`<span class="chip">${sw(c)} ${esc(colName(c))} <button type="button" class="x" data-rmc="${esc(c)}" style="width:22px;height:22px;font-size:.7rem" aria-label="شيل ${esc(colName(c))}">✕</button></span>`).join('')||'<span class="small muted">مفيش ألوان لسه</span>';
+  $('#colAdd',sh).innerHTML=`<option value="">+ ضيف لون…</option>${O.colors.filter(c=>!cols.includes(c.key)).map(c=>opt(c.key,c.name_ar+' · '+c.name_en)).join('')}<option value="__new">+ لون جديد مش في القايمة…</option>`;
+  $$('[data-rmc]',sh).forEach(b=>b.onclick=()=>{const c=b.dataset.rmc;if(!isNew&&p.colors.includes(c))confirmDelete('color',p.id,c,$('#varDel',sh),reopen);else{cols.splice(cols.indexOf(c),1);drawCols()}})};
+ $('#colAdd',sh).onchange=e=>{const v=e.target.value;if(!v)return;if(v==='__new'){e.target.value='';openColorForm($('#newColor',sh),key=>{if(key&&!cols.includes(key))cols.push(key);drawCols()});return}cols.push(v);drawCols()};
+ drawCols();
+ // sizes
+ const drawSizes=()=>{$('#sizeChips',sh).innerHTML=sizes.map(z=>`<span class="chip ltr">${esc(z)} <button type="button" class="x" data-rms="${esc(z)}" style="width:22px;height:22px;font-size:.7rem" aria-label="شيل ${esc(z)}">✕</button></span>`).join('');
+  $$('[data-rms]',sh).forEach(b=>b.onclick=()=>{const z=b.dataset.rms;if(!isNew&&p.sizes.includes(z))confirmDelete('size',p.id,z,$('#varDel',sh),reopen);else{sizes.splice(sizes.indexOf(z),1);drawSizes()}})};
+ drawSizes();
+ $('#ppre',sh).onchange=e=>{$('#etaBox',sh).hidden=!e.target.checked};
  $('#ptr',sh).onchange=e=>{$('#manualSold',sh).hidden=e.target.checked};
  $$('.sz',sh).forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
- const list=s=>String(s||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
- $('#pSave',sh).onclick=async e=>{const price=N($('#pp',sh).value),was=N($('#pw',sh).value),cost=N($('#pcost',sh).value);
-  if(!$('#pn',sh).value.trim())return $('#pErr',sh).textContent='اكتب اسم الموديل';
-  if(price==null||!(price>=0)||price%1)return $('#pErr',sh).textContent='اكتب سعر البيع رقم صحيح';
-  if(was!=null&&was<=price)return $('#pErr',sh).textContent='السعر قبل الخصم لازم يكون أكبر من سعر البيع، أو سيبه فاضي';
-  const body={id:p.id||null,name:$('#pn',sh).value,category:$('#pc',sh).value,price,compare_at_price:was,unit_cost:cost,
-   is_preorder:$('#ppre',sh).checked,active:$('#pa',sh).checked,track_stock:$('#ptr',sh).checked,sold_out_sizes:$$('.sz[aria-pressed=true]',sh).map(b=>b.dataset.z)};
-  if(!site){const nc=list($('#pcol',sh).value),ns=list($('#psz',sh).value);body.colors=isNew?nc:[...p.colors,...nc.filter(c=>!p.colors.includes(c))];body.sizes=isNew?ns:[...p.sizes,...ns.filter(z=>!p.sizes.includes(z))];if(!body.sizes.length)return $('#pErr',sh).textContent='اكتب مقاس واحد على الأقل'}
-  const id=await act(e.target,$('#pErr',sh),()=>rpc('owner_save_product',{p:body}),isNew?'اتضاف الموديل':'اتحفظ');
-  if(id){await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();const np=O.products.find(x=>x.id===id);if(np)openProduct(np)}};
+ const list=s=>String(s||'').split(/[,،]/).map(x=>x.trim().toUpperCase()).filter(Boolean);
+ $('#pSave',sh).onclick=async e=>{const price=N($('#pp',sh).value),was=N($('#pw',sh).value),cost=N($('#pcost',sh).value),err=$('#pErr',sh);
+  const allSizes=[...sizes,...list($('#psz',sh).value).filter(z=>!sizes.includes(z))];
+  if(!$('#pn',sh).value.trim())return err.textContent='اكتب اسم الموديل بالإنجليزي (ده اللي بيظهر في لينك الموديل)';
+  if(price==null||!(price>=0)||price%1)return err.textContent='اكتب سعر البيع رقم صحيح';
+  if(was!=null&&was<=price)return err.textContent='السعر قبل الخصم لازم يكون أكبر من سعر البيع، أو سيبه فاضي';
+  if(!cols.length)return err.textContent='ضيف لون واحد على الأقل';
+  if(!allSizes.length)return err.textContent='ضيف مقاس واحد على الأقل';
+  const body={id:p.id||null,name:$('#pn',sh).value,name_ar:$('#pna',sh).value,category:$('#pc',sh).value,collection:$('#pcoll',sh).value,price,compare_at_price:was,unit_cost:cost,sort:N($('#psort',sh).value)??100,
+   description:$('#pd',sh).value,description_ar:$('#pda',sh).value,fabric:$('#pf',sh).value,fabric_ar:$('#pfa',sh).value,eta:$('#peta',sh).value,eta_ar:$('#petaa',sh).value,
+   is_new:$('#pnew',sh).checked,is_best:$('#pbest',sh).checked,is_preorder:$('#ppre',sh).checked,active:$('#pa',sh).checked,track_stock:$('#ptr',sh).checked,
+   sold_out_sizes:$$('.sz[aria-pressed=true]',sh).map(b=>b.dataset.z),colors:cols,sizes:allSizes};
+  const id=await act(e.target,err,()=>rpc('owner_save_product',{p:body}),isNew?'اتضاف الموديل. ارفع صوره دلوقتي':'اتحفظ');
+  if(id){p.id=id;await reopen()}};
+
+ // photos
+ if($('#photos',sh)){const imgs=JSON.parse(JSON.stringify(p.images||{}));
+  const saveImgs=async(msg)=>{const {data,error}=await rpc('owner_set_images',{p_product:p.id,p_images:imgs});if(error){toast(opsErr(error));return false}p.images=data;const op=O.products.find(x=>x.id===p.id);if(op)op.images=data;if(msg)toast(msg);return true};
+  const drawPhotos=()=>{$('#photos',sh).innerHTML=p.colors.map(c=>{const a=imgs[c]||[];return `<div data-pc="${esc(c)}"><div class="row" style="justify-content:space-between"><b>${sw(c)} ${esc(colName(c))}</b><span class="small muted">${a.length} صورة</span></div>
+   <div class="row" style="margin-top:6px;align-items:flex-start">${a.map((x,i)=>`<div style="display:grid;gap:4px;width:92px"><img src="${psrc(x.thumb)}" alt="" style="width:92px;aspect-ratio:4/5;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--mist)">
+    <div class="row" style="gap:4px">${i?`<button type="button" class="btn small ghost" data-main="${i}" style="min-height:28px;padding:0 6px;font-size:.72rem">الأساسية</button>`:'<span class="small muted" style="font-size:.72rem">الأساسية</span>'}<button type="button" class="x" data-rmi="${i}" style="width:28px;height:28px;font-size:.75rem" aria-label="مسح الصورة">✕</button></div></div>`).join('')}
+    <label class="btn small ghost" style="width:92px;aspect-ratio:4/5;height:auto;white-space:normal;text-align:center">+ صور<input type="file" accept="image/*" multiple hidden data-up></label></div><p class="small muted" data-st></p></div>`}).join('<hr style="border:0;border-top:1px dashed var(--line);width:100%">')||'<p class="small muted">ضيف ألوان للموديل الأول.</p>';
+   $$('[data-pc]',sh).forEach(box=>{const c=box.dataset.pc;
+    $('[data-up]',box).onchange=async e=>{const files=[...e.target.files].slice(0,12);if(!files.length)return;const stEl=$('[data-st]',box);imgs[c]=imgs[c]||[];let done=0,failedN=0;
+     for(const f of files){stEl.textContent=`بيرفع ${done+1} من ${files.length}…`;try{imgs[c].push(await uploadPhoto(p.id,c,f));done++}catch(x){failedN++}}
+     imgs[c]=imgs[c].slice(0,12);if(done)await saveImgs(`اترفعت ${done} صورة`);if(failedN)toast(`${failedN} صورة ما اترفعتش. اتأكد إنها صورة ومش أكبر من 20 ميجا.`);drawPhotos()};
+    $$('[data-main]',box).forEach(b=>b.onclick=async()=>{const i=+b.dataset.main;const [x]=imgs[c].splice(i,1);imgs[c].unshift(x);if(await saveImgs('اتغيرت الصورة الأساسية'))drawPhotos()});
+    $$('[data-rmi]',box).forEach(b=>b.onclick=async()=>{const i=+b.dataset.rmi;const [x]=imgs[c].splice(i,1);if(await saveImgs('اتمسحت الصورة')){removePhotoFiles(x);drawPhotos()}else{imgs[c].splice(i,0,x)}})})};
+  drawPhotos()}
+
+ if($('#pDel',sh))$('#pDel',sh).onclick=()=>confirmDelete(p.archived?'product_restore':'product',p.id,null,$('#pDelBox',sh),async r=>{if(r.action==='delete'){Object.values(p.images||{}).flat().forEach(removePhotoFiles);closeSheet();await loadProducts();if(curRoute()==='stock')stockView()}else reopen()});
  if($('#sSave',sh))$('#sSave',sh).onclick=async e=>{const items=[];let bad=false;
   $$('input[data-s]',sh).forEach(i=>{const v=N(i.value);if(v==null||v<0||v%1)bad=true;items.push({c:i.dataset.c,s:i.dataset.s,on_hand:v})});
   if(bad)return $('#sErr',sh).textContent='الكميات لازم تكون أرقام صحيحة';
   const ok=await act(e.target,$('#sErr',sh),()=>rpc('owner_set_stock',{p_product:p.id,p_items:items}),'اتحفظت الكميات');
-  if(ok){await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();openProduct(O.products.find(x=>x.id===p.id))}};
+  if(ok)reopen()};
 }
+
+// Small form for a new colour (or editing one): names in both languages and the swatch colour.
+function openColorForm(box,onDone,c){c=c||{key:'',name_en:'',name_ar:'',hex:'#8A7B6A'};
+ box.innerHTML=`<div class="card form" style="margin-top:8px"><div class="two"><label class="f">الاسم بالعربي<input type="text" data-k="ar" value="${esc(c.name_ar)}" dir="rtl" maxlength="30" placeholder="كحلي"></label><label class="f">الاسم بالإنجليزي<input type="text" data-k="en" value="${esc(c.name_en)}" dir="ltr" maxlength="30" placeholder="Navy"></label></div>
+  <label class="f">اللون<input type="color" data-k="hex" value="${esc(c.hex)}" style="width:72px;height:44px;padding:2px"></label><p class="err" data-k="err"></p>
+  <div class="row"><button type="button" class="btn small" data-k="save">حفظ اللون</button><button type="button" class="btn small ghost" data-k="no">إلغاء</button></div></div>`;
+ $('[data-k=no]',box).onclick=()=>box.innerHTML='';
+ $('[data-k=save]',box).onclick=async e=>{const body={key:c.key||null,name_ar:$('[data-k=ar]',box).value,name_en:$('[data-k=en]',box).value,hex:$('[data-k=hex]',box).value};
+  if(!body.name_ar.trim()||!body.name_en.trim())return $('[data-k=err]',box).textContent='اكتب اسم اللون بالعربي والإنجليزي';
+  const key=await act(e.target,$('[data-k=err]',box),()=>rpc('owner_save_color',{p:body}),'اتحفظ اللون');if(!key)return;await loadColors();box.innerHTML='';onDone&&onDone(key)}}
+
+async function colorsView(){const el=loadingInto('الألوان');try{await loadColors()}catch(e){return failed(el,e)}if(!el.isConnected)return;
+ el.innerHTML=`<p class="small muted">الألوان دي بتظهر على الموقع بأسمائها ودايرة اللون. أي موديل بتختار ألوانه من القايمة دي.</p>
+ <div class="row" style="margin-bottom:10px"><button class="btn" id="newCol">+ لون جديد</button></div><div id="colForm"></div>
+ <div class="list">${O.colors.map(c=>`<div class="card" data-col="${esc(c.key)}"><div class="row" style="justify-content:space-between"><span><span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:${c.hex};border:1px solid var(--line);vertical-align:-5px"></span> <b>${esc(c.name_ar)}</b> <span class="muted ltr">${esc(c.name_en)}</span></span>
+  <span class="row"><button class="btn small ghost" data-edit>تعديل</button><button class="btn small bad" data-del>مسح</button></span></div><div data-box></div></div>`).join('')}</div>`;
+ $('#newCol').onclick=()=>openColorForm($('#colForm'),()=>colorsView());
+ $$('[data-col]').forEach(card=>{const c=O.colors.find(x=>x.key===card.dataset.col);
+  $('[data-edit]',card).onclick=()=>openColorForm($('[data-box]',card),()=>colorsView(),c);
+  $('[data-del]',card).onclick=()=>confirmDelete('color_def',c.key,null,$('[data-box]',card),()=>colorsView())})}
 
 /* ---------------- making: runs, materials, suppliers ---------------- */
 async function makingView(){
@@ -283,7 +362,7 @@ function openRun(){
  const wss=O.suppliers.filter(s=>s.active&&s.kind==='workshop').concat(O.suppliers.filter(s=>s.active&&s.kind!=='workshop'));
  const mats=O.materials.filter(m=>m.active&&+m.on_hand>0);
  const sh=sheet('تشغيلة جديدة',`<div class="form">
-  <label class="f">الموديل<select id="rp">${O.products.filter(p=>!p.archived).map(p=>opt(p.id,p.name)).join('')}</select></label>
+  <label class="f">الموديل<select id="rp">${O.products.filter(p=>!p.archived).map(p=>opt(p.id,p.name_ar||p.name)).join('')}</select></label>
   <label class="f">الورشة<select id="rw"><option value="">— من غير ورشة —</option>${wss.map(s=>opt(s.id,s.name)).join('')}</select></label>
   <div class="card"><b>الخامات اللي راحت للورشة</b>${mats.length?'':'<p class="small muted">مفيش خامات في المخزن. تقدر تسجل التشغيلة من غير خامات، أو سجّل شراء الخامات الأول.</p>'}<div id="rml" class="grid" style="margin-top:8px"></div>${mats.length?'<button type="button" class="btn ghost small" id="rmAdd" style="margin-top:8px">+ خامة</button>':''}</div>
   <div class="card"><b>القطع اللي استلمتها</b><div id="rpc" style="margin-top:8px"></div></div>
@@ -418,7 +497,7 @@ async function reportPart(el,month){
 
 /* ---------------- more: pre-orders, delivery, codes, team, order money ---------------- */
 function moreView(){const w=S.preorders.filter(r=>!r.notified).length;
- app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
+ app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
 
 async function shippingView(){const el=loadingInto('مصاريف الشحن');el.id='sv';
  const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(!el.isConnected)return;
@@ -465,8 +544,8 @@ async function orderVaultsView(){const el=loadingInto('فلوس الأوردرا
 
 /* ---------------- new order by hand (owner and staff) ---------------- */
 async function openNewOrder(){
- sheet('أوردر جديد','<div class="empty">جاري التحميل…</div>');
- const {data:prods,error}=await sb.from('products').select('id,name,price,colors,sizes,out_of_stock,sold_out_sizes,is_preorder,track_stock,active').eq('active',true).eq('is_preorder',false).order('name');
+ sheet('أوردر جديد','<div class="empty">جاري التحميل…</div>');try{await loadColors()}catch(e){}
+ const {data:prods,error}=await sb.from('products').select('id,name,name_ar,price,colors,sizes,out_of_stock,sold_out_sizes,is_preorder,track_stock,active,images,sort').eq('active',true).eq('is_preorder',false).order('name');
  if(error){$('.sheet').insertAdjacentHTML('beforeend',`<p class="err">${esc(opsErr(error))}</p>`);return}
  if(!O.products.length)O.products=prods;
  const out=(p,c,s)=>(p.sold_out_sizes||[]).includes(s)||((p.out_of_stock||{})[c]||[]).includes(s);
@@ -481,7 +560,7 @@ async function openNewOrder(){
   <label class="f">ملاحظات<input type="text" id="no_notes" dir="auto"></label>
   <div class="card tot" id="no_tot"><div class="small muted">اختار المحافظة والقطع عشان يتحسب الإجمالي</div></div>
   <p class="err" id="no_err"></p><button class="btn" id="no_save">تسجيل الأوردر</button></div>`);
- const lineHTML=`<div class="card nline" style="display:grid;gap:8px;padding:10px"><select data-k="p">${prods.map(p=>opt(p.id,`${p.name} — ${money(p.price)}`)).join('')}</select>
+ const lineHTML=`<div class="card nline" style="display:grid;gap:8px;padding:10px"><select data-k="p">${prods.map(p=>opt(p.id,`${p.name_ar||p.name} — ${money(p.price)}`)).join('')}</select>
   <div class="two"><select data-k="c"></select><select data-k="s"></select></div><div class="row"><label class="f" style="flex:1">العدد<input type="number" data-k="q" min="1" max="20" value="1" class="tnum"></label><button type="button" class="btn small ghost" data-k="rm" style="align-self:end">شيل</button></div></div>`;
  const fill=l=>{const p=prods.find(x=>x.id===$('[data-k=p]',l).value);if(!p)return;const cs=p.colors.length?p.colors:[''];const cSel=$('[data-k=c]',l),keepC=cSel.value;
   cSel.innerHTML=cs.map(c=>opt(c,cname(c),keepC)).join('');cSel.hidden=!p.colors.length;const c=cSel.value,sSel=$('[data-k=s]',l),keepS=sSel.value;
@@ -508,4 +587,4 @@ async function openNewOrder(){
   if(r){closeSheet();await refresh();if(curRoute()==='orders'||curRoute()==='home')route();openOrder(r.id)}}}
 
 /* ---------------- wire into the main app ---------------- */
-Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView});
+Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
