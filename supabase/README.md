@@ -97,3 +97,9 @@ prices and photos.
   browser before uploading. Only owners can upload or delete (storage policies); anyone can view.
 - A product shows on the site only when it is active, has at least one colour and a photo.
 - New products get a readable id from their English name (used in the link, e.g. `#the-linen-dress`).
+
+## New-order notifications (Web Push)
+- Each team member opens the admin on their phone/computer → Orders → **تفعيل**. On iPhone the admin must first be added to the home screen (Safari → Share → Add to Home Screen) and opened from that icon.
+- When a row is inserted into `orders`, the trigger `orders_notify` calls the Edge Function `notify-order` (via pg_net) with a shared secret kept in Vault (`push_notify_secret`). The function sends a push to every device in `push_subscriptions` that belongs to an active team member.
+- VAPID keys are generated once by the function itself and kept in Vault; they never leave the server. Dead devices (404/410) are removed automatically.
+- The admin's `sw.js` shows the notification and opens the orders list when tapped.

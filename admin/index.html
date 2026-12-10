@@ -76,6 +76,8 @@ label.f>input,label.f>select,label.f>textarea{color:var(--ink);font-size:15px}
 .muted{color:var(--muted)}.small{font-size:.82rem}
 .err{color:var(--bad);font-size:.88rem}.err:empty{display:none}
 .okmsg{color:var(--ok);font-size:.88rem}.okmsg:empty{display:none}
+.push{margin-bottom:12px;border-color:var(--ink,#1D2120)}.push-on{margin-bottom:10px;color:var(--ok);gap:10px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.linkbtn:disabled{opacity:.5}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 /* order sheet */
 .sheet-wrap{position:fixed;inset:0;z-index:40;background:rgba(29,33,32,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -268,6 +270,7 @@ function ordersView(){
  const match=o=>!q||o.order_no.toLowerCase().includes(q)||o.customer_name.toLowerCase().includes(q)||(qd.length>=3&&o.phone.includes(qd));
  const shown=S.orders.filter(f[2]).filter(match);
  app.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h1>الأوردرات</h1><button class="btn small" id="newOrd">+ أوردر جديد</button></div>
+ <div id="pushBox"></div>
  <input type="search" id="q" placeholder="دوّر برقم الأوردر أو الاسم أو الموبايل" value="${esc(S.q)}" style="margin-bottom:10px">
  <div class="chips">${FILTERS.filter(x=>x[0]!=='awaiting'||isOwner()).map(([k,l,fn])=>`<button class="chip" data-f="${k}" aria-pressed="${k===S.filter}">${l}<span class="n tnum">${S.orders.filter(fn).length}</span></button>`).join('')}</div>
  <div class="list" style="margin-top:10px">${shown.map(orderRow).join('')||'<div class="empty">مفيش أوردرات هنا</div>'}</div>
@@ -275,7 +278,77 @@ function ordersView(){
  $$('.chip[data-f]').forEach(c=>c.onclick=()=>{S.filter=c.dataset.f;history.replaceState(null,'','#orders/'+S.filter);ordersView()});
  const qi=$('#q');qi.oninput=()=>{S.q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{const pos=qi.selectionStart;ordersView();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)},250)};
  $('#reload').onclick=async()=>{await refresh();ordersView();toast('اتحدّث')};$('#newOrd').onclick=()=>openNewOrder();
- bindOrderRows()}
+ bindOrderRows();renderPush()}
+
+/* ---------------- new-order notifications (Web Push) ----------------
+   Each phone or computer turns them on once. The server sends to every device
+   a team member turned on whenever a new order arrives. */
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function lsGet(k){try{return localStorage.getItem(k)}catch(_){return null}}
+function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}}
+function deviceName(){const u=navigator.userAgent;
+ const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||IOS?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'جهاز';
+ const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';
+ return (os+(br?' · '+br:'')).slice(0,60)}
+let swReg=null;
+async function getReg(){if(swReg)return swReg;swReg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return swReg}
+async function currentSub(){if(!PUSH_OK)return null;const r=await navigator.serviceWorker.getRegistration();return r?r.pushManager.getSubscription():null}
+function b64ToBytes(b){const p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))}
+async function enablePush(){
+ const perm=await Notification.requestPermission();
+ if(perm!=='granted')throw new Error(perm==='denied'?'blocked':'dismissed');
+ const reg=await getReg();
+ const {data:key,error:ke}=await sb.rpc('push_public_key');if(ke)throw ke;if(!key)throw new Error('no_key');
+ let sub=await reg.pushManager.getSubscription();
+ if(sub&&sub.options&&sub.options.applicationServerKey){const cur=new Uint8Array(sub.options.applicationServerKey),want=b64ToBytes(key);
+  if(cur.length!==want.length||cur.some((x,i)=>x!==want[i])){await sub.unsubscribe();sub=null}}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(key)});
+ const j=sub.toJSON();
+ const {error}=await sb.rpc('push_subscribe',{p:{endpoint:j.endpoint,keys:j.keys,device:deviceName()}});if(error)throw error;
+ lsSet('elouve-push-later',null);return sub}
+async function disablePush(){const sub=await currentSub();if(!sub)return;
+ const ep=sub.endpoint;await sub.unsubscribe();for(const a of [{p_endpoint:ep},{endpoint:ep},{p:ep}]){const {error}=await sb.rpc('push_unsubscribe',a);if(!error||!/PGRST202|Could not find/i.test(error.code+' '+error.message))break}}
+async function testPush(){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('not_allowed');
+ const r=await fetch(SB_URL+'/functions/v1/notify-order',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'test'})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('http '+r.status));return j}
+async function renderPush(){const box=$('#pushBox');if(!box)return;
+ let html='';
+ if(!PUSH_OK){
+  if(IOS&&!STANDALONE)html=`<div class="card push"><b>🔔 عايز إشعار بكل أوردر جديد على الآيفون؟</b><p class="small muted" style="margin:6px 0 0">افتح الصفحة دي من Safari، اضغط زرار المشاركة ⬆️ واختار «إضافة إلى الشاشة الرئيسية»، وبعدين افتح Elouve من الأيقونة اللي على الشاشة وفعّل التنبيهات من هنا.</p></div>`;
+ }else{
+  const sub=await currentSub().catch(()=>null);
+  if(!box.isConnected)return;
+  if(sub&&Notification.permission==='granted'){
+   html=`<div class="row push-on small"><span>🔔 التنبيهات شغالة على الجهاز ده</span><button class="linkbtn" id="pTest">ابعت تجربة</button><button class="linkbtn" id="pOff">إيقاف</button></div>`;
+  }else if(Notification.permission==='denied'){
+   html=`<div class="card push"><b>🔕 التنبيهات مقفولة على الجهاز ده</b><p class="small muted" style="margin:6px 0 0">افتح إعدادات المتصفح (أو إعدادات التطبيق على الموبايل) واسمح بالإشعارات لـ elouve.shop، وبعدين ارجع هنا.</p></div>`;
+  }else if(lsGet('elouve-push-later')){
+   html=`<div class="row small" style="margin-bottom:8px"><button class="linkbtn" id="pOn">🔔 فعّل تنبيه الأوردرات الجديدة</button></div>`;
+  }else{
+   html=`<div class="card push"><b>🔔 فعّل تنبيه الأوردرات الجديدة على الجهاز ده</b><p class="small muted" style="margin:6px 0 10px">هيوصلك إشعار على طول أول ما حد يطلب من الموقع، حتى لو الصفحة مقفولة.</p><div class="row"><button class="btn small" id="pOn">تفعيل</button><button class="btn small ghost" id="pLater">مش دلوقتي</button></div><p class="err" id="pErr"></p></div>`;
+  }
+ }
+ if(!box.isConnected)return;
+ box.innerHTML=html;
+ const on=$('#pOn'),off=$('#pOff'),test=$('#pTest'),later=$('#pLater');
+ if(on)on.onclick=async()=>{on.disabled=true;
+  try{await enablePush();toast('التنبيهات اتفعّلت');await renderPush();testPush().catch(()=>{})}
+  catch(e){const m=String(e&&e.message||e);const t=m==='blocked'?'رفضت الإذن. تقدر تسمح بيه من إعدادات المتصفح':m==='dismissed'?'لازم تختار «سماح» عشان التنبيهات تشتغل':errMsg(e);
+   const pe=$('#pErr');if(pe)pe.textContent=t;else toast(t);on.disabled=false;if(m==='blocked')renderPush()}};
+ if(later)later.onclick=()=>{lsSet('elouve-push-later','1');renderPush()};
+ if(off)off.onclick=async()=>{off.disabled=true;try{await disablePush();lsSet('elouve-push-later','1');toast('التنبيهات اتقفلت على الجهاز ده')}catch(e){toast(errMsg(e))}renderPush()};
+ if(test)test.onclick=async()=>{test.disabled=true;
+  try{const j=await testPush();if(j.sent)toast('اتبعت. هيظهر الإشعار خلال ثواني');else{toast('الجهاز ده مش متسجل. هنفعّله تاني');await enablePush();await testPush()}}
+  catch(e){toast(errMsg(e))}test.disabled=false}}
+if(PUSH_OK){
+ navigator.serviceWorker.addEventListener('message',async e=>{const d=e.data||{};if(!S.me)return;
+  if(d.type==='new-order'){await refresh();if(curRoute()==='orders'||curRoute()==='home')route()}
+  if(d.type==='open'){await refresh();const h=new URL(d.url).hash||'#orders';if(location.hash!==h)location.hash=h;else route()}});
+ /* keep the device's registration fresh (browsers sometimes rotate it) */
+ addEventListener('load',()=>setTimeout(async()=>{try{if(Notification.permission==='granted'&&await currentSub()&&S.me)await enablePush()}catch(_){}},4000));
+}
 function closeSheet(){$('#sheet').innerHTML=''}
 function openOrder(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
  const k=['received','preparing','shipped','delivered'].indexOf(o.status),next=NEXT[o.status],stopped=o.status==='cancelled'||o.status==='returned';
@@ -351,6 +424,6 @@ async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div 
 
 document.addEventListener('DOMContentLoaded',start);
 </script>
-<script src="ops.js?v=3"></script>
+<script src="ops.js?v=4"></script>
 </body>
 </html>
