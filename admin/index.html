@@ -80,6 +80,7 @@ label.f>input,label.f>select,label.f>textarea{color:var(--ink);font-size:15px}
 .okmsg{color:var(--ok);font-size:.88rem}.okmsg:empty{display:none}
 .push{margin-bottom:12px;border-color:var(--ink,#1D2120)}.push-on{margin-bottom:10px;color:var(--ok);gap:10px;flex-wrap:wrap}
 details.tx>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:baseline}details.tx>summary::-webkit-details-marker{display:none}details.tx>summary::after{content:'+';font-size:1.2rem;margin-inline-start:auto}details.tx[open]>summary::after{content:'−'}
+.fmt{background:var(--mist,#ECE8E1);border-radius:10px;padding:10px 12px;display:grid;gap:4px;line-height:1.6}.fmt code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-weight:600}.fmt pre{margin:2px 0 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;white-space:pre-wrap}
 .warn{color:var(--warn,#8a5a00);margin:0}.warn:empty{display:none}
 .sztab{border-collapse:collapse}.sztab th,.sztab td{padding:2px;text-align:center;font-weight:500;font-size:.8rem}.sztab tbody th{white-space:nowrap;padding-inline-end:6px}.sztab input{width:50px;padding:6px 2px;text-align:center;font-size:14px}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.linkbtn:disabled{opacity:.5}
@@ -470,6 +471,6 @@ async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div 
 
 document.addEventListener('DOMContentLoaded',start);
 </script>
-<script src="ops.js?v=8"></script>
+<script src="ops.js?v=9"></script>
 </body>
 </html>

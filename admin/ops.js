@@ -678,6 +678,17 @@ const txErr=e=>{const m=String((e&&e.message)||e||'');const k=Object.keys(TX_ERR
 const MEAS={Bust:'الصدر',Waist:'الوسط',Hip:'الأرداف',Shoulder:'الكتف',Sleeve:'الكم',Length:'الطول'};
 const SIZE_COLS=['XS','S','M','L','XL'];
 let TX={};
+// Shown above every long text, so the writing rules are always in front of the owner.
+const FMT_HINT=`<div class="fmt small"><b>طريقة الكتابة</b>
+ <div><code dir="ltr">## </code> في أول السطر = عنوان صغير</div>
+ <div>سطر فاضي = فقرة جديدة</div>
+ <div><code dir="ltr">- </code> في أول السطر = نقطة في قايمة</div>
+ <div>[كلام بين قوسين مربعين] = لسه ناقص، والصفحة بتظهر عليها علامة «قالب» لحد ما تشيله</div>
+ <div class="muted">مثال:</div><pre dir="rtl">## الاستبدال
+يمكن استبدال القطعة خلال ١٤ يومًا من الاستلام.
+
+- أن تكون بالتيكت
+- أن تكون غير مستخدمة</pre></div>`;
 const hasBrackets=x=>/\[[^\]\n]{2,}\]/.test(x||'');
 async function textsView(){const el=loadingInto('نصوص الموقع');
  const {data,error}=await sb.from('site_content').select('key,value');if(!el.isConnected)return;if(error)return failed(el,error);
@@ -685,15 +696,12 @@ async function textsView(){const el=loadingInto('نصوص الموقع');
  const v=k=>TX[k]||{};
  const two=(k,f,label,rows,max,hint='')=>`<label class="f">${label} بالعربي<${rows?`textarea rows="${rows}"`:'input type="text"'} data-f="${f}_ar" maxlength="${max}" dir="rtl">${rows?esc(v(k)[f+'_ar']||''):''}${rows?'</textarea>':''}</label>
   <label class="f">${label} بالإنجليزي<${rows?`textarea rows="${rows}"`:'input type="text"'} data-f="${f}_en" maxlength="${max}" dir="ltr">${rows?esc(v(k)[f+'_en']||''):''}${rows?'</textarea>':''}</label>${hint}`;
- const page=(k,title,note='')=>sec(k,title,`${note}<label class="f">بالعربي<textarea rows="12" data-f="ar" maxlength="12000" dir="rtl">${esc(v(k).ar||'')}</textarea></label>
+ const page=(k,title,note='')=>sec(k,title,`${note}${FMT_HINT}<label class="f">بالعربي<textarea rows="12" data-f="ar" maxlength="12000" dir="rtl">${esc(v(k).ar||'')}</textarea></label>
   <label class="f">بالإنجليزي<textarea rows="12" data-f="en" maxlength="12000" dir="ltr">${esc(v(k).en||'')}</textarea></label><p class="small warn" data-warn></p>`);
  const sec=(k,title,body)=>`<details class="card tx" data-k="${k}"><summary><b>${title}</b><span class="small muted" data-st></span></summary><form class="form" novalidate style="margin-top:12px">${body}
   <div class="row"><button class="btn">حفظ</button><span class="okmsg"></span></div><p class="err"></p></form></details>`;
  const a=v('announce'),c=v('contact'),sz=v('sizes'),charts=(sz.charts)||{};
  el.innerHTML=`<p class="small muted" style="margin-top:0">اللي هتكتبه هنا بيظهر على الموقع على طول بعد الحفظ، بالعربي للي فاتحة الموقع عربي وبالإنجليزي للي فاتحاه إنجليزي. لو سبت لغة فاضية، الموقع هيعرض اللغة التانية.</p>
- <details class="card small" style="margin-bottom:12px"><summary><b>إزاي أكتب الصفحات الطويلة؟</b></summary><div style="margin-top:8px;display:grid;gap:6px">
-  <span>• سطر فاضي = فقرة جديدة</span><span>• سطر بيبدأ بـ <b dir="ltr">## </b> = عنوان صغير</span><span>• سطر بيبدأ بـ <b dir="ltr">- </b> = نقطة في قايمة</span>
-  <span>• أي كلام بين قوسين مربعين [زي كده] معناه إنه لسه ناقص: الصفحة هتظهر عليها علامة «قالب» لحد ما تشيل الأقواس.</span></div></details>
  <div style="display:grid;gap:10px">
  ${sec('announce','الشريط اللي فوق الموقع',`<label class="row" style="gap:8px"><input type="checkbox" data-f="on" ${a.on?'checked':''} style="width:auto"> يظهر على الموقع</label>${two('announce','',  'الكلام',0,120)}`.replace(/data-f="_ar"/,'data-f="ar"').replace(/data-f="_en"/,'data-f="en"'))}
  ${sec('hero','أول الصفحة الرئيسية (فوق الصورة الكبيرة)',two('hero','title','العنوان',0,120)+two('hero','text','الكلام تحت العنوان',3,400))}
