@@ -122,3 +122,7 @@ prices and photos.
 ## WhatsApp list ("First to know")
 - The footer form asks for a WhatsApp number (was a non-working email form). `subscribe_whatsapp` (open to visitors) adds an Egyptian mobile number to `wa_subscribers`, and answers the same whether or not the number was already there.
 - Only the owner can see the list: admin → More → مشتركين واتساب (copy all numbers, download a CSV, open a chat, remove a number with `owner_remove_subscriber`).
+
+## Suggested selling price
+- Settings in admin → More → إعدادات التسعير, stored in `owner_settings.pricing` (owner only, saved with `owner_save_pricing`): packaging and ads per piece (EGP), returns and margin as % of the selling price, rounding step.
+- Suggested price = (cost per piece + packaging + ads) ÷ (1 − margin − returns), rounded up. Shown on every run, while recording a run, and in the product editor with the current price's profit, margin and the largest discount that still doesn't lose money. It never changes a price by itself.

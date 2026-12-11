@@ -175,6 +175,7 @@ function openProduct(p){
    <label class="f">السعر قبل الخصم (اختياري)<input type="number" id="pw" min="0" step="1" value="${p.compare_at_price??''}" class="tnum"></label></div>
   <div class="two"><label class="f">تكلفة القطعة عليك<input type="number" id="pcost" min="0" step="0.01" value="${O.costs[p.id]??''}" class="tnum" placeholder="بتتحسب من التشغيلات"></label>
    <label class="f">الترتيب على الموقع (الأصغر الأول)<input type="number" id="psort" step="1" value="${p.sort??100}" class="tnum"></label></div>
+  <div id="pSug"></div>
   <label class="f">الوصف بالإنجليزي<textarea id="pd" rows="3" dir="ltr">${esc(p.description||'')}</textarea></label>
   <label class="f">الوصف بالعربي<textarea id="pda" rows="3" dir="rtl">${esc(p.description_ar||'')}</textarea></label>
   <div class="two"><label class="f">القماش والغسيل (إنجليزي)<input type="text" id="pf" value="${esc(p.fabric||'')}" dir="ltr" placeholder="Linen. Cool wash."></label>
@@ -219,6 +220,9 @@ function openProduct(p){
  $('#ppre',sh).onchange=e=>{$('#etaBox',sh).hidden=!e.target.checked};
  $('#ptr',sh).onchange=e=>{$('#manualSold',sh).hidden=e.target.checked};
  $$('.sz',sh).forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+ const sug=()=>{const box=$('#pSug',sh);if(!box)return;box.innerHTML=priceBox(N($('#pcost',sh).value)||0,N($('#pp',sh).value)||0,{useBtn:true});
+  const u=$('[data-usesug]',box);if(u)u.onclick=()=>{$('#pp',sh).value=u.dataset.usesug;sug();toast('السعر اتغيّر. دوس حفظ عشان يتسجل')}};
+ ['#pcost','#pp'].forEach(k=>$(k,sh).addEventListener('input',sug));sug();loadPricing().then(sug,()=>{});
  const list=s=>String(s||'').split(/[,،]/).map(x=>x.trim().toUpperCase()).filter(Boolean);
  $('#pSave',sh).onclick=async e=>{const price=N($('#pp',sh).value),was=N($('#pw',sh).value),cost=N($('#pcost',sh).value),err=$('#pErr',sh);
   const allSizes=[...sizes,...list($('#psz',sh).value).filter(z=>!sizes.includes(z))];
@@ -278,11 +282,60 @@ async function colorsView(){const el=loadingInto('الألوان');try{await loa
   $('[data-del]',card).onclick=()=>confirmDelete('color_def',c.key,null,$('[data-box]',card),()=>colorsView())})}
 
 /* ---------------- making: runs, materials, suppliers ---------------- */
+/* ---------------- Suggested selling price ----------------
+   price = full cost ÷ (1 − margin − returns), rounded up. Full cost = cost per piece (from the runs)
+   + packaging + the piece's share of ads. Margin and returns are shares of the selling price. */
+let PRICING=null;
+const PRICING0={packaging:0,ads:0,returns_pct:0,margin_pct:40,round_to:50,set:false};
+async function loadPricing(force){if(PRICING&&!force)return PRICING;
+ const {data,error}=await sb.from('owner_settings').select('pricing').eq('id',1).maybeSingle();if(error)throw error;
+ PRICING={...PRICING0,...((data&&data.pricing)||{})};return PRICING}
+function priceMath(cost,price,P=PRICING||PRICING0){
+ const full=(+cost||0)+(+P.packaging||0)+(+P.ads||0),m=(+P.margin_pct||0)/100,r=(+P.returns_pct||0)/100,step=+P.round_to||1;
+ const raw=full/(1-m-r),sug=full>0?Math.ceil(raw/step-1e-9)*step:0;
+ let now=null;if(price>0){const keep=price*(1-r),profit=keep-full;now={profit,margin:profit/price,maxDisc:Math.max(0,1-full/keep),low:profit/price<m-0.005}}
+ return {full,sug,now,m,r}}
+const pct=x=>`${Math.round(x*1000)/10}%`;
+// The box shown in a run and in the product editor. cost: cost per piece; price: current selling price (or 0).
+function priceBox(cost,price,{useBtn=false}={}){const P=PRICING||PRICING0;
+ if(!(+cost>0))return `<div class="psug small muted">اكتب تكلفة القطعة، أو سجّل تشغيلة للموديل ده، عشان يطلع السعر المقترح.</div>`;
+ const x=priceMath(cost,price,P),parts=[`تكلفة القطعة ${money(+cost)}`];
+ if(+P.packaging)parts.push(`تغليف ${money(+P.packaging)}`);if(+P.ads)parts.push(`إعلانات ${money(+P.ads)}`);
+ return `<div class="psug"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><span>السعر المقترح</span><b class="tnum" style="font-size:1.25rem">${money(x.sug)}</b></div>
+  <div class="small muted">التكلفة الكاملة ${money(Math.round(x.full*100)/100)}${parts.length>1?` (${parts.join(' + ')})`:''} · هامش ${pct(x.m)}${x.r?` · مرتجعات ${pct(x.r)}`:''}</div>
+  ${x.now?`<div class="small" style="margin-top:6px;${x.now.low?'color:var(--warn)':''}">سعرك الحالي ${money(price)}: ${x.now.profit>=0?`بيكسّبك ${money(Math.round(x.now.profit))} في القطعة (هامش ${pct(x.now.margin)})${x.now.low?'، أقل من الهامش اللي حاطه':''}.`:`بتخسر ${money(Math.round(-x.now.profit))} في القطعة.`}
+   ${x.now.profit>0?` أقصى خصم من غير خسارة: ${pct(Math.floor(x.now.maxDisc*100)/100)}.`:''}</div>`:''}
+  ${P.set?'':`<div class="small muted" style="margin-top:6px">لسه ماحطتش أرقام التغليف والإعلانات والمرتجعات، فالحسبة دي على تكلفة القطعة بس.</div>`}
+  <div class="row small" style="gap:12px;margin-top:6px">${useBtn&&x.sug&&x.sug!==price?`<button type="button" class="linkbtn" data-usesug="${x.sug}">استخدم السعر ده</button>`:''}<a href="#pricing">إعدادات التسعير</a></div></div>`}
+async function pricingView(){const el=loadingInto('إعدادات التسعير');let P;try{P=await loadPricing(true)}catch(e){return failed(el,e)}if(!el.isConnected)return;
+ el.innerHTML=`<p class="small muted" style="margin-top:0">الأرقام دي بتستخدم عشان يطلع «السعر المقترح» في التشغيلات وفي صفحة كل موديل. مش بتغيّر أسعار الموقع لوحدها.</p>
+ <form class="form" id="prForm" novalidate>
+ <div class="card"><h2 style="margin-top:0">مصاريف على كل قطعة (بالجنيه)</h2>
+  <label class="f">التغليف (الكيس، التيكت، الكارت…)<input type="number" id="prPk" min="0" step="0.5" class="tnum" value="${+P.packaging||0}"></label>
+  <label class="f">نصيب القطعة من الإعلانات<input type="number" id="prAd" min="0" step="0.5" class="tnum" value="${+P.ads||0}"></label>
+  <div class="row small" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted">احسبها:</span><input type="number" id="prAdM" min="0" step="100" class="tnum" placeholder="صرف الإعلانات في الشهر" style="max-width:170px"><span>÷</span><input type="number" id="prAdP" min="1" step="1" class="tnum" placeholder="قطع بتتباع في الشهر" style="max-width:160px"><button type="button" class="linkbtn" id="prAdGo">احسب</button></div></div>
+ <div class="card"><h2 style="margin-top:0">نسب من سعر البيع</h2>
+  <label class="f">الهامش اللي عايزه (%)<input type="number" id="prMg" min="0" max="85" step="1" class="tnum" value="${+P.margin_pct||0}"></label>
+  <p class="small muted" style="margin:0">من كل 100 جنيه بتبيع بيها، كام يفضل لك مكسب.</p>
+  <label class="f">المرتجعات (%)<input type="number" id="prRt" min="0" max="50" step="0.5" class="tnum" value="${+P.returns_pct||0}"></label>
+  <p class="small muted" style="margin:0">تقريبًا كام في المية من الأوردرات بترجع ومصاريفها عليك.</p></div>
+ <div class="card"><label class="f">تقريب السعر لأقرب<select id="prRd">${[1,5,10,25,50,100].map(v=>opt(v,v===1?'جنيه (من غير تقريب)':v+' جنيه',P.round_to)).join('')}</select></label></div>
+ <div class="card"><h2 style="margin-top:0">مثال</h2><div class="row small" style="gap:8px;align-items:center"><span>لو تكلفة القطعة</span><input type="number" id="prEx" min="0" step="1" class="tnum" value="400" style="max-width:110px"><span>ج.م</span></div><div id="prPrev" style="margin-top:10px"></div></div>
+ <div class="row"><button class="btn">حفظ</button><span class="okmsg" id="prOk"></span></div><p class="err" id="prErr"></p></form>`;
+ const read=()=>({packaging:N($('#prPk').value)||0,ads:N($('#prAd').value)||0,margin_pct:N($('#prMg').value)||0,returns_pct:N($('#prRt').value)||0,round_to:+$('#prRd').value,set:true});
+ const prev=()=>{const v=read(),bad=v.margin_pct+v.returns_pct>=90;$('#prErr').textContent=bad?'الهامش والمرتجعات مع بعض لازم يكونوا أقل من 90%':'';
+  if(bad)return;const keep=PRICING;PRICING=v;$('#prPrev').innerHTML=priceBox(N($('#prEx').value)||0,0).replace(/<a href="#pricing">إعدادات التسعير<\/a>/,'');PRICING=keep};
+ $('#prForm').oninput=()=>{$('#prOk').textContent='';prev()};$('#prForm').onchange=prev;prev();
+ $('#prAdGo').onclick=()=>{const m=N($('#prAdM').value),n=N($('#prAdP').value);if(!(m>=0)||!(n>0))return $('#prErr').textContent='اكتب صرف الإعلانات وعدد القطع';$('#prAd').value=Math.round(m/n*100)/100;$('#prErr').textContent='';prev()};
+ $('#prForm').onsubmit=async e=>{e.preventDefault();const v=read(),err=$('#prErr'),ok=$('#prOk'),b=$('#prForm button.btn');
+  if(v.margin_pct+v.returns_pct>=90)return;if(v.margin_pct>85)return err.textContent='الهامش كبير أوي';b.disabled=true;
+  try{const {data,error}=await rpc('owner_save_pricing',{p:v});if(error)throw error;PRICING={...PRICING0,...data};ok.textContent='اتحفظ'}catch(x){err.textContent=/bad_pricing_pct/.test(x.message||'')?'الهامش والمرتجعات مش مظبوطين':opsErr(x)}finally{b.disabled=false}}}
+
 async function makingView(){
  const sub=part('runs',['runs','materials','suppliers']);
  app.innerHTML=`<h1>التصنيع</h1>${subSeg('making',sub,[['runs','التشغيلات'],['materials','الخامات'],['suppliers','الموردين والورش']])}<div id="ov"><div class="empty">جاري التحميل…</div></div>`;bindSeg('making');
  const el=$('#ov');
- try{await Promise.all([loadProducts(),loadSuppliers(),loadMaterials(),loadVaults()]);
+ try{await Promise.all([loadProducts(),loadSuppliers(),loadMaterials(),loadVaults(),loadPricing().catch(()=>null)]);
   if(sub==='materials'){const {data,error}=await sb.from('purchases').select('*,purchase_items(*)').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(50);if(error)throw error;O.purchases=data||[]}
   if(sub==='runs'){const {data,error}=await sb.from('workshop_runs').select('*').order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(200);if(error)throw error;O.runs=data||[]}}
  catch(e){return failed(el,e)}if(!el.isConnected)return;
@@ -292,6 +345,7 @@ async function makingView(){
   <div class="list">${O.runs.map(r=>{const ws=O.suppliers.find(s=>s.id===r.workshop_id);return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(prodName(r.product_id))}</b><span class="small muted">${fmtDay(r.happened_on)} · <span class="ltr">${esc(r.code)}</span></span></div>
    <div class="small">${r.pieces} قطعة · القطعة بـ <b>${money(r.cost_per_piece)}</b> · الإجمالي ${money(r.total_cost)}</div>
    <div class="small muted">${ws?esc(ws.name)+' · ':''}خامات ${money(r.materials_cost)} · مصنعية ${money(r.fee_per_piece*r.pieces)}${+r.extras?` · مصاريف تانية ${money(r.extras)}`:''}${r.notes?` · ${esc(r.notes)}`:''}</div>
+   ${priceBox(r.cost_per_piece,(O.products.find(p=>p.id===r.product_id)||{}).price||0)}
    <div class="row" style="margin-top:6px"><button class="btn small ghost" data-delrun="${r.id}">إلغاء التشغيلة</button></div><div data-box="run${r.id}"></div></div>`}).join('')||'<div class="empty">مفيش تشغيلات لسه</div>'}</div>`;
   $('#newRun').onclick=openRun;
   $$('[data-delrun]',el).forEach(b=>b.onclick=()=>confirmDelete('run',b.dataset.delrun,null,$(`[data-box="run${b.dataset.delrun}"]`,el),()=>makingView()))}
@@ -394,7 +448,7 @@ function openRun(){
   <div class="card"><b>القطع اللي استلمتها</b><div id="rpc" style="margin-top:8px"></div></div>
   <div class="two"><label class="f">مصنعية القطعة<input type="number" id="rf" min="0" step="0.01" value="0" class="tnum"></label><label class="f">مصاريف تانية (نقل، طباعة…)<input type="number" id="rx" min="0" step="0.01" value="0" class="tnum"></label></div>
   <div id="rxv" hidden>${vaultSel('rxvault','','المصاريف التانية اتدفعت من')}</div>
-  <div class="card tot"><div><span>عدد القطع</span><span id="sPcs" class="tnum">0</span></div><div><span>الخامات</span><span id="sMat" class="tnum">0</span></div><div><span>المصنعية</span><span id="sFee" class="tnum">0</span></div><div><span>مصاريف تانية</span><span id="sX" class="tnum">0</span></div><div class="g"><span>تكلفة القطعة</span><span id="sCpp" class="tnum">—</span></div></div>
+  <div class="card tot"><div><span>عدد القطع</span><span id="sPcs" class="tnum">0</span></div><div><span>الخامات</span><span id="sMat" class="tnum">0</span></div><div><span>المصنعية</span><span id="sFee" class="tnum">0</span></div><div><span>مصاريف تانية</span><span id="sX" class="tnum">0</span></div><div class="g"><span>تكلفة القطعة</span><span id="sCpp" class="tnum">—</span></div></div><div id="sSug"></div>
   <div class="two"><label class="f">دفعت للورشة دلوقتي (الباقي على حسابها)<input type="number" id="rpd" min="0" step="0.01" value="0" class="tnum"></label>${vaultSel('rpv')}</div>
   <div class="two"><label class="f">التاريخ<input type="date" id="rd" value="${todayISO()}"></label><label class="f">ملاحظات<input type="text" id="rn" dir="auto"></label></div>
   <p class="err" id="rErr"></p><button class="btn" id="rSave">تسجيل التشغيلة</button></div>`);
@@ -407,7 +461,8 @@ function openRun(){
   let mat=0;$$('.mline',sh).forEach(l=>{const m=O.materials.find(x=>x.id===+$('[data-k=m]',l).value);mat+=(N($('[data-k=q]',l).value)||0)*(m?+m.avg_cost:0)});
   const fee=(N($('#rf',sh).value)||0)*pcs,x=N($('#rx',sh).value)||0;$('#rxv',sh).hidden=!(x>0);
   $('#sPcs',sh).textContent=pcs;$('#sMat',sh).textContent=money(Math.round(mat*100)/100);$('#sFee',sh).textContent=money(fee);$('#sX',sh).textContent=money(x);
-  $('#sCpp',sh).textContent=pcs?money(Math.round((mat+fee+x)/pcs*100)/100):'—'};
+  $('#sCpp',sh).textContent=pcs?money(Math.round((mat+fee+x)/pcs*100)/100):'—';
+  const pr=O.products.find(p=>p.id===$('#rp',sh).value);$('#sSug',sh).innerHTML=pcs?priceBox((mat+fee+x)/pcs,pr?pr.price:0):''};
  $('#rp',sh).onchange=piecesGrid;if($('#rmAdd',sh))$('#rmAdd',sh).onclick=addMat;['#rf','#rx'].forEach(k=>$(k,sh).oninput=calc);piecesGrid();if(mats.length)addMat();
  $('#rSave',sh).onclick=async e=>{const pieces=$$('#rpc input',sh).map(i=>({c:i.dataset.c,s:i.dataset.s,q:Math.max(0,Math.floor(N(i.value)||0))})).filter(x=>x.q>0);
   if(!pieces.length)return $('#rErr',sh).textContent='اكتب عدد القطع اللي استلمتها';
@@ -549,7 +604,7 @@ async function reportPart(el,month){
 
 /* ---------------- more: pre-orders, delivery, codes, team, order money ---------------- */
 function moreView(){const w=S.preorders.filter(r=>!r.notified).length;
- app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['texts','نصوص الموقع (الصفحات والتواصل والمقاسات)',''],['subscribers','مشتركين واتساب («First to know»)',''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
+ app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['texts','نصوص الموقع (الصفحات والتواصل والمقاسات)',''],['subscribers','مشتركين واتساب («First to know»)',''],['pricing','إعدادات التسعير (السعر المقترح)',PRICING&&!PRICING.set?'لسه':''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
 
 async function shippingView(){const el=loadingInto('مصاريف الشحن');el.id='sv';
  const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(!el.isConnected)return;
@@ -806,4 +861,4 @@ async function subscribersView(){const el=loadingInto('مشتركين واتسا
   b.disabled=true;const {error}=await rpc('owner_remove_subscriber',{p_id:id});if(error){b.disabled=false;return toast(opsErr(error))}
   toast('الرقم اتمسح');subscribersView()})}
 
-Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,payment:paymentView,texts:textsView,subscribers:subscribersView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
+Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,payment:paymentView,texts:textsView,subscribers:subscribersView,pricing:pricingView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
