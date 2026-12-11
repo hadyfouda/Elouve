@@ -266,6 +266,8 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
 .news{display:flex;gap:8px;margin-top:6px}
 .news input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--on-ink-muted);padding:8px 2px;color:var(--on-ink);border-radius:0}
 .news input::placeholder{color:var(--on-ink-muted)}
+:root[lang="ar"] .news input::placeholder{text-align:right}
+.news-note{margin-top:10px;font-size:.72rem;line-height:1.5;color:var(--on-ink-muted)}
 .news button{background:none;border:0;color:var(--on-ink);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
 .legal{margin-top:40px;border-top:1px solid #3A3E3C;padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--on-ink-muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--ink);color:var(--paper);padding:10px 18px;z-index:30;font-size:.88rem;max-width:calc(100% - 32px)}
@@ -409,8 +411,9 @@ input[type=tel],input[type=email]{direction:ltr}
       <div><img src="img/logo.png" width="320" height="92" loading="lazy" alt="Elouve"><p class="tag" data-i>The Art of Timeless Elegance</p><p class="fsoc" id="footSocial" hidden></p></div>
       <div><span class="caps" data-i>Explore</span><a href="#shop" data-i>Shop</a><a href="#pre-order" data-i>Pre-order</a><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a><a href="#about" data-i>About Elouve</a><a href="#contact" data-i>Contact</a><a href="#track" data-i>Track your order</a></div>
       <div><span class="caps" data-i>Policies</span><a href="#exchange" data-i>Exchange &amp; Refund</a><a href="#shipping" data-i>Shipping &amp; Delivery</a><a href="#privacy" data-i>Privacy Policy</a></div>
-      <div><span class="caps" data-i>First to know</span><p data-i>New pieces and private sales, by email.</p>
-        <form class="news" id="newsForm"><input id="newsEmail" type="email" required data-ip="Email address" placeholder="Email address" data-ia="Email address" aria-label="Email address"><button data-i>Join</button></form></div>
+      <div><span class="caps" data-i>First to know</span><p data-i>New pieces and private sales, on WhatsApp.</p>
+        <form class="news" id="newsForm" novalidate><input id="newsPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" dir="ltr" data-ip="Your WhatsApp number" placeholder="Your WhatsApp number" data-ia="Your WhatsApp number" aria-label="Your WhatsApp number"><button data-i>Join</button></form>
+        <p class="news-note" data-i>By joining, you agree to receive messages from Elouve on WhatsApp. Reply STOP at any time.</p></div>
     </div>
     <div class="legal"><span>© 2026 Elouve</span><span id="footNote"></span></div>
   </div>
@@ -423,7 +426,7 @@ const AR={
 'The Art of Timeless Elegance':'فن الأناقة الخالدة','Open menu':'فتح القائمة','Close menu':'إغلاق القائمة','Search':'بحث','Elouve home':'الصفحة الرئيسية لـ Elouve','Main':'القائمة الرئيسية','Shop collections':'مجموعات المتجر',
 'Home':'الرئيسية','Shop':'المتجر','About Elouve':'عن Elouve','Contact':'تواصل معنا','Policies':'السياسات','Exchange & Refund':'الاستبدال والاسترجاع','Shipping & Delivery':'الشحن والتوصيل','Privacy Policy':'سياسة الخصوصية',
 'Summer Collection':'مجموعة الصيف','Winter Collection':'مجموعة الشتاء','On Sale':'التخفيضات','New Arrivals':'وصل حديثًا','Search the collection':'ابحث في المجموعة',
-'Explore':'تصفّح','First to know':'كن أول من يعرف','New pieces and private sales, by email.':'قطع جديدة وتخفيضات خاصة على بريدك الإلكتروني.','Email address':'البريد الإلكتروني','Join':'اشترك',
+'Explore':'تصفّح','First to know':'كن أول من يعرف','New pieces and private sales, on WhatsApp.':'قطع جديدة وتخفيضات خاصة على واتساب.','Your WhatsApp number':'رقم الواتساب','By joining, you agree to receive messages from Elouve on WhatsApp. Reply STOP at any time.':'بالاشتراك توافق على استلام رسائل من Elouve على واتساب، ويمكنك إيقافها في أي وقت بالرد بكلمة «إيقاف».',"You're on the list. We'll message you on WhatsApp.":'تم الاشتراك. سنراسلك على واتساب.','Enter an Egyptian mobile number, like 010 1234 5678.':'اكتب رقم موبايل مصري، مثل 010 1234 5678.','Join':'اشترك',
 'Preview build: products, prices, images and policies are samples.':'نسخة تجريبية: المنتجات والأسعار والصور والسياسات أمثلة.',
 'Clothes that outlast the season':'ملابس تعيش أطول من موسمها','Considered shapes in linen, poplin and satin, in colours that work together year after year.':'قصّات مدروسة من الكتان والبوبلين والساتان، بألوان تتناسق معًا سنة بعد سنة.',
 'Folds of sand-coloured cloth':'ثنيات قماش بلون الرمل','Shop the collection':'تسوّق المجموعة','View all':'عرض الكل','Best Sellers':'الأكثر مبيعًا','Shop all':'تسوّق الكل','Products on sale':'منتجات عليها تخفيض',
@@ -901,7 +904,12 @@ $('#cartBtn').onclick=openBag;
 $('#menuBtn').onclick=()=>{lastFocus=$('#menuBtn');overlays.innerHTML=`<nav class="mobile-nav" aria-label="${t('Menu')}"><button class="icon-btn" data-close aria-label="${t('Close menu')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><a href="#">${t('Home')}</a><a href="#shop">${t('Shop')}</a><div class="msub"><a href="#pre-order">${t('Pre-order')}</a><a href="#summer-collection">${t('Summer Collection')}</a><a href="#winter-collection">${t('Winter Collection')}</a><a href="#on-sale">${t('On Sale')}</a><a href="#new-arrivals">${t('New Arrivals')}</a></div><a href="#about">${t('About Elouve')}</a><a href="#contact">${t('Contact')}</a><div class="mrow"><button class="mtoggle" data-tog="m-policies" aria-expanded="false" aria-controls="m-policies">${t('Policies')} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="msub" id="m-policies" hidden><a href="#exchange">${t('Exchange & Refund')}</a><a href="#shipping">${t('Shipping & Delivery')}</a><a href="#privacy">${t('Privacy Policy')}</a></div></nav>`};
 $('#searchBtn').onclick=()=>{const s=$('#searchBar'),open=s.hidden;s.hidden=!open;$('#searchBtn').setAttribute('aria-expanded',open);if(open)$('#searchInput').focus()};
 $('#searchForm').onsubmit=e=>{e.preventDefault();Object.assign(F,{q:$('#searchInput').value.trim(),cat:'All',color:'All',col:'All',sale:false});keepF=true;$('#searchBar').hidden=true;$('#searchBtn').setAttribute('aria-expanded',false);if(location.hash==='#shop')route();else location.hash='shop'};
-$('#newsForm').onsubmit=e=>{e.preventDefault();toast('Preview only: this email was not saved.');e.target.reset()};
+// "First to know": saves the visitor's WhatsApp number for the owner's list in the admin.
+$('#newsForm').onsubmit=async e=>{e.preventDefault();const f=e.target,i=$('#newsPhone'),b=f.querySelector('button');
+ const v=i.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^20(?=1\d{9}$)/,'0');
+ if(!/^01\d{9}$/.test(v)){toast(t('Enter an Egyptian mobile number, like 010 1234 5678.'));i.focus();return}
+ b.disabled=true;try{await rpc('subscribe_whatsapp',{p_phone:v,p_lang:AR_ON()?'ar':'en'});f.reset();toast(t("You're on the list. We'll message you on WhatsApp."))}
+ catch(x){toast(t('Something went wrong. Please try again.'))}finally{b.disabled=false}};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#shop"]');if(!a)return;
  if(a.dataset.cat||a.dataset.sale)Object.assign(F,{cat:a.dataset.cat||'All',color:'All',sale:!!a.dataset.sale,col:'All',q:''});
  else if(!a.closest('.filters'))Object.assign(F,{cat:'All',color:'All',col:'All',sale:false,q:''});

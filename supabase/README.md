@@ -118,3 +118,7 @@ prices and photos.
 - Long texts use a simple format: blank line = paragraph, `## ` = heading, `- ` = list item. Everything is escaped on the site, so no HTML can be injected. Text in [square brackets] marks a page as a template on the site.
 - The site loads the texts together with the catalogue and keeps them on the device like the catalogue. `CONTENT_DEFAULTS` in index.html is only used if the database can't be reached on a first visit.
 - A WhatsApp number shows a WhatsApp button on every page (not at checkout) and on the Contact page; social links appear in the footer.
+
+## WhatsApp list ("First to know")
+- The footer form asks for a WhatsApp number (was a non-working email form). `subscribe_whatsapp` (open to visitors) adds an Egyptian mobile number to `wa_subscribers`, and answers the same whether or not the number was already there.
+- Only the owner can see the list: admin → More → مشتركين واتساب (copy all numbers, download a CSV, open a chat, remove a number with `owner_remove_subscriber`).

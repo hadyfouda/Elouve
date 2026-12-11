@@ -549,7 +549,7 @@ async function reportPart(el,month){
 
 /* ---------------- more: pre-orders, delivery, codes, team, order money ---------------- */
 function moreView(){const w=S.preorders.filter(r=>!r.notified).length;
- app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['texts','نصوص الموقع (الصفحات والتواصل والمقاسات)',''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
+ app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['texts','نصوص الموقع (الصفحات والتواصل والمقاسات)',''],['subscribers','مشتركين واتساب («First to know»)',''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
 
 async function shippingView(){const el=loadingInto('مصاريف الشحن');el.id='sv';
  const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(!el.isConnected)return;
@@ -759,4 +759,25 @@ function bindText(d){const k=d.dataset.k,f=$('form',d),ok=$('.okmsg',d),err=$('.
    ok.textContent='اتحفظ. هيظهر على الموقع خلال ثواني.'}
   catch(x){err.textContent=txErr(x)}finally{btn.disabled=false}}}
 
-Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,payment:paymentView,texts:textsView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
+/* ---------------- مشتركين واتساب: numbers left in "First to know" on the site ---------------- */
+async function subscribersView(){const el=loadingInto('مشتركين واتساب');
+ const {data,error}=await sb.from('wa_subscribers').select('id,phone,lang,created_at').order('created_at',{ascending:false}).limit(5000);
+ if(!el.isConnected)return;if(error)return failed(el,error);
+ const rows=data||[],wa=p=>'https://wa.me/20'+p.slice(1);
+ el.innerHTML=`<p class="small muted" style="margin-top:0">الناس اللي كتبت رقمها في «First to know» في آخر الموقع عشان يوصلها الجديد على واتساب. لو حد رد بـ «إيقاف»، امسح رقمه من هنا.</p>
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><b>العدد</b><b class="tnum" style="font-size:1.4rem">${rows.length}</b></div>
+  <div class="row small muted" style="gap:14px;margin-top:4px"><span>عربي: <span class="tnum">${rows.filter(r=>r.lang==='ar').length}</span></span><span>إنجليزي: <span class="tnum">${rows.filter(r=>r.lang!=='ar').length}</span></span></div>
+  ${rows.length?`<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn small" id="subCopy">نسخ كل الأرقام</button><button class="btn small ghost" id="subCsv">تنزيل ملف (Excel)</button></div><span class="okmsg" id="subOk"></span>`:''}</div>
+ ${rows.length?`<div class="list" style="margin-top:12px">${rows.map(r=>`<div class="item" data-id="${r.id}"><div><a class="tnum ltr" href="${wa(r.phone)}" target="_blank" rel="noopener">${esc(r.phone)}</a><div class="small muted">${fmtDate(r.created_at)} · ${r.lang==='ar'?'عربي':'إنجليزي'}</div></div>
+  <button class="linkbtn small" data-del>مسح</button></div>`).join('')}</div>`:'<div class="empty">لسه مفيش حد اشترك</div>'}`;
+ const list=rows.map(r=>r.phone).join('\n');
+ const ok=$('#subOk');
+ if($('#subCopy'))$('#subCopy').onclick=async()=>{try{await navigator.clipboard.writeText(list);ok.textContent='اتنسخ '+rows.length+' رقم'}catch(_){ok.textContent='النسخ مش متاح على الجهاز ده، استخدم تنزيل الملف'}};
+ if($('#subCsv'))$('#subCsv').onclick=()=>{const csv='﻿'+'phone,language,joined\n'+rows.map(r=>`="${r.phone}",${r.lang},${r.created_at.slice(0,10)}`).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='elouve-whatsapp-'+todayISO()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+ $$('[data-del]',el).forEach(b=>b.onclick=async()=>{const it=b.closest('.item'),id=+it.dataset.id;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟ دوس تاني';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='مسح'}},4000);return}
+  b.disabled=true;const {error}=await rpc('owner_remove_subscriber',{p_id:id});if(error){b.disabled=false;return toast(opsErr(error))}
+  toast('الرقم اتمسح');subscribersView()})}
+
+Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,payment:paymentView,texts:textsView,subscribers:subscribersView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
