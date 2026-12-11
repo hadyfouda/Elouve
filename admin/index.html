@@ -79,6 +79,9 @@ label.f>input,label.f>select,label.f>textarea{color:var(--ink);font-size:15px}
 .err{color:var(--bad);font-size:.88rem}.err:empty{display:none}
 .okmsg{color:var(--ok);font-size:.88rem}.okmsg:empty{display:none}
 .push{margin-bottom:12px;border-color:var(--ink,#1D2120)}.push-on{margin-bottom:10px;color:var(--ok);gap:10px;flex-wrap:wrap}
+details.tx>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:baseline}details.tx>summary::-webkit-details-marker{display:none}details.tx>summary::after{content:'+';font-size:1.2rem;margin-inline-start:auto}details.tx[open]>summary::after{content:'−'}
+.warn{color:var(--warn,#8a5a00);margin:0}.warn:empty{display:none}
+.sztab{border-collapse:collapse}.sztab th,.sztab td{padding:2px;text-align:center;font-weight:500;font-size:.8rem}.sztab tbody th{white-space:nowrap;padding-inline-end:6px}.sztab input{width:50px;padding:6px 2px;text-align:center;font-size:14px}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.linkbtn:disabled{opacity:.5}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 /* order sheet */
@@ -265,7 +268,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Dat
 const ICON={stock:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',making:'<path d="M6 3v18M18 3v18M6 8h12M6 16h12"/>',money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',orders:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',preorders:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
 const VIEWS={home:homeView,orders:ordersView,preorders:preordersView,team:teamView};
 const OWNER_TABS=[['home','الرئيسية'],['orders','الأوردرات'],['stock','المخزن'],['making','التصنيع'],['money','الفلوس'],['more','المزيد']];
-const UNDER_MORE=['more','preorders','payment','shipping','codes','colors','team','ordervaults'];
+const UNDER_MORE=['more','preorders','texts','payment','shipping','codes','colors','team','ordervaults'];
 function renderTabs(){if(!S.me)return;
  $('#tabs').hidden=!isOwner();document.body.style.paddingBottom=isOwner()?'':'24px';if(!isOwner())return;
  const newCount=S.orders.filter(o=>o.status==='received').length,preCount=S.preorders.filter(r=>!r.notified).length;
@@ -467,6 +470,6 @@ async function teamView(){app.innerHTML=`<h1>الفريق</h1><div id="tv"><div 
 
 document.addEventListener('DOMContentLoaded',start);
 </script>
-<script src="ops.js?v=7"></script>
+<script src="ops.js?v=8"></script>
 </body>
 </html>

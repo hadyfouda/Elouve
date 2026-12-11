@@ -112,3 +112,9 @@ prices and photos.
 - Orders in the app: every open order, every transfer waiting for confirmation, and the last 60 days. After the first load only orders that changed are downloaded (`updated_at`), with a full reload every 15 minutes. The search box also searches older orders on the server.
 - Live updates: `orders` is in the `supabase_realtime` publication (inserts and updates only); row-level security means only the team receives them. A minute-by-minute check runs only if the live connection drops.
 - Product photos are always saved as WebP. Safari can't make WebP itself, so `admin/vendor/` holds the jSquash WebP encoder (Apache-2.0, loaded only when Safari adds a photo); JPEG is the fallback.
+
+## Site texts (نصوص الموقع)
+- Owner edits them in the admin: More → نصوص الموقع. Stored in `site_content` (one row per block: announce, hero, story, about, exchange, shipping, privacy, contact, sizes, footer). Everyone can read; only `owner_save_content` writes, and it checks every block (allowed fields, lengths, WhatsApp number, e-mail, Instagram/TikTok/Facebook links, size-chart numbers).
+- Long texts use a simple format: blank line = paragraph, `## ` = heading, `- ` = list item. Everything is escaped on the site, so no HTML can be injected. Text in [square brackets] marks a page as a template on the site.
+- The site loads the texts together with the catalogue and keeps them on the device like the catalogue. `CONTENT_DEFAULTS` in index.html is only used if the database can't be reached on a first visit.
+- A WhatsApp number shows a WhatsApp button on every page (not at checkout) and on the Contact page; social links appear in the footer.

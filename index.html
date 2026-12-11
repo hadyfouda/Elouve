@@ -204,6 +204,13 @@ details p{padding-top:9px;color:var(--muted);font-size:.92rem}
 .form{display:grid;gap:15px}
 .form .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .notice{background:var(--mist);padding:12px 14px;font-size:.88rem}
+.prose ul{margin:0;padding-inline-start:1.2em;display:grid;gap:6px}
+.contactp .soc a{margin-inline-end:4px}
+.announce.wait,.hero-panel.wait h1,.hero-panel.wait p{visibility:hidden}
+.fgrid .fsoc{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px}.fgrid .fsoc a{display:inline;padding:0}
+.wa-float{position:fixed;z-index:25;inset-inline-end:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.wa-float svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.wa-float:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .pay label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);padding:11px 12px;font-size:.92rem}
 .pay{display:grid;gap:7px}.pay label.off{opacity:.55}
 .payinfo{margin-top:12px;background:var(--mist);padding:14px;display:grid;gap:10px;border-radius:var(--r-ctl)}.payinfo p{margin:0}
@@ -373,7 +380,7 @@ input[type=tel],input[type=email]{direction:ltr}
     </filter>
   </defs>
 </svg>
-<div class="announce" data-i>The Art of Timeless Elegance</div>
+<div class="announce" id="announce">The Art of Timeless Elegance</div>
 <header class="site">
   <div class="wrap">
     <div class="bar">
@@ -399,15 +406,16 @@ input[type=tel],input[type=email]{direction:ltr}
 <footer class="site on-ink">
   <div class="wrap">
     <div class="fgrid">
-      <div><img src="img/logo.png" width="320" height="92" loading="lazy" alt="Elouve"><p class="tag" data-i>The Art of Timeless Elegance</p></div>
+      <div><img src="img/logo.png" width="320" height="92" loading="lazy" alt="Elouve"><p class="tag" data-i>The Art of Timeless Elegance</p><p class="fsoc" id="footSocial" hidden></p></div>
       <div><span class="caps" data-i>Explore</span><a href="#shop" data-i>Shop</a><a href="#pre-order" data-i>Pre-order</a><a href="#summer-collection" data-i>Summer Collection</a><a href="#winter-collection" data-i>Winter Collection</a><a href="#on-sale" data-i>On Sale</a><a href="#new-arrivals" data-i>New Arrivals</a><a href="#about" data-i>About Elouve</a><a href="#contact" data-i>Contact</a><a href="#track" data-i>Track your order</a></div>
       <div><span class="caps" data-i>Policies</span><a href="#exchange" data-i>Exchange &amp; Refund</a><a href="#shipping" data-i>Shipping &amp; Delivery</a><a href="#privacy" data-i>Privacy Policy</a></div>
       <div><span class="caps" data-i>First to know</span><p data-i>New pieces and private sales, by email.</p>
         <form class="news" id="newsForm"><input id="newsEmail" type="email" required data-ip="Email address" placeholder="Email address" data-ia="Email address" aria-label="Email address"><button data-i>Join</button></form></div>
     </div>
-    <div class="legal"><span>© 2026 Elouve</span><span data-i>Preview build: products, prices, images and policies are samples.</span></div>
+    <div class="legal"><span>© 2026 Elouve</span><span id="footNote"></span></div>
   </div>
 </footer>
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" hidden aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-2z"/></svg></a>
 <div id="overlays"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
@@ -454,7 +462,7 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
-'Size guide':'دليل المقاسات','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
+'Size guide':'دليل المقاسات','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
 'Measurements in cm.':'المقاسات بالسنتيمتر.','Sample figures: replace them with your real size chart before launch.':'أرقام تجريبية: استبدلها بجدول مقاساتكم الحقيقي قبل الإطلاق.',
 'Your selected size is highlighted.':'المقاس الذي اخترته مميّز في الجدول.',
 'around the fullest part of the chest.':'حول أعرض جزء من الصدر.','around the narrowest part of the waist.':'حول أضيق جزء من الوسط.','around the widest part of the hips.':'حول أعرض جزء من الأرداف.',
@@ -517,18 +525,20 @@ function applyCatalogue(d){
   if(!img(p,colors[0]))return;
   if(r.name_ar)AR[p.name]=r.name_ar;if(r.description_ar&&p.desc)AR[p.desc]=r.description_ar;if(r.fabric_ar&&p.fabric)AR[p.fabric]=r.fabric_ar;if(r.eta_ar&&p.eta)AR[p.eta]=r.eta_ar;
   P.push(p)});
+ applyContent(d.content);
  const kept=bag.filter(l=>by(l.id));if(kept.length!==bag.length){bag=kept;save()}else updateCount()}
-function loadCatalogue(){return Promise.all([api('/rest/v1/products?select='+CAT_COLS+'&order=sort.asc,name.asc'),api('/rest/v1/colors?select=key,name_en,name_ar,hex&order=sort.asc')])
- .then(([products,colors])=>{if(!Array.isArray(products)||!Array.isArray(colors))throw new Error('catalogue');return {products,colors}})}
+function loadCatalogue(){return Promise.all([api('/rest/v1/products?select='+CAT_COLS+'&order=sort.asc,name.asc'),api('/rest/v1/colors?select=key,name_en,name_ar,hex&order=sort.asc'),api('/rest/v1/site_content?select=key,value')])
+ .then(([products,colors,texts])=>{if(!Array.isArray(products)||!Array.isArray(colors)||!Array.isArray(texts))throw new Error('catalogue');
+  const content={};texts.forEach(r=>{if(r&&r.key)content[r.key]=r.value});return {products,colors,content}})}
 function startCatalogue(){let cached=null;try{cached=JSON.parse(localStorage.getItem(CAT_KEY)||'null')}catch(e){}
- const h=location.hash.slice(1),noCatalogue=['','about','shipping','privacy','exchange','contact','track'].includes(h);
+ const h=location.hash.slice(1),noCatalogue=['','track'].includes(h);
  if(cached&&Array.isArray(cached.products)){applyCatalogue(cached);route()}
  else if(noCatalogue)route();
  else app.innerHTML=`<div class="wrap"><p class="empty" style="padding:80px 0;text-align:center">${t('Loading…')}</p></div>`;
  loadCatalogue().then(d=>{const fresh=JSON.stringify(d);if(cached&&fresh===JSON.stringify(cached))return;
   try{localStorage.setItem(CAT_KEY,fresh)}catch(e){}applyCatalogue(d);
   const r=location.hash.slice(1);if(r==='checkout')route(true);else if(r!=='track'&&!overlays.innerHTML){keepF=true;route(true)}})
- .catch(()=>{if(cached||noCatalogue)return;app.innerHTML=`<div class="wrap"><div class="empty" style="padding:80px 0;text-align:center"><p>${t('We couldn’t reach the store. Check your connection and try again.')}</p><button class="btn" onclick="location.reload()">${t('Try again')}</button></div></div>`})}
+ .catch(()=>{if(!CONTENT_READY){CONTENT_READY=true;paintChrome();if(!cached&&noCatalogue&&!overlays.innerHTML){keepF=true;route(true)}}if(cached||noCatalogue)return;app.innerHTML=`<div class="wrap"><div class="empty" style="padding:80px 0;text-align:center"><p>${t('We couldn’t reach the store. Check your connection and try again.')}</p><button class="btn" onclick="location.reload()">${t('Try again')}</button></div></div>`})}
 /* ---- Transfer payments (InstaPay, Vodafone Cash). The details are written by the owner in the
    admin (More → Payment details) and read here at checkout. A method only shows once its details are set. ---- */
 const PAY_INFO={instapay:{address:'',link:''},vodafone:{number:''}};
@@ -542,15 +552,68 @@ const COLORS={};
 const cn=c=>t((COLORS[c]||[c])[0]);
 const P=[];
 const SIZES=['XS','S','M','L','XL'];
-/* Sample size chart in cm, by category: replace with the real chart */
-const M={bust:[80,84,88,94,100],waist:[62,66,70,76,82],hip:[88,92,96,102,108],shoulder:[37,38,39,40.5,42]};
-const SIZE_CHART={
- Trousers:{cols:['Waist','Hip','Length'],rows:[M.waist,M.hip,[104,105,106,107,108]],len:'from the waistband to the hem.'},
- Skirts:{cols:['Waist','Hip','Length'],rows:[M.waist,M.hip,[92,93,94,95,96]],len:'from the waistband to the hem.'},
- Dresses:{cols:['Bust','Waist','Hip','Length'],rows:[M.bust,M.waist,M.hip,[135,136,137,138,139]],len:'from the highest point of the shoulder to the hem.'},
- Tops:{cols:['Bust','Shoulder','Length'],rows:[M.bust,M.shoulder,[64,65,66,67,68]],len:'from the highest point of the shoulder to the hem.'},
- Outerwear:{cols:['Bust','Shoulder','Sleeve','Length'],rows:[M.bust,M.shoulder,[59,60,61,62,63],[72,73,74,75,76]],len:'from the highest point of the shoulder to the hem.'}
+/* Starting texts for the site. The owner edits them in the admin (More → نصوص الموقع); this copy is only
+   used if the database can't be reached on a first visit, and to seed the database. Simple format for long
+   texts: a blank line starts a new paragraph, "## " starts a heading, "- " starts a list item. Anything in
+   [square brackets] marks the page as a template on the site until it's replaced. */
+const CONTENT_DEFAULTS={
+ announce:{on:true,en:'The Art of Timeless Elegance',ar:'فن الأناقة الخالدة'},
+ hero:{title_en:'Clothes that outlast the season',title_ar:'ملابس تعيش أطول من موسمها',
+  text_en:'Considered shapes in linen, poplin and satin, in colours that work together year after year.',
+  text_ar:'قصّات مدروسة من الكتان والبوبلين والساتان، بألوان تتناسق معًا سنة بعد سنة.'},
+ story:{title_en:'Less to choose, more to keep',title_ar:'اختيارات أقل، وقطع تدوم أكثر',
+  text_en:'Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.',
+  text_ar:'تصنع Elouve خزانة صغيرة من قطع تكمّل بعضها. كل قطعة تبدأ بخط بسيط وقماش يزداد جمالًا مع الاستخدام.'},
+ about:{
+  en:'Elouve began with a simple idea: a wardrobe works best when every piece can stay in it for years.\n\nWe design a small number of shapes, choose fabrics that hold up to real life, and keep our colours close enough that everything can be worn together.\n\n[Replace this with your own story: who started Elouve, where it is made, and what you care about.]',
+  ar:'بدأت Elouve بفكرة بسيطة: الخزانة تكون في أفضل حالاتها عندما تبقى كل قطعة فيها لسنوات.\n\nنصمم عددًا قليلًا من القصّات، ونختار خامات تتحمّل الاستخدام اليومي، ونجعل ألواننا قريبة من بعضها حتى تتناسق كل القطع معًا.\n\n[استبدل هذا النص بقصتكم: من أسس Elouve، وأين تُصنع القطع، وما الذي يهمكم.]'},
+ exchange:{
+  en:'## Exchanges\nItems can be exchanged within [number] days of delivery, unworn and with tags attached.\n\n## Refunds\nRefunds are issued [how and when] once the item has been received and checked.\n\n## Items we can\'t accept\n[List any final-sale items, such as sale pieces or underwear.]\n\n## Delivery costs\n[Who pays for delivery on an exchange or a return.]',
+  ar:'## الاستبدال\nيمكن استبدال القطع خلال [عدد] أيام من الاستلام، بشرط ألا تكون مستخدمة وأن تكون بالتيكت.\n\n## الاسترجاع\nيتم رد المبلغ [الطريقة والمدة] بعد استلام القطعة وفحصها.\n\n## قطع لا يمكن استبدالها\n[اذكر القطع غير القابلة للاستبدال، مثل قطع التخفيضات أو الملابس الداخلية.]\n\n## مصاريف التوصيل\n[من يتحمل مصاريف التوصيل عند الاستبدال أو الاسترجاع.]'},
+ shipping:{
+  en:'## Delivery areas\n[List the governorates you deliver to.]\n\n## Delivery time\n[Typical days for Cairo and Giza, and for other governorates.]',
+  ar:'## مناطق التوصيل\n[اذكر المحافظات التي توصّلون إليها.]\n\n## مدة التوصيل\n[المدة المعتادة للقاهرة والجيزة، ولباقي المحافظات.]'},
+ privacy:{
+  en:'## What we collect\n[Name, phone number, address and order details needed to deliver an order.]\n\n## How we use it\n[To prepare, deliver and support orders, and to send updates if the customer agrees.]\n\n## Who we share it with\n[Delivery partners and payment providers only.]\n\n## Your choices\n[How to ask for a copy of your data, or to have it deleted.]',
+  ar:'## البيانات التي نجمعها\n[الاسم ورقم الموبايل والعنوان وتفاصيل الطلب اللازمة للتوصيل.]\n\n## كيف نستخدمها\n[لتجهيز الطلبات وتوصيلها ومتابعتها، ولإرسال التحديثات إذا وافق العميل.]\n\n## مع من نشاركها\n[شركاء التوصيل وبوابات الدفع فقط.]\n\n## اختياراتك\n[كيف تطلب نسخة من بياناتك، أو حذفها.]'},
+ contact:{whatsapp:'',email:'',instagram:'',tiktok:'',facebook:'',hours_en:'',hours_ar:''},
+ sizes:{sample:true,charts:{
+  Trousers:{cols:['Waist','Hip','Length'],rows:[[62,66,70,76,82],[88,92,96,102,108],[104,105,106,107,108]],from:'waist'},
+  Skirts:{cols:['Waist','Hip','Length'],rows:[[62,66,70,76,82],[88,92,96,102,108],[92,93,94,95,96]],from:'waist'},
+  Dresses:{cols:['Bust','Waist','Hip','Length'],rows:[[80,84,88,94,100],[62,66,70,76,82],[88,92,96,102,108],[135,136,137,138,139]],from:'shoulder'},
+  Tops:{cols:['Bust','Shoulder','Length'],rows:[[80,84,88,94,100],[37,38,39,40.5,42],[64,65,66,67,68]],from:'shoulder'},
+  Outerwear:{cols:['Bust','Shoulder','Sleeve','Length'],rows:[[80,84,88,94,100],[37,38,39,40.5,42],[59,60,61,62,63],[72,73,74,75,76]],from:'shoulder'}}},
+ footer:{note_en:'Preview build: products, prices, images and policies are samples.',note_ar:'نسخة تجريبية: المنتجات والأسعار والصور والسياسات أمثلة.'}
 };
+// What the site shows now: the defaults, overwritten block by block by what the owner saved.
+let CT=JSON.parse(JSON.stringify(CONTENT_DEFAULTS)),CONTENT_READY=false;
+function applyContent(c){CT=JSON.parse(JSON.stringify(CONTENT_DEFAULTS));
+ if(c&&typeof c==='object'){Object.keys(CT).forEach(k=>{const v=c[k];if(v&&typeof v==='object')CT[k]=k==='sizes'?{sample:!!v.sample,charts:v.charts||{}}:{...CT[k],...v}});CONTENT_READY=true}
+ paintChrome()}
+// Picks the text for the current language, falling back to the other language if one is empty.
+const L=(o,f)=>{const en=(o[f?f+'_en':'en']||'').trim(),ar=(o[f?f+'_ar':'ar']||'').trim();return AR_ON()?(ar||en):(en||ar)};
+const isTemplate=x=>/\[[^\]\n]{2,}\]/.test(x||'');
+// Long texts: blank line = new paragraph, "## " = heading, "- " = list item. Everything is escaped.
+function rich(x){return String(x||'').replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{
+ const lines=b.split('\n');let out='',list=[],para=[];
+ const flushL=()=>{if(list.length){out+=`<ul>${list.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;list=[]}};
+ const flushP=()=>{if(para.length){out+=`<p>${para.map(esc).join('<br>')}</p>`;para=[]}};
+ lines.forEach(l=>{const t_=l.trim();if(/^##\s+/.test(t_)){flushL();flushP();out+=`<h2>${esc(t_.replace(/^##\s+/,''))}</h2>`}
+  else if(/^[-•]\s+/.test(t_)){flushP();list.push(t_.replace(/^[-•]\s+/,''))}else{flushL();para.push(t_)}});
+ flushL();flushP();return out}).join('')}
+const draftBadge=()=>`<p><span class="draft">${t('Template, not your policy')}</span></p>`;
+const textPage=(title,k,extra='')=>{const x=L(CT[k]);return page(title,(isTemplate(x)?draftBadge():'')+rich(x)+extra)};
+const waNum=()=>{const n=(CT.contact.whatsapp||'').replace(/\D/g,'');return /^01\d{9}$/.test(n)?'20'+n.slice(1):''};
+const waLink=()=>waNum()?'https://wa.me/'+waNum():'';
+const SOCIAL=[['instagram','Instagram'],['tiktok','TikTok'],['facebook','Facebook']];
+const safeUrl=u=>/^https:\/\/[^\s<>"']+$/.test(u||'')?u:'';
+// Announcement bar, footer line, social links and the WhatsApp button follow the saved texts.
+function paintChrome(){
+ const an=$('#announce');if(an){const tx=L(CT.announce);an.hidden=!(CT.announce.on&&tx);an.textContent=tx;an.classList.toggle('wait',!CONTENT_READY)}
+ const fn=$('#footNote');if(fn)fn.textContent=L(CT.footer,'note');
+ const so=$('#footSocial');if(so){const ls=[...(waLink()?[[waLink(),'WhatsApp']]:[]),...SOCIAL.map(([k,n])=>[safeUrl(CT.contact[k]),n]).filter(x=>x[0])];
+  so.hidden=!ls.length;so.innerHTML=ls.map(([u,n])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}
+ const wa=$('#waFloat');if(wa){wa.hidden=!waLink()||location.hash==='#checkout';if(waLink())wa.href=waLink()}}
 const REVIEWS=[
  {id:'wide-trouser',r:5,text:'The fit is exactly as described, and the linen got softer after the first wash.'},
  {id:'column-dress',r:5,text:'I wore it to a wedding, then to work the week after. It suits both.'},
@@ -588,12 +651,12 @@ function pcard(p){return `<a class="pc" role="listitem" href="#${p.id}"><span cl
 
 /* Views */
 function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
-return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero.webp 1500w" sizes="(max-width:860px) 100vw, min(75vw,1140px)" fetchpriority="high" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink"><h1>${t('Clothes that outlast the season')}</h1><p>${t('Considered shapes in linen, poplin and satin, in colours that work together year after year.')}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
+return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero.webp 1500w" sizes="(max-width:860px) 100vw, min(75vw,1140px)" fetchpriority="high" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink${CONTENT_READY?'':' wait'}"><h1>${esc(L(CT.hero,'title'))}</h1><p>${esc(L(CT.hero,'text'))}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
 <section class="block wrap"><div class="head"><div><h2>${t('Pre-order')}</h2><p class="sub">${t('Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.')}</p></div><a class="textlink" href="#pre-order">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Pre-order')}" tabindex="0">${P.filter(p=>p.pre).map(p=>card(p)).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
 <section class="block wrap"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="fan" role="list" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).slice(0,3).map(pcard).join('')}</div></section>
 <section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>
-<section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${t('Less to choose, more to keep')}</h2><p>${t('Elouve makes a small wardrobe of pieces that belong together. Each one starts with a clean line and a fabric that gets better with wear.')}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>
+<section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${esc(L(CT.story,'title'))}</h2><p>${esc(L(CT.story,'text'))}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>
 ${reviewsHTML()}`}
 const starTxt=r=>'★'.repeat(r)+'☆'.repeat(5-r);
 const starLabel=r=>AR_ON()?`${r} من 5`:`${r} out of 5`;
@@ -625,7 +688,7 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
  app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery" id="gallery">${gallery(st.c)}</div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
- <fieldset><legend>${t('Size')}</legend><div class="opts">${SZ.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${SIZE_CHART[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</fieldset>
+ <fieldset><legend>${t('Size')}</legend><div class="opts">${SZ.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${CT.sizes.charts[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</fieldset>
  <p class="prenote" id="preNote" hidden></p>
  <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
  <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
@@ -665,23 +728,21 @@ function bindTrack(){const f=$('#trForm');if(!f)return;
  loadOrders().slice(0,6).forEach(o=>{if(!o.phone)return;rpc('track_order',{p_order_no:o.no,p_phone:o.phone}).then(r=>{if(!r)return;
   const card=document.querySelector(`#myOrders .ordcard[data-no="${CSS.escape(o.no)}"]`);if(card)card.outerHTML=orderCard(fromServer(r))}).catch(()=>{})})}
 const page=(h,body)=>`<div class="wrap"><div class="page-head"><h1>${h}</h1></div><div class="prose">${body}</div></div>`;
-const about=()=>AR_ON()
- ?page('عن Elouve',`<p><span class="draft">مسودة</span></p><p>بدأت Elouve بفكرة بسيطة: الخزانة تكون في أفضل حالاتها عندما تبقى كل قطعة فيها لسنوات.</p><p>نصمم عددًا قليلًا من القصّات، ونختار خامات تتحمّل الاستخدام اليومي، ونجعل ألواننا قريبة من بعضها حتى تتناسق كل القطع معًا.</p><p>استبدل هذا النص بقصتكم: من أسس Elouve، وأين تُصنع القطع، وما الذي يهمكم.</p>`)
- :page('About Elouve',`<p><span class="draft">Draft copy</span></p><p>Elouve began with a simple idea: a wardrobe works best when every piece can stay in it for years.</p><p>We design a small number of shapes, choose fabrics that hold up to real life, and keep our colours close enough that everything can be worn together.</p><p>Replace this with your own story: who started Elouve, where it is made, and what you care about.</p>`);
-const exchange=()=>AR_ON()
- ?page('الاستبدال والاسترجاع',`<p><span class="draft">قالب، وليس سياستكم</span></p><p>املأ النقاط بين الأقواس بشروطكم الفعلية قبل الإطلاق.</p><h2>الاستبدال</h2><p>يمكن استبدال القطع خلال [عدد] أيام من الاستلام، بشرط ألا تكون مستخدمة وأن تكون بالتيكت.</p><h2>الاسترجاع</h2><p>يتم رد المبلغ [الطريقة والمدة] بعد استلام القطعة وفحصها.</p><h2>قطع لا يمكن استبدالها</h2><p>[اذكر القطع غير القابلة للاستبدال، مثل قطع التخفيضات أو الملابس الداخلية.]</p><h2>مصاريف التوصيل</h2><p>[من يتحمل مصاريف التوصيل عند الاستبدال أو الاسترجاع.]</p>`)
- :page('Exchange &amp; Refund',`<p><span class="draft">Template, not your policy</span></p><p>Fill in the bracketed points with your actual terms before launch.</p><h2>Exchanges</h2><p>Items can be exchanged within [number] days of delivery, unworn and with tags attached.</p><h2>Refunds</h2><p>Refunds are issued [how and when] once the item has been received and checked.</p><h2>Items we can't accept</h2><p>[List any final-sale items, such as sale pieces or underwear.]</p><h2>Delivery costs</h2><p>[Who pays for delivery on an exchange or a return.]</p>`);
+const about=()=>textPage(esc(t('About Elouve')),'about');
+const exchange=()=>textPage(esc(t('Exchange & Refund')),'exchange');
 const shipTable=()=>`<div id="shipTable">${ZONES?shipRows():`<p class="small">…</p>`}</div>`;
 const shipRows=()=>`<div class="tablewrap"><table class="shiptab"><thead><tr><th>${t('Area')}</th><th>${t('Fee')}</th><th>${t('Days')}</th></tr></thead><tbody>${ZONES.map(z=>`<tr><td>${esc(AR_ON()?z.name_ar:z.name_en)}<div class="small">${z.governorates.map(g=>AR_ON()?GOV_AR[GOV.indexOf(g)]||g:g).join(AR_ON()?'، ':', ')}</div></td><td class="tnum">${money(z.fee)}</td><td class="tnum">${esc(z.days||'')}</td></tr>`).join('')}</tbody></table></div>${FREE_OVER?`<p>${t('Free delivery on orders of')} ${money(FREE_OVER)} ${t('or more')}.</p>`:''}`;
 const fillShipTable=()=>loadZones().then(()=>{const el=$('#shipTable');if(el)el.innerHTML=shipRows()}).catch(e=>{const el=$('#shipTable');if(el)el.innerHTML=`<p class="small">${esc(errText(e))}</p>`});
-const shipping=()=>AR_ON()
- ?page('الشحن والتوصيل',`<p><span class="draft">قالب، وليس سياستكم</span></p><h2>مناطق التوصيل</h2><p>[اذكر المحافظات التي توصّلون إليها.]</p><h2>مدة التوصيل</h2><p>[المدة المعتادة للقاهرة والجيزة، ولباقي المحافظات.]</p><h2>مصاريف التوصيل</h2>${shipTable()}<h2>تتبّع الطلب</h2><p>تابع طلبك برقم الطلب ورقم الموبايل من صفحة <a href="#track">تتبّع طلبك</a>.</p>`)
- :page('Shipping &amp; Delivery',`<p><span class="draft">Template, not your policy</span></p><h2>Delivery areas</h2><p>[List the governorates you deliver to.]</p><h2>Delivery time</h2><p>[Typical days for Cairo and Giza, and for other governorates.]</p><h2>Delivery fees</h2>${shipTable()}<h2>Tracking</h2><p>Follow your order with its number and your mobile on the <a href="#track">Track your order</a> page.</p>`);
-const privacy=()=>AR_ON()
- ?page('سياسة الخصوصية',`<p><span class="draft">قالب، وليس سياستكم</span></p><h2>البيانات التي نجمعها</h2><p>[الاسم ورقم الموبايل والعنوان وتفاصيل الطلب اللازمة للتوصيل.]</p><h2>كيف نستخدمها</h2><p>[لتجهيز الطلبات وتوصيلها ومتابعتها، ولإرسال التحديثات إذا وافق العميل.]</p><h2>مع من نشاركها</h2><p>[شركاء التوصيل وبوابات الدفع فقط.]</p><h2>اختياراتك</h2><p>[كيف تطلب نسخة من بياناتك، أو حذفها.]</p>`)
- :page('Privacy Policy',`<p><span class="draft">Template, not your policy</span></p><h2>What we collect</h2><p>[Name, phone number, address and order details needed to deliver an order.]</p><h2>How we use it</h2><p>[To prepare, deliver and support orders, and to send updates if the customer agrees.]</p><h2>Who we share it with</h2><p>[Delivery partners and payment providers only.]</p><h2>Your choices</h2><p>[How to ask for a copy of your data, or to have it deleted.]</p>`);
-const contact=()=>`<div class="wrap"><div class="page-head"><h1>${t('Contact')}</h1><p>${t('Questions on sizing, orders or anything else.')}</p></div><div class="twoc"><form class="form" id="contactForm"><div class="field"><label for="cn">${t('Name')}</label><input id="cn" required autocomplete="name"></div><div class="field"><label for="ce">${t('Email or phone')}</label><input id="ce" required></div><div class="field"><label for="cm">${t('Message')}</label><textarea id="cm" rows="5" required></textarea></div><button class="btn" style="justify-self:start">${t('Send message')}</button></form>
-<div style="display:grid;gap:14px;align-content:start">${AR_ON()?'<p><span class="draft">أضف بياناتكم</span></p><p>واتساب: [الرقم]</p><p>البريد الإلكتروني: [العنوان]</p><p>إنستجرام: [الحساب]</p><p>مواعيد العمل: [الأيام والساعات]</p>':'<p><span class="draft">Add your details</span></p><p>WhatsApp: [number]</p><p>Email: [address]</p><p>Instagram: [handle]</p><p>Hours: [days and times]</p>'}</div></div></div>`;
+const shipping=()=>textPage(esc(t('Shipping & Delivery')),'shipping',`<h2>${t('Delivery fees')}</h2>${shipTable()}<h2>${t('Tracking')}</h2><p>${AR_ON()?'تابع طلبك برقم الطلب ورقم الموبايل من صفحة <a href="#track">تتبّع طلبك</a>.':'Follow your order with its number and your mobile on the <a href="#track">Track your order</a> page.'}</p>`);
+const privacy=()=>textPage(esc(t('Privacy Policy')),'privacy');
+function contact(){const c=CT.contact,wa=waLink(),hours=L(c,'hours'),soc=SOCIAL.map(([k,n])=>[safeUrl(c[k]),n]).filter(x=>x[0]);
+ const any=wa||c.email||soc.length||hours;
+ return `<div class="wrap"><div class="page-head"><h1>${t('Contact')}</h1><p>${t('Questions on sizing, orders or anything else.')}</p></div><div class="prose contactp">
+ ${any?'':`<p><span class="draft">${t('Contact details coming soon')}</span></p>`}
+ ${wa?`<p><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('Message us on WhatsApp')}</a></p><p class="small">${t('WhatsApp')}: <span class="tnum" dir="ltr">${esc(c.whatsapp)}</span></p>`:''}
+ ${c.email?`<p>${t('Email')}: <a href="mailto:${esc(c.email)}" dir="ltr">${esc(c.email)}</a></p>`:''}
+ ${soc.length?`<p class="soc">${soc.map(([u,n])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join(' · ')}</p>`:''}
+ ${hours?`<p>${t('Hours')}: ${esc(hours)}</p>`:''}</div></div>`}
 function checkout(){if(!bag.length)return `<div class="wrap empty" style="padding-block:90px"><h1 style="font-size:2.6rem">${t('Your bag is empty')}</h1><a class="btn" href="#shop">${t('Shop the collection')}</a></div>`;
  return `<div class="wrap"><div class="page-head"><h1>${t('Checkout')}</h1></div><div class="twoc"><form class="form" id="coForm">
  <div class="row"><div class="field"><label for="fn">${t('Full name')}</label><input id="fn" required autocomplete="name"></div><div class="field"><label for="ph">${t('Mobile number')}</label><input id="ph" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel"></div></div>
@@ -760,11 +821,11 @@ function route(keep){const r=location.hash.slice(1);const p=by(r);const c=COLL[r
  else if(r==='shipping'){app.innerHTML=shipping();fillShipTable()}
  else if(r==='privacy')app.innerHTML=privacy();
  else if(r==='exchange')app.innerHTML=exchange();
- else if(r==='contact'){app.innerHTML=contact();$('#contactForm').onsubmit=e=>{e.preventDefault();toast('Preview only: this message was not sent.')}}
+ else if(r==='contact')app.innerHTML=contact();
  else if(r==='checkout'){app.innerHTML=checkout();bindCheckout()}
  else if(r==='track'){app.innerHTML=track();bindTrack()}
  else{app.innerHTML=home();fillReviews()}
- closeOverlays();closeDD();keepF=false;if(!keep)scrollTo({top:0,behavior:'auto'});initMarquee();
+ closeOverlays();closeDD();keepF=false;if(!keep)scrollTo({top:0,behavior:'auto'});initMarquee();paintChrome();
 }
 /* Language */
 function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=AR_ON()?'rtl':'ltr';
@@ -772,7 +833,7 @@ function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=AR_ON()?
  $$('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
  $$('[data-ia]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ia)));
  const b=$('#langBtn');b.textContent=AR_ON()?'English':'عربي';b.lang=AR_ON()?'en':'ar';b.setAttribute('aria-label',AR_ON()?'Switch to English':'التبديل إلى العربية');
- updateCount();
+ updateCount();paintChrome();
 }
 // Read the scroll position before changing anything: reading it after applyLang() forces an extra layout.
 $('#langBtn').onclick=()=>{const y=scrollY;lang=AR_ON()?'en':'ar';try{localStorage.setItem('elouve-lang',lang)}catch(e){}applyLang();keepF=true;route(true);
@@ -784,14 +845,14 @@ function bagHTML(){return `<div class="scrim" data-close></div><aside class="dra
  ${bag.length?`<div class="lines">${bag.map((l,i)=>{const p=by(l.id);return `<div class="cartline"><img src="${img(p,l.c,true)}" alt=""><div><a href="#${p.id}" style="text-decoration:none">${esc(t(p.name))}</a><div class="small">${cn(l.c)} / ${l.s}</div><div class="ctl"><div class="stepper"><button data-dec="${i}" aria-label="${t('Decrease quantity')}">−</button><output class="tnum">${l.q}</output><button data-inc="${i}" aria-label="${t('Increase quantity')}">+</button></div><button class="linkbtn" data-rm="${i}">${t('Remove')}</button></div></div><span class="tnum">${money(p.price*l.q)}</span></div>`}).join('')}</div>
  <div class="totals tnum"><div class="grand"><span>${t('Subtotal')}</span><span>${money(subtotal())}</span></div><p class="small">${t('Delivery is added at checkout.')}</p></div><a class="btn" href="#checkout">${t('Checkout')}</a>`
  :`<div class="lines"><p class="small">${t('Nothing here yet. Your selections will appear in this bag.')}</p></div><a class="btn ghost" href="#shop">${t('Shop the collection')}</a>`}</aside>`}
-function openSizeGuide(p,sel){lastFocus=document.activeElement;const ch=SIZE_CHART[p.cat];if(!ch)return;
- const how={Bust:'around the fullest part of the chest.',Waist:'around the narrowest part of the waist.',Hip:'around the widest part of the hips.',Shoulder:'across the back, from one shoulder seam to the other.',Sleeve:'from the top of the shoulder to the end of the sleeve.',Length:ch.len};
+function openSizeGuide(p,sel){lastFocus=document.activeElement;const ch=CT.sizes.charts[p.cat];if(!ch)return;const sample=CT.sizes.sample;
+ const how={Bust:'around the fullest part of the chest.',Waist:'around the narrowest part of the waist.',Hip:'around the widest part of the hips.',Shoulder:'across the back, from one shoulder seam to the other.',Sleeve:'from the top of the shoulder to the end of the sleeve.',Length:ch.from==='waist'?'from the waistband to the hem.':'from the highest point of the shoulder to the hem.'};
  overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet wide" role="dialog" aria-modal="true" aria-label="${t('Size guide')}"><header><div><h2>${t('Size guide')}</h2><p class="small">${esc(t(p.name))} · ${t(p.cat)}</p></div><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
- <p class="small">${t('Measurements in cm.')} ${t('Your selected size is highlighted.')} <span class="draft">${t('Sample')}</span></p>
+ <p class="small">${t('Measurements in cm.')} ${t('Your selected size is highlighted.')} ${sample?`<span class="draft">${t('Sample')}</span>`:''}</p>
  <div class="sgwrap"><table class="sg"><thead><tr><th scope="col">${t('Size')}</th>${ch.cols.map(c=>`<th scope="col">${t(c)}</th>`).join('')}</tr></thead>
- <tbody>${SIZES.map((s,i)=>`<tr class="${s===sel?'sel':''}"${s===sel?' aria-current="true"':''}><td>${s}</td>${ch.rows.map(r=>`<td>${r[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <tbody>${SIZES.map((s,i)=>`<tr class="${s===sel?'sel':''}"${s===sel?' aria-current="true"':''}><td>${s}</td>${ch.rows.map(r=>`<td>${r[i]==null?'–':esc(String(r[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
  <div style="display:grid;gap:8px"><h3 style="font-family:var(--body);font-size:.95rem;font-weight:500">${t('How to measure')}</h3><ul class="howto">${ch.cols.map(c=>`<li><b>${t(c)}:</b> ${t(how[c])}</li>`).join('')}</ul></div>
- <p class="small">${t('Sample figures: replace them with your real size chart before launch.')}</p></div>`;
+ ${sample?`<p class="small">${t('Sample figures: replace them with your real size chart before launch.')}</p>`:''}</div>`;
  $('.sheet [data-close]',overlays).focus();
 }
 function openReview(){lastFocus=document.activeElement;const opts=P.filter(p=>!p.pre);

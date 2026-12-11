@@ -549,7 +549,7 @@ async function reportPart(el,month){
 
 /* ---------------- more: pre-orders, delivery, codes, team, order money ---------------- */
 function moreView(){const w=S.preorders.filter(r=>!r.notified).length;
- app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
+ app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['texts','نصوص الموقع (الصفحات والتواصل والمقاسات)',''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
 
 async function shippingView(){const el=loadingInto('مصاريف الشحن');el.id='sv';
  const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(!el.isConnected)return;
@@ -669,4 +669,86 @@ async function openNewOrder(){
   if(r){closeSheet();await refresh();if(curRoute()==='orders'||curRoute()==='home')route();openOrder(r.id)}}}
 
 /* ---------------- wire into the main app ---------------- */
-Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,payment:paymentView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
+/* ---------------- نصوص الموقع: the site's own words, edited by the owner ----------------
+   Each block is saved on its own with owner_save_content, which checks it on the server. */
+const TX_ERR={bad_whatsapp:'رقم الواتساب لازم يكون 11 رقم ويبدأ بـ 01',bad_email:'الإيميل مش مظبوط',
+ bad_instagram:'لينك إنستجرام لازم يبدأ بـ https://www.instagram.com/',bad_tiktok:'لينك تيك توك لازم يبدأ بـ https://www.tiktok.com/',
+ bad_facebook:'لينك فيسبوك لازم يبدأ بـ https://www.facebook.com/',too_long:'الكلام أطول من المسموح',bad_chart:'جدول المقاسات فيه رقم مش مظبوط'};
+const txErr=e=>{const m=String((e&&e.message)||e||'');const k=Object.keys(TX_ERR).find(k=>m.startsWith(k));return k?TX_ERR[k]:opsErr(e)};
+const MEAS={Bust:'الصدر',Waist:'الوسط',Hip:'الأرداف',Shoulder:'الكتف',Sleeve:'الكم',Length:'الطول'};
+const SIZE_COLS=['XS','S','M','L','XL'];
+let TX={};
+const hasBrackets=x=>/\[[^\]\n]{2,}\]/.test(x||'');
+async function textsView(){const el=loadingInto('نصوص الموقع');
+ const {data,error}=await sb.from('site_content').select('key,value');if(!el.isConnected)return;if(error)return failed(el,error);
+ TX={};(data||[]).forEach(r=>TX[r.key]=r.value||{});
+ const v=k=>TX[k]||{};
+ const two=(k,f,label,rows,max,hint='')=>`<label class="f">${label} بالعربي<${rows?`textarea rows="${rows}"`:'input type="text"'} data-f="${f}_ar" maxlength="${max}" dir="rtl">${rows?esc(v(k)[f+'_ar']||''):''}${rows?'</textarea>':''}</label>
+  <label class="f">${label} بالإنجليزي<${rows?`textarea rows="${rows}"`:'input type="text"'} data-f="${f}_en" maxlength="${max}" dir="ltr">${rows?esc(v(k)[f+'_en']||''):''}${rows?'</textarea>':''}</label>${hint}`;
+ const page=(k,title,note='')=>sec(k,title,`${note}<label class="f">بالعربي<textarea rows="12" data-f="ar" maxlength="12000" dir="rtl">${esc(v(k).ar||'')}</textarea></label>
+  <label class="f">بالإنجليزي<textarea rows="12" data-f="en" maxlength="12000" dir="ltr">${esc(v(k).en||'')}</textarea></label><p class="small warn" data-warn></p>`);
+ const sec=(k,title,body)=>`<details class="card tx" data-k="${k}"><summary><b>${title}</b><span class="small muted" data-st></span></summary><form class="form" novalidate style="margin-top:12px">${body}
+  <div class="row"><button class="btn">حفظ</button><span class="okmsg"></span></div><p class="err"></p></form></details>`;
+ const a=v('announce'),c=v('contact'),sz=v('sizes'),charts=(sz.charts)||{};
+ el.innerHTML=`<p class="small muted" style="margin-top:0">اللي هتكتبه هنا بيظهر على الموقع على طول بعد الحفظ، بالعربي للي فاتحة الموقع عربي وبالإنجليزي للي فاتحاه إنجليزي. لو سبت لغة فاضية، الموقع هيعرض اللغة التانية.</p>
+ <details class="card small" style="margin-bottom:12px"><summary><b>إزاي أكتب الصفحات الطويلة؟</b></summary><div style="margin-top:8px;display:grid;gap:6px">
+  <span>• سطر فاضي = فقرة جديدة</span><span>• سطر بيبدأ بـ <b dir="ltr">## </b> = عنوان صغير</span><span>• سطر بيبدأ بـ <b dir="ltr">- </b> = نقطة في قايمة</span>
+  <span>• أي كلام بين قوسين مربعين [زي كده] معناه إنه لسه ناقص: الصفحة هتظهر عليها علامة «قالب» لحد ما تشيل الأقواس.</span></div></details>
+ <div style="display:grid;gap:10px">
+ ${sec('announce','الشريط اللي فوق الموقع',`<label class="row" style="gap:8px"><input type="checkbox" data-f="on" ${a.on?'checked':''} style="width:auto"> يظهر على الموقع</label>${two('announce','',  'الكلام',0,120)}`.replace(/data-f="_ar"/,'data-f="ar"').replace(/data-f="_en"/,'data-f="en"'))}
+ ${sec('hero','أول الصفحة الرئيسية (فوق الصورة الكبيرة)',two('hero','title','العنوان',0,120)+two('hero','text','الكلام تحت العنوان',3,400))}
+ ${sec('story','جزء «عن Elouve» في الصفحة الرئيسية',two('story','title','العنوان',0,120)+two('story','text','الكلام',4,400))}
+ ${page('about','صفحة «عن Elouve»')}
+ ${page('exchange','الاستبدال والاسترجاع')}
+ ${page('shipping','الشحن والتوصيل','<p class="small muted" style="margin:0">جدول مصاريف الشحن بيتحط لوحده تحت الكلام ده، من صفحة «مصاريف الشحن».</p>')}
+ ${page('privacy','سياسة الخصوصية')}
+ ${sec('contact','بيانات التواصل والسوشيال',`<label class="f">رقم واتساب<input type="tel" data-f="whatsapp" dir="ltr" inputmode="numeric" maxlength="14" placeholder="010xxxxxxxx" value="${esc(c.whatsapp||'')}"></label>
+  <p class="small muted" style="margin:0">لو كتبت الرقم، هيظهر زرار واتساب في كل صفحات الموقع، وفي صفحة «تواصل معنا».</p>
+  <label class="f">الإيميل<input type="email" data-f="email" dir="ltr" maxlength="120" placeholder="hello@elouve.shop" value="${esc(c.email||'')}"></label>
+  <label class="f">لينك إنستجرام<input type="url" data-f="instagram" dir="ltr" maxlength="200" placeholder="https://www.instagram.com/..." value="${esc(c.instagram||'')}"></label>
+  <label class="f">لينك تيك توك<input type="url" data-f="tiktok" dir="ltr" maxlength="200" placeholder="https://www.tiktok.com/@..." value="${esc(c.tiktok||'')}"></label>
+  <label class="f">لينك فيسبوك<input type="url" data-f="facebook" dir="ltr" maxlength="200" placeholder="https://www.facebook.com/..." value="${esc(c.facebook||'')}"></label>
+  ${two('contact','hours','مواعيد العمل',0,200)}`)}
+ ${sec('sizes','جدول المقاسات',`<p class="small muted" style="margin:0">لكل نوع اختار المقاسات اللي بتتقاس واكتب الأرقام بالسنتيمتر. النوع اللي مالوش جدول مش هيظهر فيه زرار «دليل المقاسات». خانة فاضية = هتظهر «–».</p>
+  ${Object.entries(CATS).map(([cat,ar])=>{const ch=charts[cat];return `<div class="card sz" data-cat="${cat}" style="padding:12px"><label class="row" style="gap:8px"><input type="checkbox" data-on ${ch?'checked':''} style="width:auto"><b>${ar}</b></label><div data-body${ch?'':' hidden'}>${sizeBody(ch)}</div></div>`}).join('')}
+  <label class="row" style="gap:8px"><input type="checkbox" data-f="sample" ${sz.sample?'checked':''} style="width:auto"> الأرقام لسه تجريبية (هيظهر جنب الجدول إنها أمثلة)</label>`)}
+ ${sec('footer','السطر الصغير في آخر الصفحة',two('footer','note','السطر',0,200,'<p class="small muted" style="margin:0">سيبه فاضي لو مش عايز حاجة تظهر.</p>'))}
+ </div>`;
+ // fill the single-line inputs (values set as properties, never as markup)
+ $$('details.tx',el).forEach(d=>{const k=d.dataset.k,val=v(k);$$('input[type=text][data-f]',d).forEach(i=>i.value=val[i.dataset.f]||'')});
+ $$('details.tx',el).forEach(bindText)}
+function sizeBody(ch){const cols=ch?ch.cols:[];
+ return `<div class="row" style="gap:6px 14px;margin:8px 0;flex-wrap:wrap">${Object.entries(MEAS).map(([m,ar])=>`<label class="row" style="gap:6px"><input type="checkbox" data-m="${m}" ${cols.includes(m)?'checked':''} style="width:auto">${ar}</label>`).join('')}</div>
+  <div style="overflow-x:auto"><table class="sztab"><thead><tr><th></th>${SIZE_COLS.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${Object.keys(MEAS).map(m=>{const i=cols.indexOf(m),row=i>=0?ch.rows[i]:[];
+   return `<tr data-row="${m}"${i>=0?'':' hidden'}><th>${MEAS[m]}</th>${SIZE_COLS.map((s,j)=>`<td><input type="number" step="0.5" min="0" max="400" inputmode="decimal" class="tnum" value="${row[j]??''}" aria-label="${MEAS[m]} ${s}"></td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+  <label class="f" style="max-width:320px">الطول بيتقاس من<select data-from><option value="shoulder"${ch&&ch.from==='waist'?'':' selected'}>أعلى الكتف لآخر القطعة</option><option value="waist"${ch&&ch.from==='waist'?' selected':''}>الحزام لآخر القطعة</option></select></label>`}
+function readSection(d){const k=d.dataset.k,o={};
+ if(k==='sizes'){o.sample=$('[data-f=sample]',d).checked;o.charts={};
+  for(const box of $$('.sz',d)){if(!$('[data-on]',box).checked)continue;const cols=$$('[data-m]',box).filter(x=>x.checked).map(x=>x.dataset.m);
+   if(!cols.length)throw new Error(`اختار مقاس واحد على الأقل لـ ${CATS[box.dataset.cat]}، أو شيل علامة النوع`);
+   const rows=cols.map(m=>$$(`tr[data-row="${m}"] input`,box).map(i=>{const n=N(i.value);if(n==null)return null;if(!(n>=0&&n<=400))throw new Error(`رقم مش مظبوط في ${CATS[box.dataset.cat]} · ${MEAS[m]}`);return n}));
+   o.charts[box.dataset.cat]={cols,rows,from:$('[data-from]',box).value}}
+  return o}
+ $$('[data-f]',d).forEach(i=>{o[i.dataset.f]=i.type==='checkbox'?i.checked:i.value.trim()});
+ if(k==='contact'){o.whatsapp=o.whatsapp.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');
+  if(o.whatsapp&&!/^01\d{9}$/.test(o.whatsapp))throw new Error(TX_ERR.bad_whatsapp);
+  for(const s of ['instagram','tiktok','facebook'])if(o[s]&&!/^https:\/\//.test(o[s]))o[s]='https://'+o[s].replace(/^\/+/,'')}
+ return o}
+function bindText(d){const k=d.dataset.k,f=$('form',d),ok=$('.okmsg',d),err=$('.err',d),st=$('[data-st]',d);
+ const status=()=>{const val=TX[k]||{};let s='';
+  if(['about','exchange','shipping','privacy'].includes(k))s=hasBrackets(val.ar)||hasBrackets(val.en)?'فيها أقواس [ ] لسه ناقصة':'';
+  if(k==='announce')s=val.on?'ظاهر':'مخفي';if(k==='sizes')s=val.sample?'أرقام تجريبية':'';
+  if(k==='contact')s=val.whatsapp?'واتساب ظاهر':'من غير واتساب';st.textContent=s?' · '+s:''};status();
+ const warn=$('[data-warn]',d),check=()=>{if(warn)warn.textContent=$$('textarea',d).some(t=>hasBrackets(t.value))?'لسه فيه كلام بين [ ]: الصفحة هتفضل عليها علامة «قالب» لحد ما تشيله.':''};
+ check();f.oninput=()=>{ok.textContent='';check()};
+ $$('.sz',d).forEach(box=>{$('[data-on]',box).onchange=e=>{$('[data-body]',box).hidden=!e.target.checked};
+  $$('[data-m]',box).forEach(x=>x.onchange=()=>{$(`tr[data-row="${x.dataset.m}"]`,box).hidden=!x.checked})});
+ f.onsubmit=async e=>{e.preventDefault();err.textContent='';ok.textContent='';const btn=$('button.btn',f);
+  let val;try{val=readSection(d)}catch(x){err.textContent=x.message;return}
+  btn.disabled=true;
+  try{const {data,error}=await rpc('owner_save_content',{p_key:k,p_value:val});if(error)throw error;TX[k]=data;status();
+   if(k==='contact'){$('[data-f=whatsapp]',d).value=data.whatsapp||'';['instagram','tiktok','facebook'].forEach(s=>$(`[data-f=${s}]`,d).value=data[s]||'')}
+   ok.textContent='اتحفظ. هيظهر على الموقع خلال ثواني.'}
+  catch(x){err.textContent=txErr(x)}finally{btn.disabled=false}}}
+
+Object.assign(VIEWS,{home:ownerHome,stock:stockView,making:makingView,money:moneyView,more:moreView,payment:paymentView,texts:textsView,shipping:shippingView,codes:codesView,ordervaults:orderVaultsView,colors:colorsView});
