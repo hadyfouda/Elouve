@@ -728,7 +728,7 @@ async function openNewOrder(){
    Each block is saved on its own with owner_save_content, which checks it on the server. */
 const TX_ERR={bad_whatsapp:'رقم الواتساب لازم يكون 11 رقم ويبدأ بـ 01',bad_email:'الإيميل مش مظبوط',
  bad_instagram:'لينك إنستجرام لازم يبدأ بـ https://www.instagram.com/',bad_tiktok:'لينك تيك توك لازم يبدأ بـ https://www.tiktok.com/',
- bad_facebook:'لينك فيسبوك لازم يبدأ بـ https://www.facebook.com/',too_long:'الكلام أطول من المسموح',bad_chart:'جدول المقاسات فيه رقم مش مظبوط'};
+ bad_facebook:'لينك فيسبوك لازم يبدأ بـ https://www.facebook.com/',too_long:'الكلام أطول من المسموح',offer_too_long:'كل عرض لازم يكون أقل من 120 حرف',too_many_offers:'آخرهم 8 عروض',bad_chart:'جدول المقاسات فيه رقم مش مظبوط'};
 const txErr=e=>{const m=String((e&&e.message)||e||'');const k=Object.keys(TX_ERR).find(k=>m.startsWith(k));return k?TX_ERR[k]:opsErr(e)};
 const MEAS={Bust:'الصدر',Waist:'الوسط',Hip:'الأرداف',Shoulder:'الكتف',Sleeve:'الكم',Length:'الطول'};
 const SIZE_COLS=['XS','S','M','L','XL'];
@@ -759,6 +759,11 @@ async function textsView(){const el=loadingInto('نصوص الموقع');
  el.innerHTML=`<p class="small muted" style="margin-top:0">اللي هتكتبه هنا بيظهر على الموقع على طول بعد الحفظ، بالعربي للي فاتحة الموقع عربي وبالإنجليزي للي فاتحاه إنجليزي. لو سبت لغة فاضية، الموقع هيعرض اللغة التانية.</p>
  <div style="display:grid;gap:10px">
  ${sec('announce','الشريط اللي فوق الموقع',`<label class="row" style="gap:8px"><input type="checkbox" data-f="on" ${a.on?'checked':''} style="width:auto"> يظهر على الموقع</label>${two('announce','',  'الكلام',0,120)}`.replace(/data-f="_ar"/,'data-f="ar"').replace(/data-f="_en"/,'data-f="en"'))}
+ ${sec('offers','شريط العروض المتحرك (تحت الشريط اللي فوق)',`<label class="row" style="gap:8px"><input type="checkbox" data-f="on" ${v('offers').on?'checked':''} style="width:auto"> يظهر على الموقع</label>
+  <p class="small muted" style="margin:0">كل عرض في سطر لوحده (لحد 8 عروض). الشريط بيلف بيهم ورا بعض، وبيقف لما حد يحط الماوس عليه.</p>
+  <label class="f">العروض بالعربي<textarea rows="4" data-f="ar" maxlength="1200" dir="rtl">${esc(v('offers').ar||'')}</textarea></label>
+  <label class="f">العروض بالإنجليزي<textarea rows="4" data-f="en" maxlength="1200" dir="ltr">${esc(v('offers').en||'')}</textarea></label>
+  <label class="f" style="max-width:260px">السرعة<select data-f="speed">${[['slow','بطيء'],['normal','عادي'],['fast','سريع']].map(([k,l])=>`<option value="${k}"${(v('offers').speed||'normal')===k?' selected':''}>${l}</option>`).join('')}</select></label>`)}
  ${sec('hero','أول الصفحة الرئيسية (فوق الصورة الكبيرة)',two('hero','title','العنوان',0,120)+two('hero','text','الكلام تحت العنوان',3,400))}
  ${sec('story','جزء «عن Elouve» في الصفحة الرئيسية',two('story','title','العنوان',0,120)+two('story','text','الكلام',4,400))}
  ${page('about','صفحة «عن Elouve»','<p class="small muted" style="margin:0">أول فقرة بتظهر على الموقع بخط كبير في النص، وباقي الكلام تحتها في النص برضه، وفي آخر الصفحة علامة EL.</p>')}
@@ -800,7 +805,7 @@ function readSection(d){const k=d.dataset.k,o={};
 function bindText(d){const k=d.dataset.k,f=$('form',d),ok=$('.okmsg',d),err=$('.err',d),st=$('[data-st]',d);
  const status=()=>{const val=TX[k]||{};let s='';
   if(['about','exchange','shipping','privacy'].includes(k))s=hasBrackets(val.ar)||hasBrackets(val.en)?'فيها أقواس [ ] لسه ناقصة':'';
-  if(k==='announce')s=val.on?'ظاهر':'مخفي';if(k==='sizes')s=val.sample?'أرقام تجريبية':'';
+  if(k==='announce'||k==='offers')s=val.on?'ظاهر':'مخفي';if(k==='sizes')s=val.sample?'أرقام تجريبية':'';
   if(k==='contact')s=val.whatsapp?'واتساب ظاهر':'من غير واتساب';st.textContent=s?' · '+s:''};status();
  const warn=$('[data-warn]',d),check=()=>{if(warn)warn.textContent=$$('textarea',d).some(t=>hasBrackets(t.value))?'لسه فيه كلام بين [ ]: الصفحة هتفضل عليها علامة «قالب» لحد ما تشيله.':''};
  check();f.oninput=()=>{ok.textContent='';check()};

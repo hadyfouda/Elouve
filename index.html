@@ -75,6 +75,18 @@ button{cursor:pointer}
 
 /* Header */
 .announce{background:var(--ink);color:var(--on-ink);text-align:center;padding:9px 16px;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase}
+.offers{background:var(--mist);color:var(--ink);border-bottom:1px solid var(--line);overflow:hidden;direction:ltr;font-size:.76rem;letter-spacing:.08em}
+.offers-track{display:flex;width:max-content;animation:offers var(--dur,30s) linear infinite}
+.offers:hover .offers-track{animation-play-state:paused}
+.offers-g{display:flex;align-items:center;flex:0 0 auto}
+.offers-g span{white-space:nowrap;padding-block:8px}
+.offers-g i{font-style:normal;font-size:.6rem;opacity:.55;padding-inline:clamp(18px,3vw,34px)}
+@keyframes offers{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+:root[dir="rtl"] .offers{font-size:.84rem;letter-spacing:0}
+:root[dir="rtl"] .offers-track{animation-name:offers-rtl}
+:root[dir="rtl"] .offers-g{direction:rtl}
+@keyframes offers-rtl{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.offers-track{animation:none!important;width:auto}.offers-g[aria-hidden="true"]{display:none}.offers-g{flex:1;flex-wrap:wrap;justify-content:center;padding-inline:16px}.offers-g span[aria-hidden],.offers-g span[aria-hidden]+i,.offers-g i.last{display:none}.offers-g span{white-space:normal;text-align:center}}
 header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--line)}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:14px}
 .bar .left{display:flex;margin-inline-start:-10px}
@@ -395,6 +407,7 @@ input[type=tel],input[type=email]{direction:ltr}
   </defs>
 </svg>
 <div class="announce" id="announce">The Art of Timeless Elegance</div>
+<div class="offers" id="offers" hidden><div class="offers-track" id="offersTrack"></div></div>
 <header class="site">
   <div class="wrap">
     <div class="bar">
@@ -477,7 +490,7 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
-'Size guide':'دليل المقاسات','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
+'Size guide':'دليل المقاسات','Offers':'العروض','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
 'Measurements in cm.':'المقاسات بالسنتيمتر.','Sample figures: replace them with your real size chart before launch.':'أرقام تجريبية: استبدلها بجدول مقاساتكم الحقيقي قبل الإطلاق.',
 'Your selected size is highlighted.':'المقاس الذي اخترته مميّز في الجدول.',
 'around the fullest part of the chest.':'حول أعرض جزء من الصدر.','around the narrowest part of the waist.':'حول أضيق جزء من الوسط.','around the widest part of the hips.':'حول أعرض جزء من الأرداف.',
@@ -573,6 +586,7 @@ const SIZES=['XS','S','M','L','XL'];
    [square brackets] marks the page as a template on the site until it's replaced. */
 const CONTENT_DEFAULTS={
  announce:{on:true,en:'The Art of Timeless Elegance',ar:'فن الأناقة الخالدة'},
+ offers:{on:false,speed:'normal',en:'',ar:''},
  hero:{title_en:'Clothes that outlast the season',title_ar:'ملابس تعيش أطول من موسمها',
   text_en:'Considered shapes in linen, poplin and satin, in colours that work together year after year.',
   text_ar:'قصّات مدروسة من الكتان والبوبلين والساتان، بألوان تتناسق معًا سنة بعد سنة.'},
@@ -625,8 +639,28 @@ const waLink=()=>waNum()?'https://wa.me/'+waNum():'';
 const SOCIAL=[['instagram','Instagram'],['tiktok','TikTok'],['facebook','Facebook']];
 const safeUrl=u=>/^https:\/\/[^\s<>"']+$/.test(u||'')?u:'';
 // Announcement bar, footer line, social links and the WhatsApp button follow the saved texts.
+// Moving offers strip under the top bar. One offer per line in the admin; the line of offers is
+// repeated so the strip is always full, and two copies scroll in a seamless loop.
+let offersKey='';
+function paintOffers(){const box=$('#offers'),tr=$('#offersTrack');if(!box||!tr)return;
+ const o=CT.offers||{},items=L(o).split('\n').map(x=>x.trim()).filter(Boolean),on=!!(o.on&&items.length&&CONTENT_READY);
+ box.hidden=!on;if(!on){offersKey='';return}
+ const key=[AR_ON(),o.speed,innerWidth>700,...items].join('\u0001');if(key===offersKey)return;offersKey=key;
+ const one=items.map(x=>`<span>${esc(x)}</span><i aria-hidden="true">✦</i>`).join('');
+ tr.innerHTML=`<div class="offers-g">${one}</div>`;
+ const g=tr.firstChild,need=Math.max(innerWidth,320);let reps=1;
+ while(g.scrollWidth<need&&reps<12){g.insertAdjacentHTML('beforeend',one);reps++}
+ tr.insertAdjacentHTML('beforeend',`<div class="offers-g" aria-hidden="true">${g.innerHTML}</div>`);
+ $$('.offers-g',tr).forEach((x,i)=>{if(i||reps>1)$$('span',x).forEach((sp,j)=>{if(i||j>=items.length)sp.setAttribute('aria-hidden','true')})});
+ $$('i',g)[items.length-1].classList.add('last');
+ const pxs={slow:28,normal:45,fast:70}[o.speed]||45;
+ tr.style.setProperty('--dur',Math.max(8,g.scrollWidth/pxs).toFixed(1)+'s');
+ box.setAttribute('aria-label',t('Offers'))}
+addEventListener('resize',()=>{clearTimeout(paintOffers.t);paintOffers.t=setTimeout(paintOffers,200)});
+if(document.fonts)document.fonts.ready.then(()=>{offersKey='';paintOffers()});
 function paintChrome(){
  const an=$('#announce');if(an){const tx=L(CT.announce);an.hidden=!(CT.announce.on&&tx);an.textContent=tx;an.classList.toggle('wait',!CONTENT_READY)}
+ paintOffers();
  const fn=$('#footNote');if(fn)fn.textContent=L(CT.footer,'note');
  const so=$('#footSocial');if(so){const ls=[...(waLink()?[[waLink(),'WhatsApp']]:[]),...SOCIAL.map(([k,n])=>[safeUrl(CT.contact[k]),n]).filter(x=>x[0])];
   so.hidden=!ls.length;so.innerHTML=ls.map(([u,n])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}
