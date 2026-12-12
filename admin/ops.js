@@ -761,7 +761,7 @@ async function textsView(){const el=loadingInto('نصوص الموقع');
  ${sec('announce','الشريط اللي فوق الموقع',`<label class="row" style="gap:8px"><input type="checkbox" data-f="on" ${a.on?'checked':''} style="width:auto"> يظهر على الموقع</label>${two('announce','',  'الكلام',0,120)}`.replace(/data-f="_ar"/,'data-f="ar"').replace(/data-f="_en"/,'data-f="en"'))}
  ${sec('hero','أول الصفحة الرئيسية (فوق الصورة الكبيرة)',two('hero','title','العنوان',0,120)+two('hero','text','الكلام تحت العنوان',3,400))}
  ${sec('story','جزء «عن Elouve» في الصفحة الرئيسية',two('story','title','العنوان',0,120)+two('story','text','الكلام',4,400))}
- ${page('about','صفحة «عن Elouve»')}
+ ${page('about','صفحة «عن Elouve»','<p class="small muted" style="margin:0">أول فقرة بتظهر على الموقع بخط كبير في النص، وباقي الكلام تحتها في النص برضه، وفي آخر الصفحة علامة EL.</p>')}
  ${page('exchange','الاستبدال والاسترجاع')}
  ${page('shipping','الشحن والتوصيل','<p class="small muted" style="margin:0">جدول مصاريف الشحن بيتحط لوحده تحت الكلام ده، من صفحة «مصاريف الشحن».</p>')}
  ${page('privacy','سياسة الخصوصية')}

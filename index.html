@@ -205,6 +205,18 @@ details p{padding-top:9px;color:var(--muted);font-size:.92rem}
 .form .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .notice{background:var(--mist);padding:12px 14px;font-size:.88rem}
 .prose ul{margin:0;padding-inline-start:1.2em;display:grid;gap:6px}
+.about{max-width:620px;margin-inline:auto;text-align:center;padding-block:clamp(40px,7vw,88px) clamp(64px,9vw,120px);display:grid;justify-items:center}
+.about h1.caps{font-family:var(--body);font-size:.78rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+.about-lead{font-family:var(--display);font-size:clamp(1.9rem,6.4vw,2.7rem);line-height:1.2;margin:clamp(22px,4vw,34px) 0 0;text-wrap:balance}
+.about-rule{display:block;width:56px;height:1px;background:currentColor;opacity:.75;margin:clamp(26px,5vw,40px) 0}
+.about-body{display:grid;gap:22px;font-size:1.06rem;line-height:1.85;max-width:34em;text-wrap:pretty}
+.about-body p{margin:0}.about-body h2{font-size:1.5rem;margin-top:10px}.about-body ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.about-mono{display:flex;align-items:center;gap:22px;margin-top:clamp(48px,8vw,80px)}
+.about-mono i{display:block;width:72px;height:1px;background:currentColor;opacity:.75}
+.about-mono .el{font-family:"Libre Caslon Display",Georgia,serif;font-size:2.1rem;line-height:1;position:relative;width:1.05em;height:1.5em;direction:ltr}
+.about-mono .el>span{position:absolute;left:.36em;top:.42em}
+:root[lang="ar"] .about-lead{font-size:clamp(1.8rem,6vw,2.5rem);line-height:1.55}
+:root[lang="ar"] .about-body{font-family:var(--display);font-size:1.28rem;line-height:1.95}
 .contactp .soc a{margin-inline-end:4px}
 .announce.wait,.hero-panel.wait h1,.hero-panel.wait p{visibility:hidden}
 .fgrid .fsoc{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px}.fgrid .fsoc a{display:inline;padding:0}
@@ -603,7 +615,9 @@ function rich(x){return String(x||'').replace(/\r/g,'').split(/\n\s*\n/).map(b=>
  const flushP=()=>{if(para.length){out+=`<p>${para.map(esc).join('<br>')}</p>`;para=[]}};
  lines.forEach(l=>{const t_=l.trim();if(/^##\s+/.test(t_)){flushL();flushP();out+=`<h2>${esc(t_.replace(/^##\s+/,''))}</h2>`}
   else if(/^[-•]\s+/.test(t_)){flushP();list.push(t_.replace(/^[-•]\s+/,''))}else{flushL();para.push(t_)}});
- flushL();flushP();return out}).join('')}
+ flushL();flushP();return bidiFix(out)}).join('')}
+// In Arabic, a Latin word in brackets like (Elouve) can come out with its brackets flipped; keep it left-to-right.
+const bidiFix=h=>AR_ON()?h.replace(/\(([^()<>\u0600-\u06FF]*[A-Za-z][^()<>\u0600-\u06FF]*)\)/g,'<bdi dir="ltr">($1)</bdi>'):h;
 const draftBadge=()=>`<p><span class="draft">${t('Template, not your policy')}</span></p>`;
 const textPage=(title,k,extra='')=>{const x=L(CT[k]);return page(title,(isTemplate(x)?draftBadge():'')+rich(x)+extra)};
 const waNum=()=>{const n=(CT.contact.whatsapp||'').replace(/\D/g,'');return /^01\d{9}$/.test(n)?'20'+n.slice(1):''};
@@ -731,7 +745,15 @@ function bindTrack(){const f=$('#trForm');if(!f)return;
  loadOrders().slice(0,6).forEach(o=>{if(!o.phone)return;rpc('track_order',{p_order_no:o.no,p_phone:o.phone}).then(r=>{if(!r)return;
   const card=document.querySelector(`#myOrders .ordcard[data-no="${CSS.escape(o.no)}"]`);if(card)card.outerHTML=orderCard(fromServer(r))}).catch(()=>{})})}
 const page=(h,body)=>`<div class="wrap"><div class="page-head"><h1>${h}</h1></div><div class="prose">${body}</div></div>`;
-const about=()=>textPage(esc(t('About Elouve')),'about');
+// About page: laid out like the brand card. The first paragraph becomes a large opening line,
+// the rest sits centred below a short rule, and the EL monogram closes the page.
+const about=()=>{const x=L(CT.about),blocks=String(x||'').replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
+ const lead=blocks.length>1&&!/^(##|[-•])\s/.test(blocks[0])?blocks.shift():null;
+ return `<div class="wrap"><article class="about">
+  <h1 class="caps">${esc(t('About Elouve'))}</h1>${isTemplate(x)?draftBadge():''}
+  ${lead?`<p class="about-lead">${bidiFix(esc(lead).replace(/\n/g,'<br>'))}</p><i class="about-rule" aria-hidden="true"></i>`:''}
+  <div class="about-body">${rich(blocks.join('\n\n'))}</div>
+  <div class="about-mono" aria-hidden="true"><i></i><span class="el">E<span>L</span></span><i></i></div></article></div>`};
 const exchange=()=>textPage(esc(t('Exchange & Refund')),'exchange');
 const shipTable=()=>`<div id="shipTable">${ZONES?shipRows():`<p class="small">…</p>`}</div>`;
 const shipRows=()=>`<div class="tablewrap"><table class="shiptab"><thead><tr><th>${t('Area')}</th><th>${t('Fee')}</th><th>${t('Days')}</th></tr></thead><tbody>${ZONES.map(z=>`<tr><td>${esc(AR_ON()?z.name_ar:z.name_en)}<div class="small">${z.governorates.map(g=>AR_ON()?GOV_AR[GOV.indexOf(g)]||g:g).join(AR_ON()?'، ':', ')}</div></td><td class="tnum">${money(z.fee)}</td><td class="tnum">${esc(z.days||'')}</td></tr>`).join('')}</tbody></table></div>${FREE_OVER?`<p>${t('Free delivery on orders of')} ${money(FREE_OVER)} ${t('or more')}.</p>`:''}`;
