@@ -185,6 +185,20 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .gdots{display:flex;justify-content:center;gap:8px;padding:14px 0 2px;direction:ltr}
 .gdots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:var(--ink);opacity:.22;cursor:pointer;transition:opacity .2s,transform .2s}
 .gdots button.on{opacity:.85;transform:scale(1.15)}
+.gtrack img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:300;background:var(--paper);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;direction:ltr;font-size:14px;letter-spacing:.08em;color:var(--muted)}
+.lb-x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
+.lb-x svg{width:22px;height:22px}
+.lb-track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;direction:ltr;overscroll-behavior:contain}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-track.lock{overflow:hidden}
+.lb-s{flex:0 0 100%;width:100%;height:100%;overflow:hidden;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:0 0 12px}
+.lb-s img{width:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+.lb-s.z{display:block;overflow:auto;padding:0;-webkit-overflow-scrolling:touch}
+.lb-s.z img{max-width:none;max-height:none;margin:auto;cursor:zoom-out}
+.lb .gnav{top:calc(50% - 21px)}
+.lb-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 0 14px}
 .info{position:sticky;top:190px;align-self:start;display:grid;gap:22px}
 .info h1{font-size:clamp(2.1rem,3.8vw,3.4rem)}
 .info .price{font-size:1.1rem}
@@ -471,7 +485,7 @@ const AR={
 'Trousers':'بناطيل','Dresses':'فساتين','Tops':'بلوزات','Skirts':'جيبات','Outerwear':'جواكت','Sets':'أطقم','Accessories':'إكسسوارات',
 'Sand':'رملي','Ink':'أسود','Chalk':'أوف وايت','Olive':'زيتي','Taupe':'بني رمادي','Clay':'طوبي',
 'Colour':'اللون','Size':'المقاس','Decrease quantity':'تقليل الكمية','Increase quantity':'زيادة الكمية','Add to bag':'أضف إلى الحقيبة','Buy it now':'اشترِ الآن','Fabric & care':'الخامة والعناية','Delivery':'التوصيل','Sample':'مثال',
-'Delivered across Egypt. Add your real timing and fees here.':'التوصيل لكل محافظات مصر. أضف هنا المدة والمصاريف الحقيقية.','Exchange':'الاستبدال','See the <a href="#exchange">exchange policy</a>.':'راجع <a href="#exchange">سياسة الاستبدال</a>.','Wear it with':'أكمل الإطلالة','Previous photo':'الصورة السابقة','Next photo':'الصورة التالية','Photo':'صورة',
+'Delivered across Egypt. Add your real timing and fees here.':'التوصيل لكل محافظات مصر. أضف هنا المدة والمصاريف الحقيقية.','Exchange':'الاستبدال','See the <a href="#exchange">exchange policy</a>.':'راجع <a href="#exchange">سياسة الاستبدال</a>.','Wear it with':'أكمل الإطلالة','Previous photo':'الصورة السابقة','Tap the photo to zoom in':'اضغط على الصورة لتكبيرها','Next photo':'الصورة التالية','Photo':'صورة',
 'The Wide Trouser':'البنطلون الواسع','High at the waist and straight through the leg, with a pressed crease that holds its line all day.':'خصر عالٍ ورجل مستقيمة، بكسرة مكوية تحافظ على شكلها طوال اليوم.','Mid-weight linen. Cool wash, dry flat, warm iron.':'كتان متوسط الوزن. غسيل بارد، تجفيف مفرود، كي على حرارة دافئة.',
 'The Column Dress':'الفستان المستقيم','A long, narrow dress with a square neckline and a seam at the waist. It needs very little else.':'فستان طويل وضيق بفتحة رقبة مربعة وخياطة عند الخصر. لا يحتاج إلى إضافات تقريبًا.','Heavy cotton poplin. Cool wash, line dry.':'بوبلين قطن ثقيل. غسيل بارد، تجفيف على حبل.',
 'The Long Shirt':'القميص الطويل','A generous collared shirt, long enough to wear open as a layer or tucked into a high waist.':'قميص واسع بياقة، طويل بما يكفي ليُلبس مفتوحًا كطبقة أو داخل خصر عالٍ.','Crisp cotton poplin. Cool wash, iron while damp.':'بوبلين قطن متماسك. غسيل بارد، كي وهو رطب.',
@@ -742,7 +756,8 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
   const cur=()=>Math.round(tr.scrollLeft/(tr.clientWidth||1)),go=i=>tr.scrollTo({left:Math.max(0,Math.min(n-1,i))*tr.clientWidth,behavior:'smooth'});
   const upd=()=>{const i=cur();dots.forEach((d,k)=>d.classList.toggle('on',k===i));if(pv)pv.disabled=i<=0;if(nx)nx.disabled=i>=n-1};
   let raf=0;tr.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(upd)},{passive:true});
-  if(pv)pv.onclick=()=>go(cur()-1);if(nx)nx.onclick=()=>go(cur()+1);dots.forEach((d,k)=>d.onclick=()=>go(k));upd()};
+  if(pv)pv.onclick=()=>go(cur()-1);if(nx)nx.onclick=()=>go(cur()+1);dots.forEach((d,k)=>d.onclick=()=>go(k));
+  const L=[...tr.children];L.forEach((im,k)=>im.onclick=()=>openLB(L.map(x=>x.currentSrc||x.src),k,im.alt));upd()};
  app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery" id="gallery">${gallery(st.c)}</div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
@@ -962,6 +977,33 @@ overlays.addEventListener('click',e=>{const tg=e.target.closest('[data-close],[d
  if(tg.hasAttribute('data-close'))return closeOverlays();
  const d=tg.dataset;if(d.inc)bag[+d.inc].q=Math.min(9,bag[+d.inc].q+1);if(d.dec){const l=bag[+d.dec];l.q--;if(l.q<1)bag.splice(+d.dec,1)}if(d.rm)bag.splice(+d.rm,1);save();overlays.innerHTML=bagHTML();
 });
+/* photo viewer: one photo at a time, swipe or arrows, tap to zoom */
+function openLB(srcs,start,alt){
+ closeLB();const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${d}"/></svg>`,n=srcs.length;
+ const lb=document.createElement('div');lb.className='lb';lb.id='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label',alt||'');
+ lb.innerHTML=`<div class="lb-bar"><span class="lb-n"></span><button type="button" class="lb-x" aria-label="${t('Close')}">${ic('M6 6l12 12M18 6L6 18')}</button></div>
+  <div class="lb-track">${srcs.map((u,i)=>`<div class="lb-s"><img src="${esc(u)}" alt="${esc(alt||'')}${i?' ('+(i+1)+')':''}" draggable="false"></div>`).join('')}</div>
+  ${n>1?`<button type="button" class="gnav prev" aria-label="${t('Previous photo')}">${ic('M15 5l-7 7 7 7')}</button><button type="button" class="gnav next" aria-label="${t('Next photo')}">${ic('M9 5l7 7-7 7')}</button>`:''}
+  <p class="lb-hint">${t('Tap the photo to zoom in')}</p>`;
+ document.body.appendChild(lb);document.documentElement.style.overflow='hidden';
+ const tr=$('.lb-track',lb),num=$('.lb-n',lb),pv=$('.prev',lb),nx=$('.next',lb);
+ const cur=()=>Math.round(tr.scrollLeft/(tr.clientWidth||1));
+ const unzoom=()=>{$$('.lb-s.z',lb).forEach(s=>{s.classList.remove('z');$('img',s).style.width=''});tr.classList.remove('lock')};
+ const go=i=>{unzoom();tr.scrollTo({left:Math.max(0,Math.min(n-1,i))*tr.clientWidth,behavior:'smooth'})};
+ const upd=()=>{const i=cur();num.textContent=n>1?`${i+1} / ${n}`:'';if(pv)pv.disabled=i<=0;if(nx)nx.disabled=i>=n-1};
+ tr.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+ if(pv)pv.onclick=()=>go(cur()-1);if(nx)nx.onclick=()=>go(cur()+1);
+ $$('.lb-s img',lb).forEach(im=>im.onclick=e=>{const sl=im.parentNode;
+  if(sl.classList.contains('z')){unzoom();return}
+  const r=im.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,w=Math.max(r.width*2.4,sl.clientWidth*1.6);
+  sl.classList.add('z');tr.classList.add('lock');im.style.width=w+'px';
+  const h=w*im.naturalHeight/(im.naturalWidth||1);sl.scrollLeft=fx*w-sl.clientWidth/2;sl.scrollTop=fy*h-sl.clientHeight/2});
+ $('.lb-x',lb).onclick=closeLB;
+ tr.scrollLeft=start*tr.clientWidth;upd();$('.lb-x',lb).focus({preventScroll:true});
+}
+function closeLB(){const lb=$('#lb');if(!lb)return;lb.remove();document.documentElement.style.overflow=''}
+window.addEventListener('hashchange',closeLB);
+document.addEventListener('keydown',e=>{const lb=$('#lb');if(lb){if(e.key==='Escape'){closeLB();return}if(e.key==='ArrowRight')$('.next',lb)?.click();if(e.key==='ArrowLeft')$('.prev',lb)?.click()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDD();if(overlays.innerHTML)closeOverlays()}});
 $('#cartBtn').onclick=openBag;
 $('#menuBtn').onclick=()=>{lastFocus=$('#menuBtn');overlays.innerHTML=`<nav class="mobile-nav" aria-label="${t('Menu')}"><button class="icon-btn" data-close aria-label="${t('Close menu')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><a href="#">${t('Home')}</a><a href="#shop">${t('Shop')}</a><div class="msub"><a href="#pre-order">${t('Pre-order')}</a><a href="#summer-collection">${t('Summer Collection')}</a><a href="#winter-collection">${t('Winter Collection')}</a><a href="#on-sale">${t('On Sale')}</a><a href="#new-arrivals">${t('New Arrivals')}</a></div><a href="#about">${t('About Elouve')}</a><a href="#contact">${t('Contact')}</a><div class="mrow"><button class="mtoggle" data-tog="m-policies" aria-expanded="false" aria-controls="m-policies">${t('Policies')} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="msub" id="m-policies" hidden><a href="#exchange">${t('Exchange & Refund')}</a><a href="#shipping">${t('Shipping & Delivery')}</a><a href="#privacy">${t('Privacy Policy')}</a></div></nav>`};
