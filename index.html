@@ -176,6 +176,7 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .pdp{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);padding-block:clamp(16px,3vw,36px) clamp(56px,8vw,112px)}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
 .gallery img{aspect-ratio:4/5;object-fit:cover;background:var(--mist)}
+.gallery img:only-child{grid-column:1/-1}
 .info{position:sticky;top:190px;align-self:start;display:grid;gap:22px}
 .info h1{font-size:clamp(2.1rem,3.8vw,3.4rem)}
 .info .price{font-size:1.1rem}
@@ -490,7 +491,7 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
-'Size guide':'دليل المقاسات','Offers':'العروض','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
+'Size guide':'دليل المقاسات','Offers':'العروض','Price coming soon':'السعر قريبًا','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
 'Measurements in cm.':'المقاسات بالسنتيمتر.','Sample figures: replace them with your real size chart before launch.':'أرقام تجريبية: استبدلها بجدول مقاساتكم الحقيقي قبل الإطلاق.',
 'Your selected size is highlighted.':'المقاس الذي اخترته مميّز في الجدول.',
 'around the fullest part of the chest.':'حول أعرض جزء من الصدر.','around the narrowest part of the waist.':'حول أضيق جزء من الوسط.','around the widest part of the hips.':'حول أعرض جزء من الأرداف.',
@@ -606,13 +607,8 @@ const CONTENT_DEFAULTS={
   en:'## What we collect\n[Name, phone number, address and order details needed to deliver an order.]\n\n## How we use it\n[To prepare, deliver and support orders, and to send updates if the customer agrees.]\n\n## Who we share it with\n[Delivery partners and payment providers only.]\n\n## Your choices\n[How to ask for a copy of your data, or to have it deleted.]',
   ar:'## البيانات التي نجمعها\n[الاسم ورقم الموبايل والعنوان وتفاصيل الطلب اللازمة للتوصيل.]\n\n## كيف نستخدمها\n[لتجهيز الطلبات وتوصيلها ومتابعتها، ولإرسال التحديثات إذا وافق العميل.]\n\n## مع من نشاركها\n[شركاء التوصيل وبوابات الدفع فقط.]\n\n## اختياراتك\n[كيف تطلب نسخة من بياناتك، أو حذفها.]'},
  contact:{whatsapp:'',email:'',instagram:'',tiktok:'',facebook:'',hours_en:'',hours_ar:''},
- sizes:{sample:true,charts:{
-  Trousers:{cols:['Waist','Hip','Length'],rows:[[62,66,70,76,82],[88,92,96,102,108],[104,105,106,107,108]],from:'waist'},
-  Skirts:{cols:['Waist','Hip','Length'],rows:[[62,66,70,76,82],[88,92,96,102,108],[92,93,94,95,96]],from:'waist'},
-  Dresses:{cols:['Bust','Waist','Hip','Length'],rows:[[80,84,88,94,100],[62,66,70,76,82],[88,92,96,102,108],[135,136,137,138,139]],from:'shoulder'},
-  Tops:{cols:['Bust','Shoulder','Length'],rows:[[80,84,88,94,100],[37,38,39,40.5,42],[64,65,66,67,68]],from:'shoulder'},
-  Outerwear:{cols:['Bust','Shoulder','Sleeve','Length'],rows:[[80,84,88,94,100],[37,38,39,40.5,42],[59,60,61,62,63],[72,73,74,75,76]],from:'shoulder'}}},
- footer:{note_en:'Preview build: products, prices, images and policies are samples.',note_ar:'نسخة تجريبية: المنتجات والأسعار والصور والسياسات أمثلة.'}
+ sizes:{sample:false,charts:{}},
+ footer:{note_en:'',note_ar:''}
 };
 // What the site shows now: the defaults, overwritten block by block by what the owner saved.
 let CT=JSON.parse(JSON.stringify(CONTENT_DEFAULTS)),CONTENT_READY=false;
@@ -665,12 +661,7 @@ function paintChrome(){
  const so=$('#footSocial');if(so){const ls=[...(waLink()?[[waLink(),'WhatsApp']]:[]),...SOCIAL.map(([k,n])=>[safeUrl(CT.contact[k]),n]).filter(x=>x[0])];
   so.hidden=!ls.length;so.innerHTML=ls.map(([u,n])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}
  const wa=$('#waFloat');if(wa){wa.hidden=!waLink()||location.hash==='#checkout';if(waLink())wa.href=waLink()}}
-const REVIEWS=[
- {id:'wide-trouser',r:5,text:'The fit is exactly as described, and the linen got softer after the first wash.'},
- {id:'column-dress',r:5,text:'I wore it to a wedding, then to work the week after. It suits both.'},
- {id:'soft-blazer',r:4,text:'Beautiful cut. I ordered my usual size and the sleeves are a little long.'},
- {id:'shell-top',r:5,text:'Simple, well made and easy to style. I ended up ordering it in two colours.'}
-];
+const REVIEWS=[];
 const loadRev=()=>{try{const v=JSON.parse(localStorage.getItem('elouve-reviews')||'[]');return Array.isArray(v)?v.filter(x=>by(x.id)&&x.r>=1&&x.r<=5):[]}catch(e){return[]}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const app=$('#app'), overlays=$('#overlays');
@@ -693,22 +684,23 @@ const loadOrders=()=>{try{return JSON.parse(localStorage.getItem('elouve-orders'
 const qty=()=>bag.reduce((a,l)=>a+l.q,0), subtotal=()=>bag.reduce((a,l)=>a+by(l.id).price*l.q,0);
 function updateCount(){const c=$('#cartCount'),n=qty();c.textContent=n;c.hidden=!n;$('#cartBtn').setAttribute('aria-label',AR_ON()?`فتح الحقيبة، ${n} قطعة`:`Open bag, ${n} item${n===1?'':'s'}`)}
 function toast(m){const e=$('#toast');e.textContent=t(m);e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
-const price=p=>`<div class="price">${p.was?`<s aria-label="${AR_ON()?'السعر قبل الخصم':'Was'} ${money(p.was)}">${money(p.was)}</s>`:''}<span>${money(p.price)}</span></div>`;
+const priceTBC=p=>!(p.price>0);
+const price=p=>priceTBC(p)?`<div class="price"><span class="small">${t('Price coming soon')}</span></div>`:`<div class="price">${p.was?`<s aria-label="${AR_ON()?'السعر قبل الخصم':'Was'} ${money(p.was)}">${money(p.was)}</s>`:''}<span>${money(p.price)}</span></div>`;
 const etaText=p=>AR_ON()?`يصل ${t(p.eta)}`:`Arrives ${p.eta}`;
 // Touch screens never show the hover fabric swatch, so they don't download it.
 const CAN_HOVER=matchMedia('(hover:hover)');
 function card(p,dup){return `<a class="card"${dup?' tabindex="-1"':''} href="#${p.id}"><span class="pic">${p.pre?`<span class="badge pre">${t('Pre-order')}</span>`:p.soldOut?`<span class="badge out">${t('Sold out')}</span>`:p.was?`<span class="badge">${t('Sale')}</span>`:p.isNew?`<span class="badge">${t('New')}</span>`:''}${CAN_HOVER.matches&&pimgs(p,p.colors[0]).length>1?`<img class="alt" loading="lazy" src="${psrc(pimgs(p,p.colors[0])[1].thumb)}" alt="">`:''}<img loading="lazy" style="z-index:0" src="${img(p,p.colors[0],true)}" alt="${esc(inColour(p,p.colors[0]))}"></span><h3>${esc(t(p.name))}</h3>${price(p)}${p.pre?`<span class="eta">${etaText(p)}</span>`:''}<span class="dots">${p.colors.map(c=>`<span class="dot" style="background:${COLORS[c][1]}" title="${cn(c)}"></span>`).join('')}</span></a>`}
-function pcard(p){return `<a class="pc" role="listitem" href="#${p.id}"><span class="idx">${t(p.cat)}</span><img loading="lazy" src="${img(p,p.colors[0],true)}" alt="${esc(inColour(p,p.colors[0]))}"><span class="nm">${esc(t(p.name))}</span><span class="pr">${money(p.price)}</span></a>`}
+function pcard(p){return `<a class="pc" role="listitem" href="#${p.id}"><span class="idx">${t(p.cat)}</span><img loading="lazy" src="${img(p,p.colors[0],true)}" alt="${esc(inColour(p,p.colors[0]))}"><span class="nm">${esc(t(p.name))}</span><span class="pr">${priceTBC(p)?t('Price coming soon'):money(p.price)}</span></a>`}
 
 /* Views */
 function home(){const newItems=P.filter(p=>p.isNew&&!p.soldOut);
 return `<div class="wrap"><div class="hero"><img class="hero-img" src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero.webp 1500w" sizes="(max-width:860px) 100vw, min(75vw,1140px)" fetchpriority="high" alt="${t('Folds of sand-coloured cloth')}"><div class="hero-panel on-ink${CONTENT_READY?'':' wait'}"><h1>${esc(L(CT.hero,'title'))}</h1><p>${esc(L(CT.hero,'text'))}</p><a class="btn light" href="#shop">${t('Shop the collection')}</a></div></div></div>
-<section class="block wrap"><div class="head"><div><h2>${t('Pre-order')}</h2><p class="sub">${t('Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.')}</p></div><a class="textlink" href="#pre-order">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Pre-order')}" tabindex="0">${P.filter(p=>p.pre).map(p=>card(p)).join('')}</div></section>
-<section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>
-<section class="block wrap"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="fan" role="list" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).slice(0,3).map(pcard).join('')}</div></section>
-<section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>
+${P.some(p=>p.pre)?`<section class="block wrap"><div class="head"><div><h2>${t('Pre-order')}</h2><p class="sub">${t('Pieces arriving soon. Reserve your size and we\'ll message you the moment it\'s in.')}</p></div><a class="textlink" href="#pre-order">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Pre-order')}" tabindex="0">${P.filter(p=>p.pre).map(p=>card(p)).join('')}</div></section>`:''}
+${newItems.length?`<section class="block wrap"><div class="head"><h2>${t('New Arrivals')}</h2><a class="textlink" href="#new-arrivals">${t('View all')}</a></div><div class="marquee" role="region" aria-label="${t('New Arrivals')}"><div class="marquee-track"><div class="marquee-group">${newItems.map(p=>card(p)).join('')}</div><div class="marquee-group" aria-hidden="true">${newItems.map(p=>card(p,true)).join('')}</div></div></div></section>`:''}
+${P.some(p=>p.best&&!p.soldOut)?`<section class="block wrap"><div class="head"><h2>${t('Best Sellers')}</h2><a class="textlink" href="#shop">${t('Shop all')}</a></div><div class="fan" role="list" aria-label="${t('Best Sellers')}">${P.filter(p=>p.best&&!p.soldOut).slice(0,3).map(pcard).join('')}</div></section>`:''}
+${P.some(p=>p.was&&!p.soldOut)?`<section class="block wrap"><div class="head"><h2>${t('On Sale')}</h2><a class="textlink" href="#on-sale">${t('View all')}</a></div><div class="row" role="region" aria-label="${t('Products on sale')}" tabindex="0">${P.filter(p=>p.was&&!p.soldOut).map(p=>card(p)).join('')}</div></section>`:''}
 <section class="block wrap story"><div class="text"><span class="caps">${t('About Elouve')}</span><h2>${esc(L(CT.story,'title'))}</h2><p>${esc(L(CT.story,'text'))}</p><a class="btn ghost" href="#about">${t('Read our story')}</a></div></section>
-${reviewsHTML()}`}
+`}
 const starTxt=r=>'★'.repeat(r)+'☆'.repeat(5-r);
 const starLabel=r=>AR_ON()?`${r} من 5`:`${r} out of 5`;
 function rcard(x,mine){const p=by(x.id);if(!p)return '';return `<article class="rcard${mine?' mine':''}"><div class="stars" role="img" aria-label="${starLabel(x.r)}">${starTxt(x.r)}</div><blockquote></blockquote><div class="meta">${mine?`<span>${esc(x.name)}</span>`:''}<a href="#${p.id}">${esc(t(p.name))}</a><span class="draft">${mine?t('Your review, visible only on this device'):t('Sample review')}</span></div></article>`}
@@ -724,7 +716,7 @@ const COLL={shop:{t:'The collection'},'summer-collection':{t:'Summer Collection'
 let curR='shop',lastShopR=null,keepF=false;
 function closeDD(){$$('#mainNav .dd').forEach(d=>d.hidden=true);$$('#mainNav [data-tog]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 function shop(){
-return `<div class="wrap"><div class="page-head"><h1>${F.q?(AR_ON()?`نتائج البحث عن “${esc(F.q)}”`:`Results for “${esc(F.q)}”`):t(COLL[curR].t)}</h1><p>${t('Sample products and prices, ready to swap for your real catalogue.')}</p></div>
+return `<div class="wrap"><div class="page-head"><h1>${F.q?(AR_ON()?`نتائج البحث عن “${esc(F.q)}”`:`Results for “${esc(F.q)}”`):t(COLL[curR].t)}</h1></div>
 <div class="filters"><span class="small tnum" id="resultCount"></span><div class="end"><label class="small" for="sort">${t('Sort')} <select id="sort"><option value="featured">${t('Featured')}</option><option value="low">${t('Price, low to high')}</option><option value="high">${t('Price, high to low')}</option><option value="az">${t('A to Z')}</option></select></label></div></div>
 <div id="results" style="padding-bottom:clamp(56px,8vw,112px)"></div></div>`}
 function renderResults(){const q=F.q.toLowerCase();
@@ -934,7 +926,7 @@ function openReview(){lastFocus=document.activeElement;const opts=P.filter(p=>!p
 }
 function openPre(p,c,s){lastFocus=document.activeElement;
  overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('Pre-order')}"><header><h2>${t('Pre-order')}</h2><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
- <div class="sumline"><img src="${img(p,c,true)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(c)} / ${s}${p.pre?' · '+etaText(p):''}</div></div><span class="tnum">${money(p.price)}</span></div>
+ <div class="sumline"><img src="${img(p,c,true)}" alt=""><div>${esc(t(p.name))}<div class="small">${cn(c)} / ${s}${p.pre?' · '+etaText(p):''}</div></div><span class="tnum">${priceTBC(p)?t('Price coming soon'):money(p.price)}</span></div>
  <div id="preBody"><form class="form" id="preForm"><p class="lede">${t('We\'ll message you on WhatsApp as soon as this piece is available, so you can order it.')}</p>
  <div class="field"><label for="pn">${t('Name')}</label><input id="pn" required autocomplete="name"></div>
  <div class="field"><label for="pp">${t('WhatsApp number')}</label><input id="pp" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel" placeholder="01xxxxxxxxx"></div>

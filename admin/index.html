@@ -159,6 +159,7 @@ function errMsg(e){const m=String((e&&e.message)||e||'');
  if(/rate limit|too many/i.test(m))return 'محاولات كتير. استنى شوية وجرب تاني';
  if(/not_allowed|permission denied|row-level security/i.test(m))return 'مش مسموحلك تعمل ده';
  if(/last_owner/.test(m))return 'لازم يفضل مالك واحد على الأقل';
+ if(/products_price_or_preorder/.test(m))return 'حط سعر للمنتج الأول قبل ما تشيل الطلب المسبق';
  if(/bad_email/.test(m))return 'الإيميل مش مظبوط';
  if(/duplicate key/.test(m))return 'الكود ده موجود بالفعل';
  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'مفيش اتصال. اتأكد من الإنترنت';
