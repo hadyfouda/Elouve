@@ -174,10 +174,17 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 
 /* Product */
 .pdp{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);padding-block:clamp(16px,3vw,36px) clamp(56px,8vw,112px)}
-.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
-.gallery img{aspect-ratio:4/5;object-fit:cover;background:var(--mist)}
-.gallery img:only-child{grid-column:1/-1}
-.gallery img:first-child:nth-last-child(2n+3){grid-column:1/-1}
+.gallery{position:relative;align-self:start;min-width:0}
+.gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;direction:ltr;border-radius:var(--r);overscroll-behavior-x:contain}
+.gtrack::-webkit-scrollbar{display:none}
+.gtrack img{flex:0 0 100%;width:100%;scroll-snap-align:start;aspect-ratio:4/5;object-fit:cover;background:var(--mist)}
+.gnav{position:absolute;top:calc(50% - 32px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(250,248,245,.88);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.12);transition:opacity .2s}
+.gnav svg{width:18px;height:18px}
+.gnav.prev{left:12px}.gnav.next{right:12px}
+.gnav:disabled{opacity:0;pointer-events:none}
+.gdots{display:flex;justify-content:center;gap:8px;padding:14px 0 2px;direction:ltr}
+.gdots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:var(--ink);opacity:.22;cursor:pointer;transition:opacity .2s,transform .2s}
+.gdots button.on{opacity:.85;transform:scale(1.15)}
 .info{position:sticky;top:190px;align-self:start;display:grid;gap:22px}
 .info h1{font-size:clamp(2.1rem,3.8vw,3.4rem)}
 .info .price{font-size:1.1rem}
@@ -339,7 +346,7 @@ footer.site{background:var(--ink);color:var(--on-ink);padding-block:clamp(44px,6
 /* Soft corners */
 .btn,.stepper,.size span,.field input,.field select,.field textarea,.pay label,.notice,.toast{border-radius:var(--r-ctl)}
 .chip,.badge,.draft{border-radius:var(--r-pill)}
-.hero-img,.hero-panel,.card .pic,.story img,.gallery img,.sum,.dd,.cat{border-radius:var(--r);overflow:hidden}
+.hero-img,.hero-panel,.card .pic,.story img,.sum,.dd,.cat{border-radius:var(--r);overflow:hidden}
 .sumline img,.cartline img{border-radius:8px}
 .cat span{border-start-end-radius:var(--r-ctl)}
 .drawer{border-start-start-radius:var(--r);border-end-start-radius:var(--r)}
@@ -464,7 +471,7 @@ const AR={
 'Trousers':'بناطيل','Dresses':'فساتين','Tops':'بلوزات','Skirts':'جيبات','Outerwear':'جواكت','Sets':'أطقم','Accessories':'إكسسوارات',
 'Sand':'رملي','Ink':'أسود','Chalk':'أوف وايت','Olive':'زيتي','Taupe':'بني رمادي','Clay':'طوبي',
 'Colour':'اللون','Size':'المقاس','Decrease quantity':'تقليل الكمية','Increase quantity':'زيادة الكمية','Add to bag':'أضف إلى الحقيبة','Buy it now':'اشترِ الآن','Fabric & care':'الخامة والعناية','Delivery':'التوصيل','Sample':'مثال',
-'Delivered across Egypt. Add your real timing and fees here.':'التوصيل لكل محافظات مصر. أضف هنا المدة والمصاريف الحقيقية.','Exchange':'الاستبدال','See the <a href="#exchange">exchange policy</a>.':'راجع <a href="#exchange">سياسة الاستبدال</a>.','Wear it with':'أكمل الإطلالة',
+'Delivered across Egypt. Add your real timing and fees here.':'التوصيل لكل محافظات مصر. أضف هنا المدة والمصاريف الحقيقية.','Exchange':'الاستبدال','See the <a href="#exchange">exchange policy</a>.':'راجع <a href="#exchange">سياسة الاستبدال</a>.','Wear it with':'أكمل الإطلالة','Previous photo':'الصورة السابقة','Next photo':'الصورة التالية','Photo':'صورة',
 'The Wide Trouser':'البنطلون الواسع','High at the waist and straight through the leg, with a pressed crease that holds its line all day.':'خصر عالٍ ورجل مستقيمة، بكسرة مكوية تحافظ على شكلها طوال اليوم.','Mid-weight linen. Cool wash, dry flat, warm iron.':'كتان متوسط الوزن. غسيل بارد، تجفيف مفرود، كي على حرارة دافئة.',
 'The Column Dress':'الفستان المستقيم','A long, narrow dress with a square neckline and a seam at the waist. It needs very little else.':'فستان طويل وضيق بفتحة رقبة مربعة وخياطة عند الخصر. لا يحتاج إلى إضافات تقريبًا.','Heavy cotton poplin. Cool wash, line dry.':'بوبلين قطن ثقيل. غسيل بارد، تجفيف على حبل.',
 'The Long Shirt':'القميص الطويل','A generous collared shirt, long enough to wear open as a layer or tucked into a high waist.':'قميص واسع بياقة، طويل بما يكفي ليُلبس مفتوحًا كطبقة أو داخل خصر عالٍ.','Crisp cotton poplin. Cool wash, iron while damp.':'بوبلين قطن متماسك. غسيل بارد، كي وهو رطب.',
@@ -728,7 +735,14 @@ function renderResults(){const q=F.q.toLowerCase();
  const c=$('#clearF');if(c)c.onclick=()=>{Object.assign(F,{cat:'All',color:'All',sale:false,q:''});route()};
 }
 function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(s)||((p.oos||{})[c]||[]).includes(s));const SZ=p.sizes||SIZES;const st={c:p.colors[0],s:SZ.find(s=>!outIn(p.colors[0],s))||SZ[0],q:1};const isOut=s=>outIn(st.c,s);
- const gallery=c=>{const a=pimgs(p,c);return (a.length?a:[{src:'',thumb:''}]).map((x,i)=>`<img${i?' loading="lazy"':' id="pdpMain" fetchpriority="high"'} src="${x.src?psrc(x.src):img(p,c)}" alt="${esc(inColour(p,c))}${i?' ('+(i+1)+')':''}">`).join('')};
+ const gallery=c=>{const a=pimgs(p,c),L=a.length?a:[{src:'',thumb:''}],ar=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${d}"/></svg>`;
+  return `<div class="gtrack">${L.map((x,i)=>`<img${i?' loading="lazy"':' id="pdpMain" fetchpriority="high"'} src="${x.src?psrc(x.src):img(p,c)}" alt="${esc(inColour(p,c))}${i?' ('+(i+1)+')':''}">`).join('')}</div>`+
+  (L.length>1?`<button type="button" class="gnav prev" aria-label="${t('Previous photo')}">${ar('M15 5l-7 7 7 7')}</button><button type="button" class="gnav next" aria-label="${t('Next photo')}">${ar('M9 5l7 7-7 7')}</button><div class="gdots">${L.map((x,i)=>`<button type="button" aria-label="${t('Photo')} ${i+1}"></button>`).join('')}</div>`:'')};
+ const initGal=()=>{const g=$('#gallery'),tr=g&&$('.gtrack',g);if(!tr)return;const n=tr.children.length,dots=$$('.gdots button',g),pv=$('.prev',g),nx=$('.next',g);
+  const cur=()=>Math.round(tr.scrollLeft/(tr.clientWidth||1)),go=i=>tr.scrollTo({left:Math.max(0,Math.min(n-1,i))*tr.clientWidth,behavior:'smooth'});
+  const upd=()=>{const i=cur();dots.forEach((d,k)=>d.classList.toggle('on',k===i));if(pv)pv.disabled=i<=0;if(nx)nx.disabled=i>=n-1};
+  let raf=0;tr.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(upd)},{passive:true});
+  if(pv)pv.onclick=()=>go(cur()-1);if(nx)nx.onclick=()=>go(cur()+1);dots.forEach((d,k)=>d.onclick=()=>go(k));upd()};
  app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery" id="gallery">${gallery(st.c)}</div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
@@ -737,8 +751,8 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
  <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
  <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
  <div><details open><summary>${t('Fabric & care')}</summary><p>${esc(t(p.fabric))}</p></details><details><summary>${t('Delivery')}</summary><p><span class="draft">${t('Sample')}</span> ${t('Delivered across Egypt. Add your real timing and fees here.')}</p></details><details><summary>${t('Exchange')}</summary><p><span class="draft">${t('Sample')}</span> ${t('See the <a href="#exchange">exchange policy</a>.')}</p></details></div></div></div>
- ${(r=>r.length?`<section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${r.map(x=>card(x)).join('')}</div></section>`:'')(P.filter(x=>x.id!==p.id&&!x.soldOut&&!x.pre&&x.cat!==p.cat).slice(0,4))}</div>`;
- $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#gallery').innerHTML=gallery(st.c);$('#colorName').textContent=cn(st.c);
+ ${(r=>r.length?`<section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${r.map(x=>card(x)).join('')}</div></section>`:'')(P.filter(x=>x.id!==p.id&&!x.soldOut&&!x.pre&&x.cat!==p.cat).slice(0,4))}</div>`;initGal();
+ $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#gallery').innerHTML=gallery(st.c);initGal();$('#colorName').textContent=cn(st.c);
   $$('input[name=ps]').forEach(r=>{const off=isOut(r.value);r.toggleAttribute('data-out',off);r.setAttribute('aria-label',r.value+(off?(AR_ON()?'، نفد':', sold out'):''))});if(typeof sync==='function')sync()});
  const sync=()=>{const pre=p.pre||isOut(st.s),add=$('#add'),note=$('#preNote');
   $('#stepper').hidden=pre;$('#now').hidden=pre;add.classList.toggle('full',pre);
