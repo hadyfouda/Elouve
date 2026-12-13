@@ -220,9 +220,12 @@ function openProduct(p){
  $('#ppre',sh).onchange=e=>{$('#etaBox',sh).hidden=!e.target.checked};
  $('#ptr',sh).onchange=e=>{$('#manualSold',sh).hidden=e.target.checked};
  $$('.sz',sh).forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
- const sug=()=>{const box=$('#pSug',sh);if(!box)return;box.innerHTML=priceBox(N($('#pcost',sh).value)||0,N($('#pp',sh).value)||0,{useBtn:true});
+ let lastRun=null;
+ const sug=()=>{const box=$('#pSug',sh);if(!box)return;box.innerHTML=priceBox(N($('#pcost',sh).value)||0,N($('#pp',sh).value)||0,{useBtn:true,P:lastRun?runPricing(lastRun):null,
+   src:lastRun?`حسب تسعير آخر تشغيلة للموديل ده (<span class="ltr">${esc(lastRun.code)}</span>).`:'حسب التسعير الافتراضي، لأن الموديل ده مالوش تشغيلات لسه.'});
   const u=$('[data-usesug]',box);if(u)u.onclick=()=>{$('#pp',sh).value=u.dataset.usesug;sug();toast('السعر اتغيّر. دوس حفظ عشان يتسجل')}};
  ['#pcost','#pp'].forEach(k=>$(k,sh).addEventListener('input',sug));sug();loadPricing().then(sug,()=>{});
+ if(!isNew)sb.from('workshop_runs').select('code,pricing').eq('product_id',p.id).order('happened_on',{ascending:false}).order('id',{ascending:false}).limit(1).then(({data})=>{if(data&&data[0]){lastRun=data[0];sug()}},()=>{});
  const list=s=>String(s||'').split(/[,،]/).map(x=>x.trim().toUpperCase()).filter(Boolean);
  $('#pSave',sh).onclick=async e=>{const price=N($('#pp',sh).value),was=N($('#pw',sh).value),cost=N($('#pcost',sh).value),err=$('#pErr',sh);
   const allSizes=[...sizes,...list($('#psz',sh).value).filter(z=>!sizes.includes(z))];
@@ -296,41 +299,63 @@ function priceMath(cost,price,P=PRICING||PRICING0){
  let now=null;if(price>0){const keep=price*(1-r),profit=keep-full;now={profit,margin:profit/price,maxDisc:Math.max(0,1-full/keep),low:profit/price<m-0.005}}
  return {full,sug,now,m,r}}
 const pct=x=>`${Math.round(x*1000)/10}%`;
-// The box shown in a run and in the product editor. cost: cost per piece; price: current selling price (or 0).
-function priceBox(cost,price,{useBtn=false}={}){const P=PRICING||PRICING0;
+// The box shown in a run, in the new-run form and in the product editor. cost: cost per piece; price: current selling price (or 0).
+// P: the pricing to use (a run's own, or the defaults). run: id of the run it belongs to (shows an edit button). src: line saying which pricing this is.
+const runPricing=r=>({...PRICING0,...((r&&r.pricing)||PRICING||{})});
+function priceBox(cost,price,{useBtn=false,P=null,run=null,src='',links=true}={}){P=P||PRICING||PRICING0;
  if(!(+cost>0))return `<div class="psug small muted">اكتب تكلفة القطعة، أو سجّل تشغيلة للموديل ده، عشان يطلع السعر المقترح.</div>`;
  const x=priceMath(cost,price,P),parts=[`تكلفة القطعة ${money(+cost)}`];
  if(+P.packaging)parts.push(`تغليف ${money(+P.packaging)}`);if(+P.ads)parts.push(`إعلانات ${money(+P.ads)}`);
  return `<div class="psug"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><span>السعر المقترح</span><b class="tnum" style="font-size:1.25rem">${money(x.sug)}</b></div>
-  <div class="small muted">التكلفة الكاملة ${money(Math.round(x.full*100)/100)}${parts.length>1?` (${parts.join(' + ')})`:''} · هامش ${pct(x.m)}${x.r?` · مرتجعات ${pct(x.r)}`:''}</div>
+  <div class="small muted">التكلفة الكاملة ${money(Math.round(x.full*100)/100)}${parts.length>1?` (${parts.join(' + ')})`:''} · هامش ${pct(x.m)}${x.r?` · مرتجعات ${pct(x.r)}`:''}${+P.round_to>1?` · تقريب لأقرب ${P.round_to}`:''}</div>
   ${x.now?`<div class="small" style="margin-top:6px;${x.now.low?'color:var(--warn)':''}">سعرك الحالي ${money(price)}: ${x.now.profit>=0?`بيكسّبك ${money(Math.round(x.now.profit))} في القطعة (هامش ${pct(x.now.margin)})${x.now.low?'، أقل من الهامش اللي حاطه':''}.`:`بتخسر ${money(Math.round(-x.now.profit))} في القطعة.`}
    ${x.now.profit>0?` أقصى خصم من غير خسارة: ${pct(Math.floor(x.now.maxDisc*100)/100)}.`:''}</div>`:''}
-  ${P.set?'':`<div class="small muted" style="margin-top:6px">لسه ماحطتش أرقام التغليف والإعلانات والمرتجعات، فالحسبة دي على تكلفة القطعة بس.</div>`}
-  <div class="row small" style="gap:12px;margin-top:6px">${useBtn&&x.sug&&x.sug!==price?`<button type="button" class="linkbtn" data-usesug="${x.sug}">استخدم السعر ده</button>`:''}<a href="#pricing">إعدادات التسعير</a></div></div>`}
-async function pricingView(){const el=loadingInto('إعدادات التسعير');let P;try{P=await loadPricing(true)}catch(e){return failed(el,e)}if(!el.isConnected)return;
- el.innerHTML=`<p class="small muted" style="margin-top:0">الأرقام دي بتستخدم عشان يطلع «السعر المقترح» في التشغيلات وفي صفحة كل موديل. مش بتغيّر أسعار الموقع لوحدها.</p>
- <form class="form" id="prForm" novalidate>
+  ${src?`<div class="small muted" style="margin-top:6px">${src}</div>`:''}
+  ${links?`<div class="row small" style="gap:12px;margin-top:6px">${useBtn&&x.sug&&x.sug!==price?`<button type="button" class="linkbtn" data-usesug="${x.sug}">استخدم السعر ده</button>`:''}${run?`<button type="button" class="linkbtn" data-runpr="${run}">عدّل تسعير التشغيلة دي</button>`:'<a href="#pricing">التسعير الافتراضي</a>'}</div>`:''}</div>`}
+// The pricing inputs, shared by the defaults page, each run and the new-run form.
+function pricingFields(P){return `
  <div class="card"><h2 style="margin-top:0">مصاريف على كل قطعة (بالجنيه)</h2>
-  <label class="f">التغليف (الكيس، التيكت، الكارت…)<input type="number" id="prPk" min="0" step="0.5" class="tnum" value="${+P.packaging||0}"></label>
-  <label class="f">نصيب القطعة من الإعلانات<input type="number" id="prAd" min="0" step="0.5" class="tnum" value="${+P.ads||0}"></label>
-  <div class="row small" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted">احسبها:</span><input type="number" id="prAdM" min="0" step="100" class="tnum" placeholder="صرف الإعلانات في الشهر" style="max-width:170px"><span>÷</span><input type="number" id="prAdP" min="1" step="1" class="tnum" placeholder="قطع بتتباع في الشهر" style="max-width:160px"><button type="button" class="linkbtn" id="prAdGo">احسب</button></div></div>
+  <label class="f">التغليف (الكيس، التيكت، الكارت…)<input type="number" name="pk" min="0" step="0.5" class="tnum" value="${+P.packaging||0}"></label>
+  <label class="f">نصيب القطعة من الإعلانات<input type="number" name="ad" min="0" step="0.5" class="tnum" value="${+P.ads||0}"></label>
+  <div class="row small" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted">احسبها:</span><input type="number" name="adm" min="0" step="100" class="tnum" placeholder="صرف الإعلانات في الشهر" style="max-width:170px"><span>÷</span><input type="number" name="adp" min="1" step="1" class="tnum" placeholder="قطع بتتباع في الشهر" style="max-width:160px"><button type="button" class="linkbtn" data-adgo>احسب</button></div></div>
  <div class="card"><h2 style="margin-top:0">نسب من سعر البيع</h2>
-  <label class="f">الهامش اللي عايزه (%)<input type="number" id="prMg" min="0" max="85" step="1" class="tnum" value="${+P.margin_pct||0}"></label>
+  <label class="f">الهامش اللي عايزه (%)<input type="number" name="mg" min="0" max="85" step="1" class="tnum" value="${+P.margin_pct||0}"></label>
   <p class="small muted" style="margin:0">من كل 100 جنيه بتبيع بيها، كام يفضل لك مكسب.</p>
-  <label class="f">المرتجعات (%)<input type="number" id="prRt" min="0" max="50" step="0.5" class="tnum" value="${+P.returns_pct||0}"></label>
+  <label class="f">المرتجعات (%)<input type="number" name="rt" min="0" max="50" step="0.5" class="tnum" value="${+P.returns_pct||0}"></label>
   <p class="small muted" style="margin:0">تقريبًا كام في المية من الأوردرات بترجع ومصاريفها عليك.</p></div>
- <div class="card"><label class="f">تقريب السعر لأقرب<select id="prRd">${[1,5,10,25,50,100].map(v=>opt(v,v===1?'جنيه (من غير تقريب)':v+' جنيه',P.round_to)).join('')}</select></label></div>
+ <div class="card"><label class="f">تقريب السعر لأقرب<select name="rd">${[1,5,10,25,50,100].map(v=>opt(v,v===1?'جنيه (من غير تقريب)':v+' جنيه',P.round_to)).join('')}</select></label></div>`}
+const readPricing=root=>({packaging:N($('[name=pk]',root).value)||0,ads:N($('[name=ad]',root).value)||0,margin_pct:N($('[name=mg]',root).value)||0,returns_pct:N($('[name=rt]',root).value)||0,round_to:+$('[name=rd]',root).value,set:true});
+const pricingProblem=v=>v.margin_pct>85?'الهامش كبير أوي':v.margin_pct+v.returns_pct>=90?'الهامش والمرتجعات مع بعض لازم يكونوا أقل من 90%':'';
+// Wires the inputs: the ads calculator and a callback on every change.
+function bindPricing(root,onChange,errEl){const go=$('[data-adgo]',root);
+ if(go)go.onclick=()=>{const m=N($('[name=adm]',root).value),n=N($('[name=adp]',root).value);if(!(m>=0)||!(n>0)){if(errEl)errEl.textContent='اكتب صرف الإعلانات وعدد القطع';return}$('[name=ad]',root).value=Math.round(m/n*100)/100;if(errEl)errEl.textContent='';onChange()};
+ $$('input,select',root).forEach(i=>{i.addEventListener('input',onChange);i.addEventListener('change',onChange)})}
+const pricingErr=x=>/bad_pricing_pct/.test(x.message||'')?'الهامش والمرتجعات مش مظبوطين':opsErr(x);
+async function pricingView(){const el=loadingInto('التسعير الافتراضي');let P;try{P=await loadPricing(true)}catch(e){return failed(el,e)}if(!el.isConnected)return;
+ el.innerHTML=`<p class="small muted" style="margin-top:0">كل تشغيلة ليها إعدادات تسعير خاصة بيها، وتقدر تغيّرها من التشغيلة نفسها. الأرقام اللي هنا بتتحط تلقائيًا في أي تشغيلة جديدة، وتغييرها مش بيغيّر التشغيلات اللي اتسجلت قبل كده. ومش بتغيّر أسعار الموقع لوحدها.</p>
+ <form class="form" id="prForm" novalidate>${pricingFields(P)}
  <div class="card"><h2 style="margin-top:0">مثال</h2><div class="row small" style="gap:8px;align-items:center"><span>لو تكلفة القطعة</span><input type="number" id="prEx" min="0" step="1" class="tnum" value="400" style="max-width:110px"><span>ج.م</span></div><div id="prPrev" style="margin-top:10px"></div></div>
  <div class="row"><button class="btn">حفظ</button><span class="okmsg" id="prOk"></span></div><p class="err" id="prErr"></p></form>`;
- const read=()=>({packaging:N($('#prPk').value)||0,ads:N($('#prAd').value)||0,margin_pct:N($('#prMg').value)||0,returns_pct:N($('#prRt').value)||0,round_to:+$('#prRd').value,set:true});
- const prev=()=>{const v=read(),bad=v.margin_pct+v.returns_pct>=90;$('#prErr').textContent=bad?'الهامش والمرتجعات مع بعض لازم يكونوا أقل من 90%':'';
-  if(bad)return;const keep=PRICING;PRICING=v;$('#prPrev').innerHTML=priceBox(N($('#prEx').value)||0,0).replace(/<a href="#pricing">إعدادات التسعير<\/a>/,'');PRICING=keep};
- $('#prForm').oninput=()=>{$('#prOk').textContent='';prev()};$('#prForm').onchange=prev;prev();
- $('#prAdGo').onclick=()=>{const m=N($('#prAdM').value),n=N($('#prAdP').value);if(!(m>=0)||!(n>0))return $('#prErr').textContent='اكتب صرف الإعلانات وعدد القطع';$('#prAd').value=Math.round(m/n*100)/100;$('#prErr').textContent='';prev()};
- $('#prForm').onsubmit=async e=>{e.preventDefault();const v=read(),err=$('#prErr'),ok=$('#prOk'),b=$('#prForm button.btn');
-  if(v.margin_pct+v.returns_pct>=90)return;if(v.margin_pct>85)return err.textContent='الهامش كبير أوي';b.disabled=true;
-  try{const {data,error}=await rpc('owner_save_pricing',{p:v});if(error)throw error;PRICING={...PRICING0,...data};ok.textContent='اتحفظ'}catch(x){err.textContent=/bad_pricing_pct/.test(x.message||'')?'الهامش والمرتجعات مش مظبوطين':opsErr(x)}finally{b.disabled=false}}}
+ const f=$('#prForm');
+ const prev=()=>{$('#prOk').textContent='';const v=readPricing(f),bad=pricingProblem(v);$('#prErr').textContent=bad;if(bad)return;$('#prPrev').innerHTML=priceBox(N($('#prEx').value)||0,0,{P:v,links:false})};
+ bindPricing(f,prev,$('#prErr'));$('#prEx').oninput=prev;prev();
+ f.onsubmit=async e=>{e.preventDefault();const v=readPricing(f),err=$('#prErr'),ok=$('#prOk'),b=$('button.btn',f);
+  if(pricingProblem(v))return;b.disabled=true;
+  try{const {data,error}=await rpc('owner_save_pricing',{p:v});if(error)throw error;PRICING={...PRICING0,...data};ok.textContent='اتحفظ'}catch(x){err.textContent=pricingErr(x)}finally{b.disabled=false}}}
+// Edit one run's pricing, inside its card.
+function openRunPricing(box,r,done){const P=runPricing(r);
+ box.innerHTML=`<form class="form" novalidate style="margin-top:10px"><p class="small muted" style="margin:0">التسعير ده للتشغيلة <span class="ltr">${esc(r.code)}</span> بس.</p>${pricingFields(P)}
+  <div data-prev></div><div class="row"><button class="btn">حفظ</button><button type="button" class="btn ghost" data-cancel>إلغاء</button><button type="button" class="linkbtn" data-def>رجّع التسعير الافتراضي</button></div><p class="err"></p></form>`;
+ const f=$('form',box),err=$('.err',f),prod=O.products.find(p=>p.id===r.product_id)||{};
+ const prev=()=>{const v=readPricing(f),bad=pricingProblem(v);err.textContent=bad;if(!bad)$('[data-prev]',f).innerHTML=priceBox(r.cost_per_piece,prod.price||0,{P:v,links:false})};
+ bindPricing(f,prev,err);prev();
+ $('[data-cancel]',f).onclick=()=>{box.innerHTML=''};
+ $('[data-def]',f).onclick=()=>{const D={...PRICING0,...(PRICING||{})};$('[name=pk]',f).value=+D.packaging||0;$('[name=ad]',f).value=+D.ads||0;$('[name=mg]',f).value=+D.margin_pct||0;$('[name=rt]',f).value=+D.returns_pct||0;$('[name=rd]',f).value=D.round_to;prev()};
+ f.onsubmit=async e=>{e.preventDefault();const v=readPricing(f);if(pricingProblem(v))return;const b=$('button.btn',f);b.disabled=true;
+  try{const {data,error}=await rpc('owner_save_run_pricing',{p_run:r.id,p:v});if(error)throw error;r.pricing=data;box.innerHTML='';done();toast('اتحفظ تسعير التشغيلة')}catch(x){err.textContent=pricingErr(x)}finally{b.disabled=false}}}
 
+const runSug=r=>{const P=runPricing(r),D={...PRICING0,...(PRICING||{})},same=['packaging','ads','margin_pct','returns_pct','round_to'].every(k=>+P[k]===+D[k]);
+ return priceBox(r.cost_per_piece,(O.products.find(p=>p.id===r.product_id)||{}).price||0,{P,run:r.id,src:same?'تسعير التشغيلة دي زي التسعير الافتراضي.':'التشغيلة دي ليها تسعير خاص بيها.'})};
 async function makingView(){
  const sub=part('runs',['runs','materials','suppliers']);
  app.innerHTML=`<h1>التصنيع</h1>${subSeg('making',sub,[['runs','التشغيلات'],['materials','الخامات'],['suppliers','الموردين والورش']])}<div id="ov"><div class="empty">جاري التحميل…</div></div>`;bindSeg('making');
@@ -345,9 +370,11 @@ async function makingView(){
   <div class="list">${O.runs.map(r=>{const ws=O.suppliers.find(s=>s.id===r.workshop_id);return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(prodName(r.product_id))}</b><span class="small muted">${fmtDay(r.happened_on)} · <span class="ltr">${esc(r.code)}</span></span></div>
    <div class="small">${r.pieces} قطعة · القطعة بـ <b>${money(r.cost_per_piece)}</b> · الإجمالي ${money(r.total_cost)}</div>
    <div class="small muted">${ws?esc(ws.name)+' · ':''}خامات ${money(r.materials_cost)} · مصنعية ${money(r.fee_per_piece*r.pieces)}${+r.extras?` · مصاريف تانية ${money(r.extras)}`:''}${r.notes?` · ${esc(r.notes)}`:''}</div>
-   ${priceBox(r.cost_per_piece,(O.products.find(p=>p.id===r.product_id)||{}).price||0)}
+   <div data-sug="${r.id}">${runSug(r)}</div><div data-prbox="${r.id}"></div>
    <div class="row" style="margin-top:6px"><button class="btn small ghost" data-delrun="${r.id}">إلغاء التشغيلة</button></div><div data-box="run${r.id}"></div></div>`}).join('')||'<div class="empty">مفيش تشغيلات لسه</div>'}</div>`;
   $('#newRun').onclick=openRun;
+  const wireSug=r=>{const b=$(`[data-runpr="${r.id}"]`,el);if(b)b.onclick=()=>openRunPricing($(`[data-prbox="${r.id}"]`,el),r,()=>{$(`[data-sug="${r.id}"]`,el).innerHTML=runSug(r);wireSug(r)})};
+  O.runs.forEach(wireSug);
   $$('[data-delrun]',el).forEach(b=>b.onclick=()=>confirmDelete('run',b.dataset.delrun,null,$(`[data-box="run${b.dataset.delrun}"]`,el),()=>makingView()))}
  if(sub==='materials'){
   el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="buy">+ شراء خامات</button><button class="btn ghost" id="newMat">+ خامة</button></div>
@@ -449,6 +476,7 @@ function openRun(){
   <div class="two"><label class="f">مصنعية القطعة<input type="number" id="rf" min="0" step="0.01" value="0" class="tnum"></label><label class="f">مصاريف تانية (نقل، طباعة…)<input type="number" id="rx" min="0" step="0.01" value="0" class="tnum"></label></div>
   <div id="rxv" hidden>${vaultSel('rxvault','','المصاريف التانية اتدفعت من')}</div>
   <div class="card tot"><div><span>عدد القطع</span><span id="sPcs" class="tnum">0</span></div><div><span>الخامات</span><span id="sMat" class="tnum">0</span></div><div><span>المصنعية</span><span id="sFee" class="tnum">0</span></div><div><span>مصاريف تانية</span><span id="sX" class="tnum">0</span></div><div class="g"><span>تكلفة القطعة</span><span id="sCpp" class="tnum">—</span></div></div><div id="sSug"></div>
+  <details class="card" id="rPr"><summary><b>تسعير التشغيلة دي</b> <span class="small muted">(متظبط على التسعير الافتراضي، غيّره لو التشغيلة دي مختلفة)</span></summary><div style="margin-top:10px">${pricingFields({...PRICING0,...(PRICING||{})})}</div><p class="err" id="rPrErr"></p></details>
   <div class="two"><label class="f">دفعت للورشة دلوقتي (الباقي على حسابها)<input type="number" id="rpd" min="0" step="0.01" value="0" class="tnum"></label>${vaultSel('rpv')}</div>
   <div class="two"><label class="f">التاريخ<input type="date" id="rd" value="${todayISO()}"></label><label class="f">ملاحظات<input type="text" id="rn" dir="auto"></label></div>
   <p class="err" id="rErr"></p><button class="btn" id="rSave">تسجيل التشغيلة</button></div>`);
@@ -462,14 +490,16 @@ function openRun(){
   const fee=(N($('#rf',sh).value)||0)*pcs,x=N($('#rx',sh).value)||0;$('#rxv',sh).hidden=!(x>0);
   $('#sPcs',sh).textContent=pcs;$('#sMat',sh).textContent=money(Math.round(mat*100)/100);$('#sFee',sh).textContent=money(fee);$('#sX',sh).textContent=money(x);
   $('#sCpp',sh).textContent=pcs?money(Math.round((mat+fee+x)/pcs*100)/100):'—';
-  const pr=O.products.find(p=>p.id===$('#rp',sh).value);$('#sSug',sh).innerHTML=pcs?priceBox((mat+fee+x)/pcs,pr?pr.price:0):''};
- $('#rp',sh).onchange=piecesGrid;if($('#rmAdd',sh))$('#rmAdd',sh).onclick=addMat;['#rf','#rx'].forEach(k=>$(k,sh).oninput=calc);piecesGrid();if(mats.length)addMat();
+  const pr=O.products.find(p=>p.id===$('#rp',sh).value),v=readPricing($('#rPr',sh)),bad=pricingProblem(v);$('#rPrErr',sh).textContent=bad;
+  $('#sSug',sh).innerHTML=pcs&&!bad?priceBox((mat+fee+x)/pcs,pr?pr.price:0,{P:v,links:false}):''};
+ $('#rp',sh).onchange=piecesGrid;if($('#rmAdd',sh))$('#rmAdd',sh).onclick=addMat;['#rf','#rx'].forEach(k=>$(k,sh).oninput=calc);bindPricing($('#rPr',sh),()=>calc(),$('#rPrErr',sh));piecesGrid();if(mats.length)addMat();
  $('#rSave',sh).onclick=async e=>{const pieces=$$('#rpc input',sh).map(i=>({c:i.dataset.c,s:i.dataset.s,q:Math.max(0,Math.floor(N(i.value)||0))})).filter(x=>x.q>0);
   if(!pieces.length)return $('#rErr',sh).textContent='اكتب عدد القطع اللي استلمتها';
   const materials=$$('.mline',sh).map(l=>({material_id:+$('[data-k=m]',l).value,qty:N($('[data-k=q]',l).value)||0})).filter(x=>x.qty>0);
-  const paid=N($('#rpd',sh).value)||0,extras=N($('#rx',sh).value)||0;
+  const paid=N($('#rpd',sh).value)||0,extras=N($('#rx',sh).value)||0,pricing=readPricing($('#rPr',sh));
+  if(pricingProblem(pricing)){$('#rPr',sh).open=true;return $('#rErr',sh).textContent='راجع تسعير التشغيلة: '+pricingProblem(pricing)}
   const r=await act(e.target,$('#rErr',sh),()=>rpc('owner_record_run',{p:{product_id:$('#rp',sh).value,workshop_id:$('#rw',sh).value?+$('#rw',sh).value:null,materials,pieces,
-   fee_per_piece:N($('#rf',sh).value)||0,extras,extras_vault_id:extras>0?+$('#rxvault',sh).value:null,paid,vault_id:paid>0?+$('#rpv',sh).value:null,happened_on:$('#rd',sh).value,notes:$('#rn',sh).value}}),
+   fee_per_piece:N($('#rf',sh).value)||0,extras,extras_vault_id:extras>0?+$('#rxvault',sh).value:null,paid,vault_id:paid>0?+$('#rpv',sh).value:null,happened_on:$('#rd',sh).value,notes:$('#rn',sh).value,pricing}}),
    d=>`اتسجلت التشغيلة ${d.code}: ${d.pieces} قطعة، القطعة بـ ${money(d.cost_per_piece)}`);
   if(r){closeSheet();makingView();if(!r.tracking)setTimeout(()=>toast('القطع اتضافت للمخزن. الموديل ده لسه بيتباع من غير حد على الموقع، فعّل "بيع على قد المخزن" من صفحة الموديل.'),3200)}}}
 
@@ -604,7 +634,7 @@ async function reportPart(el,month){
 
 /* ---------------- more: pre-orders, delivery, codes, team, order money ---------------- */
 function moreView(){const w=S.preorders.filter(r=>!r.notified).length;
- app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['texts','نصوص الموقع (الصفحات والتواصل والمقاسات)',''],['subscribers','مشتركين واتساب («First to know»)',''],['pricing','إعدادات التسعير (السعر المقترح)',PRICING&&!PRICING.set?'لسه':''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
+ app.innerHTML=`<h1>المزيد</h1><div class="list">${[['preorders','طلبات "أبلغني لما يتوفر"',w?`${w} مستني`:''],['texts','نصوص الموقع (الصفحات والتواصل والمقاسات)',''],['subscribers','مشتركين واتساب («First to know»)',''],['pricing','التسعير الافتراضي (للتشغيلات الجديدة)',PRICING&&!PRICING.set?'لسه':''],['payment','بيانات الدفع (إنستاباي وفودافون كاش)',''],['shipping','مصاريف الشحن والشحن المجاني',''],['codes','أكواد الخصم',''],['colors','الألوان',''],['team','الفريق والصلاحيات',''],['ordervaults','فلوس الأوردرات بتدخل أنهي خزنة','']].map(([k,l,n])=>`<a class="ord" href="#${k}" style="text-decoration:none"><div class="l1"><b>${l}</b>${n?`<span class="badge p-awaiting">${n}</span>`:'<span class="muted">‹</span>'}</div></a>`).join('')}</div>`}
 
 async function shippingView(){const el=loadingInto('مصاريف الشحن');el.id='sv';
  const [z,s]=await Promise.all([sb.from('shipping_zones').select('*').order('sort'),sb.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(!el.isConnected)return;
