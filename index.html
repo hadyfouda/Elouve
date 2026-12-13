@@ -177,6 +177,7 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
 .gallery img{aspect-ratio:4/5;object-fit:cover;background:var(--mist)}
 .gallery img:only-child{grid-column:1/-1}
+.gallery img:first-child:nth-last-child(2n+3){grid-column:1/-1}
 .info{position:sticky;top:190px;align-self:start;display:grid;gap:22px}
 .info h1{font-size:clamp(2.1rem,3.8vw,3.4rem)}
 .info .price{font-size:1.1rem}
@@ -736,7 +737,7 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
  <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
  <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
  <div><details open><summary>${t('Fabric & care')}</summary><p>${esc(t(p.fabric))}</p></details><details><summary>${t('Delivery')}</summary><p><span class="draft">${t('Sample')}</span> ${t('Delivered across Egypt. Add your real timing and fees here.')}</p></details><details><summary>${t('Exchange')}</summary><p><span class="draft">${t('Sample')}</span> ${t('See the <a href="#exchange">exchange policy</a>.')}</p></details></div></div></div>
- <section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${P.filter(x=>x.id!==p.id&&!x.soldOut&&!x.pre&&x.cat!==p.cat).slice(0,4).map(x=>card(x)).join('')}</div></section></div>`;
+ ${(r=>r.length?`<section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${r.map(x=>card(x)).join('')}</div></section>`:'')(P.filter(x=>x.id!==p.id&&!x.soldOut&&!x.pre&&x.cat!==p.cat).slice(0,4))}</div>`;
  $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#gallery').innerHTML=gallery(st.c);$('#colorName').textContent=cn(st.c);
   $$('input[name=ps]').forEach(r=>{const off=isOut(r.value);r.toggleAttribute('data-out',off);r.setAttribute('aria-label',r.value+(off?(AR_ON()?'، نفد':', sold out'):''))});if(typeof sync==='function')sync()});
  const sync=()=>{const pre=p.pre||isOut(st.s),add=$('#add'),note=$('#preNote');
