@@ -23,6 +23,8 @@ const amt=n=>`<span class="tnum ltr">${(Number(n)||0).toLocaleString('en-US',{ma
 const OPS_ERR=[[/^out_of_stock:([^:]+):([^:]*):(.+)$/,m=>`${prodName(m[1])} ${cname(m[2])} مقاس ${m[3]}: مفيش كمية كفاية في المخزن`],
  [/^sold_out:([^:]+):(.+)$/,m=>`${prodName(m[1])} مقاس ${m[2]}: خلصان`],[/^preorder_only/,()=>'المنتج ده طلب مسبق بس'],
  [/^not_enough_material:(.+)$/,m=>`الخامة "${m[1]}" مش كفاية في المخزن`],[/^no_pieces/,()=>'اكتب عدد القطع اللي استلمتها'],
+ [/^run_pieces_sold:(.+)$/,m=>`قطع ${m[1]} من التشغيلة دي اتباعت أو محجوزة لأوردرات، فمينفعش تقلّل عددها`],
+ [/^run_has_payments/,()=>'فيه دفعات متسجلة للورشة دي على التشغيلة، فمينفعش تغيّر الورشة. امسح الدفعات من صفحة الورشة الأول'],
  [/^need_workshop/,()=>'اختار الورشة عشان تسجّل الدفعة'],[/^bad_vault/,()=>'اختار الخزنة'],[/^same_vault/,()=>'اختار خزنتين مختلفين'],
  [/^need_category/,()=>'اختار نوع المصروف'],[/^deduct_too_big/,()=>'الخصم أكبر من السلفة أو المرتب'],[/^bad_date/,()=>'التاريخ مش مظبوط'],
  [/^bad_number/,()=>'في رقم مش مظبوط'],[/^bad_price/,()=>'السعر لازم يكون رقم صحيح'],[/^bad_name/,()=>'اكتب الاسم'],[/^bad_phone/,()=>'رقم الموبايل مش مظبوط'],
@@ -371,8 +373,9 @@ async function makingView(){
    <div class="small">${r.pieces} قطعة · القطعة بـ <b>${money(r.cost_per_piece)}</b> · الإجمالي ${money(r.total_cost)}</div>
    <div class="small muted">${ws?esc(ws.name)+' · ':''}خامات ${money(r.materials_cost)} · مصنعية ${money(r.fee_per_piece*r.pieces)}${+r.extras?` · مصاريف تانية ${money(r.extras)}`:''}${r.notes?` · ${esc(r.notes)}`:''}</div>
    <div data-sug="${r.id}">${runSug(r)}</div><div data-prbox="${r.id}"></div>
-   <div class="row" style="margin-top:6px"><button class="btn small ghost" data-delrun="${r.id}">إلغاء التشغيلة</button></div><div data-box="run${r.id}"></div></div>`}).join('')||'<div class="empty">مفيش تشغيلات لسه</div>'}</div>`;
-  $('#newRun').onclick=openRun;
+   <div class="row" style="margin-top:6px"><button class="btn small ghost" data-editrun="${r.id}">تعديل</button><button class="btn small ghost" data-delrun="${r.id}">إلغاء التشغيلة</button></div><div data-box="run${r.id}"></div></div>`}).join('')||'<div class="empty">مفيش تشغيلات لسه</div>'}</div>`;
+  $('#newRun').onclick=()=>openRun();
+  $$('[data-editrun]',el).forEach(b=>b.onclick=()=>editRun(O.runs.find(r=>r.id===+b.dataset.editrun),b));
   const wireSug=r=>{const b=$(`[data-runpr="${r.id}"]`,el);if(b)b.onclick=()=>openRunPricing($(`[data-prbox="${r.id}"]`,el),r,()=>{$(`[data-sug="${r.id}"]`,el).innerHTML=runSug(r);wireSug(r)})};
   O.runs.forEach(wireSug);
   $$('[data-delrun]',el).forEach(b=>b.onclick=()=>confirmDelete('run',b.dataset.delrun,null,$(`[data-box="run${b.dataset.delrun}"]`,el),()=>makingView()))}
@@ -464,26 +467,35 @@ function openSupplier(s){const isNew=!s;s=s||{name:'',kind:'fabric',phone:'',not
  if($('#pay',sh))$('#pay',sh).onclick=async e=>{const a=N($('#pa',sh).value);if(!(a>0))return $('#payErr',sh).textContent='اكتب المبلغ';
   if(await act(e.target,$('#payErr',sh),()=>rpc('owner_pay_supplier',{p:{supplier_id:s.id,amount:a,vault_id:+$('#pv',sh).value,happened_on:$('#pd',sh).value,note:$('#pn',sh).value}}),'اتسجلت الدفعة')){if(curRoute()==='making')await makingView();else await Promise.all([loadSuppliers(),loadVaults()]);openSupplier(O.suppliers.find(x=>x.id===s.id))}}}
 
-function openRun(){
+// Loads what a run used, then opens the run form filled in.
+async function editRun(r,btn){if(!r)return;btn.disabled=true;
+ try{const [pc,rm,mm]=await Promise.all([sb.from('run_pieces').select('color,size,qty').eq('run_id',r.id),sb.from('run_materials').select('material_id,qty').eq('run_id',r.id),sb.from('money_moves').select('vault_id').eq('run_id',r.id).eq('kind','workshop').limit(1)]);
+  const e=pc.error||rm.error||mm.error;if(e)throw e;
+  openRun({...r,pcs:pc.data||[],mats:rm.data||[],exVault:(mm.data&&mm.data[0]||{}).vault_id})}
+ catch(x){toast(opsErr(x))}finally{btn.disabled=false}}
+function openRun(E=null){
  if(!O.products.length){toast('ضيف موديل الأول');return}
- const wss=O.suppliers.filter(s=>s.active&&s.kind==='workshop').concat(O.suppliers.filter(s=>s.active&&s.kind!=='workshop'));
- const mats=O.materials.filter(m=>m.active&&+m.on_hand>0);
- const sh=sheet('تشغيلة جديدة',`<div class="form">
-  <label class="f">الموديل<select id="rp">${O.products.filter(p=>!p.archived).map(p=>opt(p.id,p.name_ar||p.name)).join('')}</select></label>
-  <label class="f">الورشة<select id="rw"><option value="">— من غير ورشة —</option>${wss.map(s=>opt(s.id,s.name)).join('')}</select></label>
+ const used=id=>E?E.mats.filter(x=>x.material_id===id).reduce((a,x)=>a+ +x.qty,0):0;
+ const wss=O.suppliers.filter(s=>(s.active||(E&&s.id===E.workshop_id))&&s.kind==='workshop').concat(O.suppliers.filter(s=>(s.active||(E&&s.id===E.workshop_id))&&s.kind!=='workshop'));
+ const mats=O.materials.filter(m=>(m.active&&+m.on_hand>0)||used(m.id)>0);
+ const sh=sheet(E?`تعديل التشغيلة ${E.code}`:'تشغيلة جديدة',`<div class="form">
+  ${E?`<p class="small muted" style="margin:0">غيّر اللي محتاجه واحفظ. المخزن والخامات وحساب الورشة والمصاريف وتكلفة القطعة هيتظبطوا على الفرق بس. الدفعات للورشة مش بتتغير من هنا.</p>`:''}
+  <label class="f">الموديل<select id="rp"${E?' disabled':''}>${O.products.filter(p=>!p.archived||(E&&p.id===E.product_id)).map(p=>opt(p.id,p.name_ar||p.name,E&&E.product_id)).join('')}</select></label>
+  <label class="f">الورشة<select id="rw"><option value="">— من غير ورشة —</option>${wss.map(s=>opt(s.id,s.name,E&&E.workshop_id)).join('')}</select></label>
   <div class="card"><b>الخامات اللي راحت للورشة</b>${mats.length?'':'<p class="small muted">مفيش خامات في المخزن. تقدر تسجل التشغيلة من غير خامات، أو سجّل شراء الخامات الأول.</p>'}<div id="rml" class="grid" style="margin-top:8px"></div>${mats.length?'<button type="button" class="btn ghost small" id="rmAdd" style="margin-top:8px">+ خامة</button>':''}</div>
   <div class="card"><b>القطع اللي استلمتها</b><div id="rpc" style="margin-top:8px"></div></div>
   <div class="two"><label class="f">مصنعية القطعة<input type="number" id="rf" min="0" step="0.01" value="0" class="tnum"></label><label class="f">مصاريف تانية (نقل، طباعة…)<input type="number" id="rx" min="0" step="0.01" value="0" class="tnum"></label></div>
   <div id="rxv" hidden>${vaultSel('rxvault','','المصاريف التانية اتدفعت من')}</div>
   <div class="card tot"><div><span>عدد القطع</span><span id="sPcs" class="tnum">0</span></div><div><span>الخامات</span><span id="sMat" class="tnum">0</span></div><div><span>المصنعية</span><span id="sFee" class="tnum">0</span></div><div><span>مصاريف تانية</span><span id="sX" class="tnum">0</span></div><div class="g"><span>تكلفة القطعة</span><span id="sCpp" class="tnum">—</span></div></div><div id="sSug"></div>
-  <details class="card" id="rPr"><summary><b>تسعير التشغيلة دي</b> <span class="small muted">(متظبط على التسعير الافتراضي، غيّره لو التشغيلة دي مختلفة)</span></summary><div style="margin-top:10px">${pricingFields({...PRICING0,...(PRICING||{})})}</div><p class="err" id="rPrErr"></p></details>
-  <div class="two"><label class="f">دفعت للورشة دلوقتي (الباقي على حسابها)<input type="number" id="rpd" min="0" step="0.01" value="0" class="tnum"></label>${vaultSel('rpv')}</div>
-  <div class="two"><label class="f">التاريخ<input type="date" id="rd" value="${todayISO()}"></label><label class="f">ملاحظات<input type="text" id="rn" dir="auto"></label></div>
-  <p class="err" id="rErr"></p><button class="btn" id="rSave">تسجيل التشغيلة</button></div>`);
+  <details class="card" id="rPr"${E?' hidden':''}><summary><b>تسعير التشغيلة دي</b> <span class="small muted">(متظبط على التسعير الافتراضي، غيّره لو التشغيلة دي مختلفة)</span></summary><div style="margin-top:10px">${pricingFields({...PRICING0,...(PRICING||{})})}</div><p class="err" id="rPrErr"></p></details>
+  <div class="two"${E?' hidden':''}><label class="f">دفعت للورشة دلوقتي (الباقي على حسابها)<input type="number" id="rpd" min="0" step="0.01" value="0" class="tnum"></label>${vaultSel('rpv')}</div>
+  <div class="two"><label class="f">التاريخ<input type="date" id="rd" value="${E?E.happened_on:todayISO()}"></label><label class="f">ملاحظات<input type="text" id="rn" dir="auto" value="${E?esc(E.notes||''):''}"></label></div>
+  <p class="err" id="rErr"></p><button class="btn" id="rSave">${E?'حفظ التعديل':'تسجيل التشغيلة'}</button></div>`);
+ if(E){$('#rf',sh).value=+E.fee_per_piece||0;$('#rx',sh).value=+E.extras||0;if(E.exVault&&$('#rxvault',sh))$('#rxvault',sh).value=E.exVault}
  const piecesGrid=()=>{const p=O.products.find(x=>x.id===$('#rp',sh).value),cols=p.colors.length?p.colors:[''];
-  $('#rpc',sh).innerHTML=`<div class="tw"><table class="t"><thead><tr><th>اللون</th>${p.sizes.map(z=>`<th class="ltr">${esc(z)}</th>`).join('')}</tr></thead><tbody>${cols.map(c=>`<tr><td>${esc(cname(c))}</td>${p.sizes.map(z=>`<td><input type="number" min="0" step="1" class="tnum" data-c="${esc(c)}" data-s="${esc(z)}" style="min-width:56px;max-width:70px;padding:6px 8px;min-height:38px"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('#rpc',sh).innerHTML=`<div class="tw"><table class="t"><thead><tr><th>اللون</th>${p.sizes.map(z=>`<th class="ltr">${esc(z)}</th>`).join('')}</tr></thead><tbody>${cols.map(c=>`<tr><td>${esc(cname(c))}</td>${p.sizes.map(z=>{const q=E&&E.product_id===p.id?E.pcs.filter(x=>x.color===c&&x.size===z).reduce((a,x)=>a+x.qty,0):0;return `<td><input type="number" min="0" step="1" class="tnum" data-c="${esc(c)}" data-s="${esc(z)}" value="${q||''}" style="min-width:56px;max-width:70px;padding:6px 8px;min-height:38px"></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
   $$('#rpc input',sh).forEach(i=>i.oninput=calc);calc()};
- const addMat=()=>{$('#rml',sh).insertAdjacentHTML('beforeend',`<div class="mline"><select data-k="m">${mats.map(m=>opt(m.id,`${m.name}${m.color?' · '+m.color:''} (عندك ${(+m.on_hand).toLocaleString('en-US')} ${UNIT_AR[m.unit]})`)).join('')}</select><input type="number" data-k="q" min="0" step="0.01" placeholder="الكمية" class="tnum"></div>`);
+ const addMat=(mid,qty)=>{$('#rml',sh).insertAdjacentHTML('beforeend',`<div class="mline"><select data-k="m">${mats.map(m=>opt(m.id,`${m.name}${m.color?' · '+m.color:''} (عندك ${(+m.on_hand+used(m.id)).toLocaleString('en-US')} ${UNIT_AR[m.unit]})`,mid)).join('')}</select><input type="number" data-k="q" min="0" step="0.01" placeholder="الكمية" class="tnum" value="${qty??''}"></div>`);
   const l=$('#rml',sh).lastElementChild;$$('select,input',l).forEach(i=>i.oninput=i.onchange=calc)};
  const calc=()=>{let pcs=0;$$('#rpc input',sh).forEach(i=>pcs+=Math.max(0,Math.floor(N(i.value)||0)));
   let mat=0;$$('.mline',sh).forEach(l=>{const m=O.materials.find(x=>x.id===+$('[data-k=m]',l).value);mat+=(N($('[data-k=q]',l).value)||0)*(m?+m.avg_cost:0)});
@@ -492,12 +504,16 @@ function openRun(){
   $('#sCpp',sh).textContent=pcs?money(Math.round((mat+fee+x)/pcs*100)/100):'—';
   const pr=O.products.find(p=>p.id===$('#rp',sh).value),v=readPricing($('#rPr',sh)),bad=pricingProblem(v);$('#rPrErr',sh).textContent=bad;
   $('#sSug',sh).innerHTML=pcs&&!bad?priceBox((mat+fee+x)/pcs,pr?pr.price:0,{P:v,links:false}):''};
- $('#rp',sh).onchange=piecesGrid;if($('#rmAdd',sh))$('#rmAdd',sh).onclick=addMat;['#rf','#rx'].forEach(k=>$(k,sh).oninput=calc);bindPricing($('#rPr',sh),()=>calc(),$('#rPrErr',sh));piecesGrid();if(mats.length)addMat();
+ $('#rp',sh).onchange=piecesGrid;if($('#rmAdd',sh))$('#rmAdd',sh).onclick=()=>addMat();['#rf','#rx'].forEach(k=>$(k,sh).oninput=calc);bindPricing($('#rPr',sh),()=>calc(),$('#rPrErr',sh));piecesGrid();if(E&&E.mats.length)E.mats.forEach(x=>addMat(x.material_id,+x.qty));else if(mats.length)addMat();calc();
  $('#rSave',sh).onclick=async e=>{const pieces=$$('#rpc input',sh).map(i=>({c:i.dataset.c,s:i.dataset.s,q:Math.max(0,Math.floor(N(i.value)||0))})).filter(x=>x.q>0);
   if(!pieces.length)return $('#rErr',sh).textContent='اكتب عدد القطع اللي استلمتها';
   const materials=$$('.mline',sh).map(l=>({material_id:+$('[data-k=m]',l).value,qty:N($('[data-k=q]',l).value)||0})).filter(x=>x.qty>0);
   const paid=N($('#rpd',sh).value)||0,extras=N($('#rx',sh).value)||0,pricing=readPricing($('#rPr',sh));
   if(pricingProblem(pricing)){$('#rPr',sh).open=true;return $('#rErr',sh).textContent='راجع تسعير التشغيلة: '+pricingProblem(pricing)}
+  if(E){const u=await act(e.target,$('#rErr',sh),()=>rpc('owner_update_run',{p_run:E.id,p:{workshop_id:$('#rw',sh).value?+$('#rw',sh).value:null,materials,pieces,
+    fee_per_piece:N($('#rf',sh).value)||0,extras,extras_vault_id:extras>0&&$('#rxvault',sh)?+$('#rxvault',sh).value:null,happened_on:$('#rd',sh).value,notes:$('#rn',sh).value}}),
+    d=>`اتعدلت التشغيلة ${d.code}: ${d.pieces} قطعة، القطعة بـ ${money(d.cost_per_piece)}`);
+   if(u){closeSheet();makingView()}return}
   const r=await act(e.target,$('#rErr',sh),()=>rpc('owner_record_run',{p:{product_id:$('#rp',sh).value,workshop_id:$('#rw',sh).value?+$('#rw',sh).value:null,materials,pieces,
    fee_per_piece:N($('#rf',sh).value)||0,extras,extras_vault_id:extras>0?+$('#rxvault',sh).value:null,paid,vault_id:paid>0?+$('#rpv',sh).value:null,happened_on:$('#rd',sh).value,notes:$('#rn',sh).value,pricing}}),
    d=>`اتسجلت التشغيلة ${d.code}: ${d.pieces} قطعة، القطعة بـ ${money(d.cost_per_piece)}`);
