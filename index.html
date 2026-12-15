@@ -186,6 +186,7 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .gdots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:var(--ink);opacity:.22;cursor:pointer;transition:opacity .2s,transform .2s}
 .gdots button.on{opacity:.85;transform:scale(1.15)}
 .gtrack img{cursor:zoom-in}
+.pay .pd{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:.78em;letter-spacing:.02em}
 .lb{position:fixed;inset:0;z-index:300;background:var(--paper);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .lb-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;direction:ltr;font-size:14px;letter-spacing:.08em;color:var(--muted)}
 .lb-x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
@@ -513,7 +514,7 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
-'Size guide':'دليل المقاسات','Offers':'العروض','Price coming soon':'السعر قريبًا','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
+'Size guide':'دليل المقاسات','Offers':'العروض','Payment discount':'خصم طريقة الدفع','InstaPay':'إنستاباي','Price coming soon':'السعر قريبًا','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
 'Measurements in cm.':'المقاسات بالسنتيمتر.','Sample figures: replace them with your real size chart before launch.':'أرقام تجريبية: استبدلها بجدول مقاساتكم الحقيقي قبل الإطلاق.',
 'Your selected size is highlighted.':'المقاس الذي اخترته مميّز في الجدول.',
 'around the fullest part of the chest.':'حول أعرض جزء من الصدر.','around the narrowest part of the waist.':'حول أضيق جزء من الوسط.','around the widest part of the hips.':'حول أعرض جزء من الأرداف.',
@@ -592,8 +593,8 @@ function startCatalogue(){let cached=null;try{cached=JSON.parse(localStorage.get
  .catch(()=>{if(!CONTENT_READY){CONTENT_READY=true;paintChrome();if(!cached&&noCatalogue&&!overlays.innerHTML){keepF=true;route(true)}}if(cached||noCatalogue)return;app.innerHTML=`<div class="wrap"><div class="empty" style="padding:80px 0;text-align:center"><p>${t('We couldn’t reach the store. Check your connection and try again.')}</p><button class="btn" onclick="location.reload()">${t('Try again')}</button></div></div>`})}
 /* ---- Transfer payments (InstaPay, Vodafone Cash). The details are written by the owner in the
    admin (More → Payment details) and read here at checkout. A method only shows once its details are set. ---- */
-const PAY_INFO={instapay:{address:'',link:''},vodafone:{number:''}};
-const loadPay=()=>api('/rest/v1/store_settings?select=instapay_address,instapay_link,vodafone_number').then(st=>{const r=(st&&st[0])||{};
+const PAY_INFO={instapay:{address:'',link:''},vodafone:{number:''},disc:{}};
+const loadPay=()=>api('/rest/v1/store_settings?select=instapay_address,instapay_link,vodafone_number,pay_discounts').then(st=>{const r=(st&&st[0])||{};PAY_INFO.disc=r.pay_discounts||{};
  PAY_INFO.instapay.address=(r.instapay_address||'').trim();PAY_INFO.instapay.link=(r.instapay_link||'').trim();PAY_INFO.vodafone.number=(r.vodafone_number||'').trim();return PAY_INFO});
 let lang='en';try{if(localStorage.getItem('elouve-lang')==='ar')lang='ar'}catch(e){}
 const t=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
@@ -836,7 +837,7 @@ function checkout(){if(!bag.length)return `<div class="wrap empty" style="paddin
 let Q=null,qSeq=0;
 const coItems=()=>bag.map(l=>({id:l.id,c:l.c,s:l.s,q:l.q}));
 function requote(){const el=$('#coTotals');if(!el)return Promise.resolve(null);const seq=++qSeq;el.classList.add('busy');
- return rpc('quote_order',{p_items:coItems(),p_governorate:($('#gv')||{}).value||null,p_coupon:coupon||null})
+ return rpc('quote_order',{p_items:coItems(),p_governorate:($('#gv')||{}).value||null,p_coupon:coupon||null,p_pay:payMethod()})
   .then(q=>{if(seq===qSeq){Q=q;renderTotals()}return q})
   .catch(e=>{if(seq===qSeq){Q=null;renderTotals(errText(e))}return null})
   .finally(()=>{if(seq===qSeq)el.classList.remove('busy')})}
@@ -846,6 +847,7 @@ function renderTotals(err){const el=$('#coTotals');if(!el)return;const m=Q,msg=$
  const fee=m.delivery_fee;
  el.innerHTML=`<div><span>${t('Subtotal')}</span><span>${money(m.subtotal)}</span></div>`+
   (m.discount?`<div><span>${t('Discount')} (${esc(m.coupon)})</span><span>− ${money(m.discount)}</span></div>`:'')+
+  (m.pay_discount?`<div><span>${t('Payment discount')} (${t(PAY_LABEL[m.payment_method]||'')} ${+m.pay_discount_pct}%)</span><span>− ${money(m.pay_discount)}</span></div>`:'')+
   `<div${fee==null?' class="small"':''}><span>${t('Delivery')}</span><span>${fee==null?t('Choose your governorate'):(fee-m.delivery_discount)===0?t('Free'):money(fee)}</span></div>`+
   (m.delivery_discount?`<div><span>${t('Free delivery')} (${esc(m.coupon)})</span><span>− ${money(m.delivery_discount)}</span></div>`:'')+
   `<div class="grand"><span>${t(fee==null?'Total before delivery':'Total')}</span><span>${money(m.total)}</span></div>`;
@@ -866,12 +868,14 @@ function renderPayInfo(){const el=$('#payInfo');if(!el)return;const v=payMethod(
 // Shows only the transfer methods whose details the owner has filled in.
 function applyPay(){const ip=$('#payIp'),vf=$('#payVf');if(!ip||!vf)return;
  ip.hidden=!PAY_INFO.instapay.address;vf.hidden=!PAY_INFO.vodafone.number;
+ $$('#coForm input[name=pay]').forEach(r=>{const l=r.closest('label'),old=$('.pd',l),n=+PAY_INFO.disc[r.value]||0;if(old)old.remove();
+  if(n>0)l.insertAdjacentHTML('beforeend',` <span class="pd">${AR_ON()?'خصم '+n+'%':n+'% off'}</span>`)});
  const cur=$('#coForm input[name=pay]:checked');if(cur&&cur.closest('label').hidden){$('#payCod').checked=true}
  renderPayInfo()}
-const refreshPay=()=>loadPay().then(applyPay,()=>{});
+const refreshPay=()=>loadPay().then(()=>{applyPay();requote()},()=>{});
 function bindCheckout(){const f=$('#coForm');if(!f)return;Q=null;renderTotals();requote();refreshPay();
  $('#gv').onchange=requote;
- $$('#coForm input[name=pay]').forEach(r=>r.onchange=renderPayInfo);
+ $$('#coForm input[name=pay]').forEach(r=>r.onchange=()=>{renderPayInfo();requote()});
  const apply=()=>{setCoupon($('#cpIn').value.trim().toUpperCase());$('#cpIn').value=coupon;
   requote().then(q=>{if(q&&q.coupon&&!q.coupon_ok&&q.coupon_error!=='min')setCoupon('')})};
  $('#cpBtn').onclick=apply;$('#cpIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}};

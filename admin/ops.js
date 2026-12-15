@@ -651,8 +651,8 @@ async function shippingView(){const el=loadingInto('مصاريف الشحن');el
 /* Where customers send InstaPay / Vodafone Cash transfers. Shown at checkout on the site;
    a method stays hidden from customers until its details are filled in. */
 async function paymentView(){const el=loadingInto('بيانات الدفع');el.id='sv';
- const {data:s,error}=await sb.from('store_settings').select('instapay_address,instapay_link,vodafone_number').eq('id',1).maybeSingle();if(!el.isConnected)return;if(error)return failed(el,error);
- const v=s||{};
+ const {data:s,error}=await sb.from('store_settings').select('instapay_address,instapay_link,vodafone_number,pay_discounts').eq('id',1).maybeSingle();if(!el.isConnected)return;if(error)return failed(el,error);
+ const v=s||{},pd=v.pay_discounts||{};
  el.innerHTML=`<p class="small muted" style="margin-top:0">اللي هتكتبه هنا هو اللي العميل هيشوفه في صفحة الدفع على الموقع. لو سبت طريقة فاضية مش هتظهر للعملاء خالص، وهيفضل الدفع عند الاستلام شغال عادي.</p>
  <form class="form" id="payForm">
  <div class="card"><h2 style="margin-top:0">إنستاباي</h2>
@@ -661,20 +661,30 @@ async function paymentView(){const el=loadingInto('بيانات الدفع');el.
   <p class="small muted" style="margin:0">الرابط بتجيبه من تطبيق إنستاباي: «طلب فلوس» أو «رابط الدفع». العميل بيدوس عليه فيفتح التطبيق على حسابك على طول.</p></div>
  <div class="card"><h2 style="margin-top:0">فودافون كاش</h2>
   <label class="f">رقم المحفظة<input type="tel" id="vfN" maxlength="14" dir="ltr" inputmode="numeric" placeholder="010xxxxxxxx" value="${esc(v.vodafone_number||'')}"></label></div>
+ <div class="card"><h2 style="margin-top:0">خصم حسب طريقة الدفع (%)</h2>
+  <p class="small muted" style="margin-top:0">نسبة بتتخصم من سعر المنتجات (بعد كود الخصم لو فيه، ومن غير الشحن) لما العميل يختار الطريقة دي على الموقع. اكتب 0 لو مفيش خصم. أقصى نسبة 50%.</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap">
+   <label class="f" style="flex:1;min-width:140px">الدفع عند الاستلام<input type="number" id="pdC" min="0" max="50" step="0.5" class="tnum" value="${+pd.cod||0}"></label>
+   <label class="f" style="flex:1;min-width:140px">إنستاباي<input type="number" id="pdI" min="0" max="50" step="0.5" class="tnum" value="${+pd.instapay||0}"></label>
+   <label class="f" style="flex:1;min-width:140px">فودافون كاش<input type="number" id="pdV" min="0" max="50" step="0.5" class="tnum" value="${+pd.vodafone||0}"></label></div>
+  <p class="small muted" style="margin:0">الخصم ده للأوردرات اللي بتيجي من الموقع. الأوردرات اللي بتضيفها بإيدك اكتب خصمها بنفسك.</p></div>
  <div class="card"><h2 style="margin-top:0">العميل هيشوف كده</h2><div id="payPrev"></div></div>
  <div class="row"><button class="btn">حفظ</button><span class="okmsg" id="payOk"></span></div><p class="err" id="payErr"></p></form>`;
  const digits=x=>x.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
  const prev=()=>{const a=$('#ipA').value.trim(),n=digits($('#vfN').value);
-  $('#payPrev').innerHTML=`<dl class="kv"><dt>الدفع عند الاستلام</dt><dd>ظاهر دايمًا</dd><dt>إنستاباي</dt><dd>${a?`ظاهر · <span class="ltr">${esc(a)}</span>`:'<span class="muted">مخفي</span>'}</dd><dt>فودافون كاش</dt><dd>${n?`ظاهر · <span class="ltr tnum">${esc(n)}</span>`:'<span class="muted">مخفي</span>'}</dd></dl>`};
- ['#ipA','#vfN'].forEach(k=>$(k).oninput=()=>{$('#payOk').textContent='';prev()});prev();
+  const d=k=>{const x=parseFloat($(k).value)||0;return x>0?` · خصم ${x}%`:''};
+  $('#payPrev').innerHTML=`<dl class="kv"><dt>الدفع عند الاستلام</dt><dd>ظاهر دايمًا${d('#pdC')}</dd><dt>إنستاباي</dt><dd>${a?`ظاهر · <span class="ltr">${esc(a)}</span>${d('#pdI')}`:'<span class="muted">مخفي</span>'}</dd><dt>فودافون كاش</dt><dd>${n?`ظاهر · <span class="ltr tnum">${esc(n)}</span>${d('#pdV')}`:'<span class="muted">مخفي</span>'}</dd></dl>`};
+ ['#ipA','#vfN','#pdC','#pdI','#pdV'].forEach(k=>$(k).oninput=()=>{$('#payOk').textContent='';prev()});prev();
  $('#payForm').onsubmit=async e=>{e.preventDefault();const err=$('#payErr'),ok=$('#payOk'),btn=e.target.querySelector('button');err.textContent='';ok.textContent='';
   const a=$('#ipA').value.trim(),l=$('#ipL').value.trim(),n=digits($('#vfN').value);
   if(a&&a.length<3)return err.textContent='عنوان إنستاباي قصير أوي';
   if(l&&!/^https:\/\/[^\s<>"']+$/.test(l))return err.textContent='الرابط لازم يبدأ بـ https://';
   if(l&&!a)return err.textContent='اكتب عنوان إنستاباي الأول، الرابط لوحده مش كفاية';
   if(n&&!/^01[0-9]{9}$/.test(n))return err.textContent='رقم فودافون كاش لازم يكون 11 رقم ويبدأ بـ 01';
+  const pds={cod:parseFloat($('#pdC').value)||0,instapay:parseFloat($('#pdI').value)||0,vodafone:parseFloat($('#pdV').value)||0};
+  if(Object.values(pds).some(x=>x<0||x>50))return err.textContent='نسبة الخصم لازم تكون بين 0 و 50';
   btn.disabled=true;
-  try{const {data,error}=await sb.from('store_settings').update({instapay_address:a||null,instapay_link:l||null,vodafone_number:n||null}).eq('id',1).select('id');if(error||!data.length)throw error||new Error('not_allowed');
+  try{const {data,error}=await sb.from('store_settings').update({instapay_address:a||null,instapay_link:l||null,vodafone_number:n||null,pay_discounts:pds}).eq('id',1).select('id');if(error||!data.length)throw error||new Error('not_allowed');
    $('#vfN').value=n;ok.textContent='اتحفظ. الموقع هيعرض البيانات الجديدة على طول.'}
   catch(x){err.textContent=errMsg(x)}finally{btn.disabled=false}}}
 
