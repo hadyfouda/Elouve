@@ -24,6 +24,8 @@ const OPS_ERR=[[/^out_of_stock:([^:]+):([^:]*):(.+)$/,m=>`${prodName(m[1])} ${cn
  [/^sold_out:([^:]+):(.+)$/,m=>`${prodName(m[1])} مقاس ${m[2]}: خلصان`],[/^preorder_only/,()=>'المنتج ده طلب مسبق بس'],
  [/^not_enough_material:(.+)$/,m=>`الخامة "${m[1]}" مش كفاية في المخزن`],[/^no_pieces/,()=>'اكتب عدد القطع اللي استلمتها'],
  [/^run_pieces_sold:(.+)$/,m=>`قطع ${m[1]} من التشغيلة دي اتباعت أو محجوزة لأوردرات، فمينفعش تقلّل عددها`],
+ [/^fit_out_of_range:([^:]+):(\w+)$/,m=>`رقم مش منطقي في مقاس ${m[1]} (${{wmin:'الوزن',wmax:'الوزن',hmin:'الطول',hmax:'الطول',chest:'عرض الصدر',length:'طول القطعة',shoulder:'الكتف',sleeve:'الكم'}[m[2]]||m[2]})`],
+ [/^fit_range:(.+)$/,m=>`"من" أكبر من "إلى" في مقاس ${m[1]}`],
  [/^run_has_payments/,()=>'فيه دفعات متسجلة للورشة دي على التشغيلة، فمينفعش تغيّر الورشة. امسح الدفعات من صفحة الورشة الأول'],
  [/^need_workshop/,()=>'اختار الورشة عشان تسجّل الدفعة'],[/^bad_vault/,()=>'اختار الخزنة'],[/^same_vault/,()=>'اختار خزنتين مختلفين'],
  [/^need_category/,()=>'اختار نوع المصروف'],[/^deduct_too_big/,()=>'الخصم أكبر من السلفة أو المرتب'],[/^bad_date/,()=>'التاريخ مش مظبوط'],
@@ -205,6 +207,13 @@ function openProduct(p){
    ${v?`<div class="small ${v.available<=0?'err':'muted'}" style="margin-top:2px">متاح ${v.available}${held>0?` · محجوز ${held}`:''}</div>`:''}</td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>
   <p class="err" id="sErr"></p><button class="btn ghost" id="sSave" style="margin-top:8px">حفظ الكميات</button></div>`}
+ ${isNew?'':`<div class="card"><h2 style="margin-top:0">المقاسات و«اعرف مقاسك»</h2>
+  <p class="small muted">لكل مقاس اكتب مين اللي بيلبسه (الوزن بالكيلو والطول بالسنتي)، ومقاسات القطعة نفسها بالسنتي وهي مفرودة. عرض الصدر من تحت الإبط للإبط. سيب أي خانة مش عارفها فاضية.</p>
+  <p class="small muted">زرار «اعرف مقاسك» بيظهر في صفحة الموديل على الموقع لما تكتب الوزن من/إلى لمقاسين على الأقل، و«دليل المقاسات» بيظهر لما تكتب أي مقاس للقطعة.</p>
+  <div class="tw"><table class="t" id="fitT"><thead><tr><th>المقاس</th><th>وزن من</th><th>وزن إلى</th><th>طول من</th><th>طول إلى</th><th>عرض الصدر</th><th>طول القطعة</th><th>الكتف</th><th>الكم</th></tr></thead><tbody>
+  ${p.sizes.map(z=>{const f=(p.fit||{})[z]||{};return `<tr data-z="${esc(z)}"><td class="ltr"><b>${esc(z)}</b></td>${['wmin','wmax','hmin','hmax','chest','length','shoulder','sleeve'].map(k=>`<td><input type="number" min="0" step="0.5" class="tnum" data-k="${k}" value="${f[k]??''}" style="min-width:58px;max-width:72px;padding:6px 8px;min-height:38px"></td>`).join('')}</tr>`}).join('')}
+  </tbody></table></div>
+  <p class="err" id="fitErr"></p><div class="row"><button class="btn ghost" id="fitSave" style="margin-top:8px">حفظ المقاسات</button><span class="okmsg" id="fitOk"></span></div></div>`}
  ${isNew?'':`<div class="card">${p.archived?`<button class="btn small ok" id="pDel">رجّع الموديل للقوايم</button>`:delBtn('مسح الموديل','id="pDel"')}<div id="pDelBox"></div></div>`}
  </div>`);
  const reopen=async()=>{await Promise.all([loadProducts(),loadStock()]);if(curRoute()==='stock')await stockView();const np=O.products.find(x=>x.id===p.id);if(np)openProduct(np);else closeSheet()};
@@ -243,6 +252,16 @@ function openProduct(p){
   const id=await act(e.target,err,()=>rpc('owner_save_product',{p:body}),isNew?'اتضاف الموديل. ارفع صوره دلوقتي':'اتحفظ');
   if(id){p.id=id;await reopen()}};
 
+ // size finder data
+ if($('#fitSave',sh))$('#fitSave',sh).onclick=async e=>{const err=$('#fitErr',sh),ok=$('#fitOk',sh);err.textContent='';ok.textContent='';const body={};
+  for(const tr of $$('#fitT tbody tr',sh)){const z=tr.dataset.z,r={};for(const i of $$('input',tr)){const v=i.value.trim();if(v==='')continue;const n=N(v);if(n==null||n<=0)return err.textContent=`رقم مش مظبوط في مقاس ${z}`;r[i.dataset.k]=n}
+   if((r.wmin!=null)!==(r.wmax!=null))return err.textContent=`اكتب الوزن من وإلى الاتنين في مقاس ${z}`;
+   if(r.wmin!=null&&r.wmin>r.wmax)return err.textContent=`الوزن "من" أكبر من "إلى" في مقاس ${z}`;
+   if(r.hmin!=null&&r.hmax!=null&&r.hmin>r.hmax)return err.textContent=`الطول "من" أكبر من "إلى" في مقاس ${z}`;
+   if(Object.keys(r).length)body[z]=r}
+  const d=await act(e.target,err,()=>rpc('owner_save_fit',{p_id:p.id,p:body}),null);
+  if(d){p.fit=d;const op=O.products.find(x=>x.id===p.id);if(op)op.fit=d;const n=Object.values(d).filter(r=>r.wmin!=null).length;
+   ok.textContent=n>=2?'اتحفظ. «اعرف مقاسك» ظاهر على الموقع للموديل ده.':'اتحفظ. اكتب الوزن لمقاسين على الأقل عشان «اعرف مقاسك» يظهر.'}};
  // photos
  if($('#photos',sh)){const imgs=JSON.parse(JSON.stringify(p.images||{}));
   const saveImgs=async(msg)=>{const {data,error}=await rpc('owner_set_images',{p_product:p.id,p_images:imgs});if(error){toast(opsErr(error));return false}p.images=data;const op=O.products.find(x=>x.id===p.id);if(op)op.images=data;if(msg)toast(msg);return true};

@@ -395,6 +395,17 @@ footer.site{border-radius:var(--r) var(--r) 0 0}
 @media (max-width:860px){.reviews .row .rcard{flex-basis:calc((100% - var(--g))/1.25)}}
 /* Size guide */
 .sglink{justify-self:start;font-size:.85rem;color:var(--ink);margin-top:2px}
+.fitlinks{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.fitlinks svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:-3px;margin-inline-end:6px}
+.fitnums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:3px}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;text-align:center;padding:9px 6px;border-radius:var(--r-pill);font-size:.88rem}
+.seg input:checked+span{background:var(--ink);color:var(--paper)}.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.fitres{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.fitbig{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.fitbig b{font-family:var(--display);font-size:2.6rem;font-weight:400;line-height:1}
+.fitwhy{margin:0;font-size:.92rem}.fitnote{margin:0;color:var(--warn,#9a4b2f)}
 .sheet.wide{width:min(580px,calc(100% - 32px))}
 .sgwrap{overflow-x:auto}
 .sg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
@@ -514,7 +525,7 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
-'Size guide':'دليل المقاسات','Offers':'العروض','Payment discount':'خصم طريقة الدفع','InstaPay':'إنستاباي','Price coming soon':'السعر قريبًا','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
+'Size guide':'دليل المقاسات','Offers':'العروض','Payment discount':'خصم طريقة الدفع','Find my size':'اعرف مقاسك','Height':'الطول','Weight':'الوزن','cm':'سم','kg':'كجم','How do you like it to fit?':'بتحب اللبس يبقى إزاي؟','As it is cut':'مظبوط زي ما هو','A little roomier':'أوسع شوية','Your size':'مقاسك','Enter your weight (and height) to see your size.':'اكتب وزنك وطولك عشان نقولك مقاسك.','A recommendation from this piece\'s size chart, not a guarantee. Your answers stay on this device.':'ده ترشيح من جدول مقاسات الموديل ده، مش ضمان. بياناتك بتفضل على جهازك ومش بتتبعت لأي حد.','This size is sold out right now. You can pre-order it.':'المقاس ده خلص دلوقتي، وتقدر تطلبه مسبقًا.','You are below the lightest range we have for this piece, so it may feel loose.':'وزنك أقل من أصغر مقاس في الموديل ده، فممكن يبقى واسع عليك.','You are above the range this piece was cut for, so it may feel tight. Message us and we will help you choose.':'وزنك أكبر من مقاسات الموديل ده، فممكن يبقى ضيق. كلمنا على واتساب ونساعدك تختار.','You are taller than most people who wear this size, so it may sit a little shorter on you.':'طولك أطول من اللي بيلبسوا المقاس ده عادةً، فممكن يبان أقصر شوية عليك.','You are shorter than most people who wear this size, so it may sit a little longer on you.':'طولك أقصر من اللي بيلبسوا المقاس ده عادةً، فممكن يبان أطول شوية عليك.','Chest width':'عرض الصدر','Garment measurements in cm.':'مقاسات القطعة نفسها بالسنتيمتر.','How we measure':'إزاي بنقيس','armpit to armpit, with the piece laid flat.':'من تحت الإبط للإبط والقطعة مفرودة.','InstaPay':'إنستاباي','Price coming soon':'السعر قريبًا','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
 'Measurements in cm.':'المقاسات بالسنتيمتر.','Sample figures: replace them with your real size chart before launch.':'أرقام تجريبية: استبدلها بجدول مقاساتكم الحقيقي قبل الإطلاق.',
 'Your selected size is highlighted.':'المقاس الذي اخترته مميّز في الجدول.',
 'around the fullest part of the chest.':'حول أعرض جزء من الصدر.','around the narrowest part of the waist.':'حول أضيق جزء من الوسط.','around the widest part of the hips.':'حول أعرض جزء من الأرداف.',
@@ -565,7 +576,7 @@ const CP_ERR={invalid:'This code is not valid',expired:'This code has expired',u
 // The catalogue (products, colours, photos, texts, prices, stock) comes from the database and is managed
 // from the admin. The last copy is kept on the device, so repeat visits show instantly while it refreshes.
 const CAT_KEY='elouve-catalogue-v1';
-const CAT_COLS='id,name,name_ar,category,price,compare_at_price,colors,sizes,sold_out_sizes,is_preorder,out_of_stock,description,description_ar,fabric,fabric_ar,collection,is_new,is_best,eta,eta_ar,images';
+const CAT_COLS='id,name,name_ar,category,price,compare_at_price,colors,sizes,sold_out_sizes,is_preorder,out_of_stock,description,description_ar,fabric,fabric_ar,collection,is_new,is_best,eta,eta_ar,images,fit';
 function applyCatalogue(d){
  Object.keys(COLORS).forEach(k=>delete COLORS[k]);
  (d.colors||[]).forEach(c=>{COLORS[c.key]=[c.name_en,c.hex];if(c.name_ar)AR[c.name_en]=c.name_ar});
@@ -573,7 +584,7 @@ function applyCatalogue(d){
  (d.products||[]).forEach(r=>{const colors=(r.colors||[]).filter(c=>COLORS[c]);if(!colors.length)return;
   const sizes=r.sizes&&r.sizes.length?r.sizes:SIZES,so=r.sold_out_sizes||[],pre=!!r.is_preorder,all=!pre&&sizes.every(z=>so.includes(z));
   const p={id:r.id,name:r.name,cat:r.category||'',price:r.price,was:r.compare_at_price||undefined,colors,sizes,pre,eta:r.eta||'',desc:r.description||'',fabric:r.fabric||'',
-   images:r.images||{},best:!!r.is_best,isNew:!!r.is_new||(!pre&&!all),oos:r.out_of_stock||{},soldOut:all,soldSizes:all?[]:so,season:pre?'Upcoming':(r.collection||'')};
+   images:r.images||{},fit:r.fit||{},best:!!r.is_best,isNew:!!r.is_new||(!pre&&!all),oos:r.out_of_stock||{},soldOut:all,soldSizes:all?[]:so,season:pre?'Upcoming':(r.collection||'')};
   if(!img(p,colors[0]))return;
   if(r.name_ar)AR[p.name]=r.name_ar;if(r.description_ar&&p.desc)AR[p.desc]=r.description_ar;if(r.fabric_ar&&p.fabric)AR[p.fabric]=r.fabric_ar;if(r.eta_ar&&p.eta)AR[p.eta]=r.eta_ar;
   P.push(p)});
@@ -762,7 +773,7 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
  app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery" id="gallery">${gallery(st.c)}</div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
- <fieldset><legend>${t('Size')}</legend><div class="opts">${SZ.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${CT.sizes.charts[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</fieldset>
+ <fieldset><legend>${t('Size')}</legend><div class="opts">${SZ.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${fitReady(p)||fitMeas(p)||CT.sizes.charts[p.cat]?`<div class="fitlinks">${fitReady(p)?`<button type="button" class="linkbtn sglink" id="fitBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg>${t('Find my size')}</button>`:''}${fitMeas(p)||CT.sizes.charts[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</div>`:''}</fieldset>
  <p class="prenote" id="preNote" hidden></p>
  <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
  <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
@@ -775,7 +786,9 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
   add.textContent=pre?((p.pre||p.soldOut)?t('Pre-order'):t('Pre-order this size')):t('Add to bag');
   note.hidden=!pre;note.textContent=!pre?'':p.pre?(AR_ON()?`غير متوفر بعد، ومتوقع وصوله ${t(p.eta)}. احجز مقاسك وسنرسل لك رسالة عند وصوله.`:`Not in stock yet. Expected ${p.eta}. Reserve your size and we'll message you when it arrives.`):p.soldOut?(AR_ON()?'هذا الموديل نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This piece is sold out. Pre-order it and we'll message you when it's back.`):(AR_ON()?'هذا المقاس نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This size is sold out. Pre-order it and we'll message you when it's back.`)};
  $$('input[name=ps]').forEach(i=>i.onchange=()=>{st.s=i.value;sync()});sync();
- const sg=$('#sgBtn');if(sg)sg.onclick=()=>openSizeGuide(p,st.s);
+ const pickSize=z=>{const r=$(`input[name=ps][value="${CSS.escape(z)}"]`);if(r){r.checked=true;st.s=z;sync()}};
+ const sg=$('#sgBtn');if(sg)sg.onclick=()=>fitMeas(p)?openFitChart(p,st.s):openSizeGuide(p,st.s);
+ const fb=$('#fitBtn');if(fb)fb.onclick=()=>openFinder(p,z=>pickSize(z),s=>isOut(s));
  $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);$('#qv').textContent=st.q};$('#qp').onclick=()=>{st.q=Math.min(9,st.q+1);$('#qv').textContent=st.q};
  const add=()=>{const l=bag.find(x=>x.id===p.id&&x.c===st.c&&x.s===st.s);if(l)l.q=Math.min(9,l.q+st.q);else bag.push({id:p.id,c:st.c,s:st.s,q:st.q});save()};
  $('#add').onclick=()=>{if(p.pre||isOut(st.s))openPre(p,st.c,st.s);else{add();openBag()}};$('#now').onclick=()=>{add();location.hash='checkout'};
@@ -940,6 +953,56 @@ function openSizeGuide(p,sel){lastFocus=document.activeElement;const ch=CT.sizes
  ${sample?`<p class="small">${t('Sample figures: replace them with your real size chart before launch.')}</p>`:''}</div>`;
  $('.sheet [data-close]',overlays).focus();
 }
+/* Size finder: height, weight and how roomy the customer likes it, matched against who each size fits
+   (set per model in the admin). A recommendation from the model's own chart, not a guarantee. Nothing is sent anywhere. */
+const FIT_M=['chest','length','shoulder','sleeve'];
+const fitRows=p=>(p.sizes||SIZES).filter(z=>p.fit&&p.fit[z]).map(z=>({z,...p.fit[z]}));
+const fitReady=p=>fitRows(p).filter(r=>r.wmin!=null&&r.wmax!=null).length>=2;
+const fitMeas=p=>fitRows(p).some(r=>FIT_M.some(k=>r[k]!=null));
+function fitPick(p,h,w,roomy){const rows=fitRows(p).filter(r=>r.wmin!=null&&r.wmax!=null);if(!rows.length||!(w>0))return null;
+ const d=(v,a,b)=>a==null||b==null||!(v>0)?0:v<a?a-v:v>b?v-b:0;
+ let best=0,bs=1e9;rows.forEach((r,i)=>{const sc=d(w,r.wmin,r.wmax)+d(h,r.hmin,r.hmax)/3+(i*1e-6);if(sc<bs-1e-9){bs=sc;best=i}});
+ // overlapping ranges: when the weight fits two sizes, take the roomier one only if she likes it roomy
+ const inside=rows.map((r,i)=>d(w,r.wmin,r.wmax)===0?i:-1).filter(i=>i>=0);if(inside.length>1)best=roomy?inside[inside.length-1]:inside[0];
+ let i=best,up=false;if(roomy&&inside.length<=1&&i<rows.length-1){i++;up=true}
+ const r=rows[i],base=rows[best],notes=[];
+ if(w<rows[0].wmin-3)notes.push('small');if(w>rows[rows.length-1].wmax+3)notes.push('big');
+ if(h>0&&r.hmax!=null&&h>r.hmax+2)notes.push('tall');if(h>0&&r.hmin!=null&&h<r.hmin-2)notes.push('short');
+ return {z:r.z,base:base.z,up,notes,r}}
+function fitTable(p,sel){const rows=fitRows(p),cols=FIT_M.filter(k=>rows.some(r=>r[k]!=null));if(!cols.length)return '';
+ const L={chest:'Chest width',length:'Length',shoulder:'Shoulder',sleeve:'Sleeve'};
+ return `<div class="sgwrap"><table class="sg"><thead><tr><th scope="col">${t('Size')}</th>${cols.map(c=>`<th scope="col">${t(L[c])}</th>`).join('')}</tr></thead>
+ <tbody>${rows.map(r=>`<tr class="${r.z===sel?'sel':''}"${r.z===sel?' aria-current="true"':''}><td>${esc(r.z)}</td>${cols.map(c=>`<td>${r[c]==null?'–':esc(String(+r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const FIT_HOW=()=>`<ul class="howto"><li><b>${t('Chest width')}:</b> ${t('armpit to armpit, with the piece laid flat.')}</li><li><b>${t('Length')}:</b> ${t('from the highest point of the shoulder to the hem.')}</li><li><b>${t('Shoulder')}:</b> ${t('across the back, from one shoulder seam to the other.')}</li><li><b>${t('Sleeve')}:</b> ${t('from the top of the shoulder to the end of the sleeve.')}</li></ul>`;
+function openFitChart(p,sel){lastFocus=document.activeElement;
+ overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet wide" role="dialog" aria-modal="true" aria-label="${t('Size guide')}"><header><div><h2>${t('Size guide')}</h2><p class="small">${esc(t(p.name))}</p></div><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+ <p class="small">${t('Garment measurements in cm.')} ${t('Your selected size is highlighted.')}</p>${fitTable(p,sel)}
+ <div style="display:grid;gap:8px"><h3 style="font-family:var(--body);font-size:.95rem;font-weight:500">${t('How we measure')}</h3>${FIT_HOW()}</div></div>`;
+ $('.sheet [data-close]',overlays).focus()}
+function openFinder(p,onPick,isOut){lastFocus=document.activeElement;let saved={};try{saved=JSON.parse(localStorage.getItem('elouve-fit')||'{}')||{}}catch(e){}
+ overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet wide" role="dialog" aria-modal="true" aria-label="${t('Find my size')}"><header><div><h2>${t('Find my size')}</h2><p class="small">${esc(t(p.name))}</p></div><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+ <form class="form fitform" id="fitForm" onsubmit="return false">
+  <div class="fitnums"><div class="field"><label for="fh">${t('Height')} <span class="small">(${t('cm')})</span></label><input id="fh" type="number" inputmode="numeric" min="120" max="210" step="1" placeholder="165" value="${saved.h||''}"></div>
+  <div class="field"><label for="fw">${t('Weight')} <span class="small">(${t('kg')})</span></label><input id="fw" type="number" inputmode="numeric" min="30" max="200" step="1" placeholder="65" value="${saved.w||''}"></div></div>
+  <fieldset><legend>${t('How do you like it to fit?')}</legend><div class="seg"><label><input type="radio" name="fr" value="0" ${saved.r?'':'checked'}><span>${t('As it is cut')}</span></label><label><input type="radio" name="fr" value="1" ${saved.r?'checked':''}><span>${t('A little roomier')}</span></label></div></fieldset>
+ </form>
+ <div class="fitres" id="fitRes" aria-live="polite"></div>
+ <p class="small">${t('A recommendation from this piece\'s size chart, not a guarantee. Your answers stay on this device.')}</p></div>`;
+ const res=$('#fitRes',overlays);
+ const draw=()=>{const h=+$('#fh').value||0,w=+$('#fw').value||0,roomy=$('input[name=fr]:checked').value==='1';try{localStorage.setItem('elouve-fit',JSON.stringify({h:h||'',w:w||'',r:roomy?1:0}))}catch(e){}
+  const x=w>=30&&w<=200?fitPick(p,h,w,roomy):null;
+  if(!x){res.innerHTML=`<p class="small fitwait">${t('Enter your weight (and height) to see your size.')}</p>`;return}
+  const out=isOut(x.z),N={small:t('You are below the lightest range we have for this piece, so it may feel loose.'),big:t('You are above the range this piece was cut for, so it may feel tight. Message us and we will help you choose.'),tall:t('You are taller than most people who wear this size, so it may sit a little shorter on you.'),short:t('You are shorter than most people who wear this size, so it may sit a little longer on you.')};
+  const why=x.up?(AR_ON()?`اخترنا ${x.z} بدل ${x.base} لأنك تحب اللبس أوسع شوية.`:`We went one up from ${x.base} because you like it a little roomier.`)
+   :x.notes.includes('small')||x.notes.includes('big')?''
+   :w>=x.r.wmin&&w<=x.r.wmax?(AR_ON()?`وزنك في نطاق المقاس ${x.z} في الموديل ده (${+x.r.wmin}–${+x.r.wmax} كجم).`:`Your weight is in the ${x.z} range for this piece (${+x.r.wmin}–${+x.r.wmax} kg).`)
+   :(AR_ON()?`ده أقرب مقاس لوزنك في الموديل ده.`:`This is the closest size to your weight for this piece.`);
+  res.innerHTML=`<div class="fitbig"><span class="small">${t('Your size')}</span><b>${esc(x.z)}</b></div>${why?`<p class="fitwhy">${why}</p>`:''}${x.notes.map(n=>`<p class="small fitnote">${N[n]}</p>`).join('')}
+   ${out?`<p class="small fitnote">${t('This size is sold out right now. You can pre-order it.')}</p>`:''}${fitTable(p,x.z)}
+   <button type="button" class="btn full" id="fitUse">${AR_ON()?`اختر مقاس ${esc(x.z)}`:`Choose size ${esc(x.z)}`}</button>`;
+  $('#fitUse').onclick=()=>{onPick(x.z);closeOverlays()}};
+ ['#fh','#fw'].forEach(k=>$(k).addEventListener('input',draw));$$('input[name=fr]').forEach(r=>r.onchange=draw);draw();
+ ($('#fh').value?$('#fw'):$('#fh')).focus()}
 function openReview(){lastFocus=document.activeElement;const opts=P.filter(p=>!p.pre);
  overlays.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('Write a review')}"><header><h2>${t('Write a review')}</h2><button class="icon-btn" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
  <div id="revBody"><form class="form" id="revForm">
