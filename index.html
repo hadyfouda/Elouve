@@ -186,6 +186,13 @@ section.block{padding-bottom:clamp(56px,8vw,112px)}
 .gdots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:var(--ink);opacity:.22;cursor:pointer;transition:opacity .2s,transform .2s}
 .gdots button.on{opacity:.85;transform:scale(1.15)}
 .gtrack img{cursor:zoom-in}
+.gwrap{position:relative;align-self:start;min-width:0}
+.livebtn{position:absolute;top:12px;inset-inline-start:12px;z-index:3;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:99px;padding:8px 14px 8px 11px;background:rgba(27,31,30,.82);color:#fff;font:inherit;font-size:.84rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.livebtn svg{width:15px;height:15px;fill:currentColor}.livebtn:hover{background:rgba(27,31,30,.95)}
+.lb-v{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 0 14px}
+.lb-v video{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:6px;background:#000}
+.lastone{margin:-6px 0 0;font-size:.86rem;color:var(--warn,#9a4b2f);display:flex;align-items:center;gap:7px}
+.lastone::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .pay .pd{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:.78em;letter-spacing:.02em}
 .lb{position:fixed;inset:0;z-index:300;background:var(--paper);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .lb-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;direction:ltr;font-size:14px;letter-spacing:.08em;color:var(--muted)}
@@ -525,7 +532,7 @@ const AR={
 'The Belted Blazer':'البليزر بالحزام','A longer blazer with a soft tie belt at the waist, cut to wear closed as a jacket or open over a dress.':'بليزر أطول بحزام ناعم عند الخصر، يُلبس مقفولًا كجاكيت أو مفتوحًا فوق فستان.','Wool-blend suiting, fully lined. Dry clean only.':'قماش بدل مخلوط بالصوف، مبطّن بالكامل. تنظيف جاف فقط.',
 'The Wrap Dress':'الفستان الملفوف','A long dress that wraps and ties at the side, with a soft V neck and a full skirt.':'فستان طويل يُلف ويُربط من الجنب، برقبة V ناعمة وجيبة واسعة.','Fluid viscose crepe. Hand wash, hang to dry.':'كريب فيسكوز منسدل. غسيل يدوي، تجفيف معلّق.',
 'The Silk Shirt':'القميص الحرير','A relaxed shirt in washed silk with a soft collar and covered buttons.':'قميص مريح من حرير مغسول بياقة ناعمة وأزرار مغطاة.','Washed silk. Hand wash cold, iron on low.':'حرير مغسول. غسيل يدوي بارد، كي على حرارة منخفضة.',
-'Size guide':'دليل المقاسات','Offers':'العروض','Payment discount':'خصم طريقة الدفع','Find my size':'اعرف مقاسك','Height':'الطول','Weight':'الوزن','cm':'سم','kg':'كجم','How do you like it to fit?':'بتحب اللبس يبقى إزاي؟','As it is cut':'مظبوط زي ما هو','A little roomier':'أوسع شوية','Your size':'مقاسك','Enter your weight (and height) to see your size.':'اكتب وزنك وطولك عشان نقولك مقاسك.','A recommendation from this piece\'s size chart, not a guarantee. Your answers stay on this device.':'ده ترشيح من جدول مقاسات الموديل ده، مش ضمان. بياناتك بتفضل على جهازك ومش بتتبعت لأي حد.','This size is sold out right now. You can pre-order it.':'المقاس ده خلص دلوقتي، وتقدر تطلبه مسبقًا.','You are below the lightest range we have for this piece, so it may feel loose.':'وزنك أقل من أصغر مقاس في الموديل ده، فممكن يبقى واسع عليك.','You are above the range this piece was cut for, so it may feel tight. Message us and we will help you choose.':'وزنك أكبر من مقاسات الموديل ده، فممكن يبقى ضيق. كلمنا على واتساب ونساعدك تختار.','You are taller than most people who wear this size, so it may sit a little shorter on you.':'طولك أطول من اللي بيلبسوا المقاس ده عادةً، فممكن يبان أقصر شوية عليك.','You are shorter than most people who wear this size, so it may sit a little longer on you.':'طولك أقصر من اللي بيلبسوا المقاس ده عادةً، فممكن يبان أطول شوية عليك.','Chest width':'عرض الصدر','Garment measurements in cm.':'مقاسات القطعة نفسها بالسنتيمتر.','How we measure':'إزاي بنقيس','armpit to armpit, with the piece laid flat.':'من تحت الإبط للإبط والقطعة مفرودة.','InstaPay':'إنستاباي','Price coming soon':'السعر قريبًا','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
+'Size guide':'دليل المقاسات','Offers':'العروض','Payment discount':'خصم طريقة الدفع','See it live':'شوفها لايف','Only one left in this size.':'باقي قطعة واحدة بس من المقاس ده.','Find my size':'اعرف مقاسك','Height':'الطول','Weight':'الوزن','cm':'سم','kg':'كجم','How do you like it to fit?':'بتحب اللبس يبقى إزاي؟','As it is cut':'مظبوط زي ما هو','A little roomier':'أوسع شوية','Your size':'مقاسك','Enter your weight (and height) to see your size.':'اكتب وزنك وطولك عشان نقولك مقاسك.','A recommendation from this piece\'s size chart, not a guarantee. Your answers stay on this device.':'ده ترشيح من جدول مقاسات الموديل ده، مش ضمان. بياناتك بتفضل على جهازك ومش بتتبعت لأي حد.','This size is sold out right now. You can pre-order it.':'المقاس ده خلص دلوقتي، وتقدر تطلبه مسبقًا.','You are below the lightest range we have for this piece, so it may feel loose.':'وزنك أقل من أصغر مقاس في الموديل ده، فممكن يبقى واسع عليك.','You are above the range this piece was cut for, so it may feel tight. Message us and we will help you choose.':'وزنك أكبر من مقاسات الموديل ده، فممكن يبقى ضيق. كلمنا على واتساب ونساعدك تختار.','You are taller than most people who wear this size, so it may sit a little shorter on you.':'طولك أطول من اللي بيلبسوا المقاس ده عادةً، فممكن يبان أقصر شوية عليك.','You are shorter than most people who wear this size, so it may sit a little longer on you.':'طولك أقصر من اللي بيلبسوا المقاس ده عادةً، فممكن يبان أطول شوية عليك.','Chest width':'عرض الصدر','Garment measurements in cm.':'مقاسات القطعة نفسها بالسنتيمتر.','How we measure':'إزاي بنقيس','armpit to armpit, with the piece laid flat.':'من تحت الإبط للإبط والقطعة مفرودة.','InstaPay':'إنستاباي','Price coming soon':'السعر قريبًا','Template, not your policy':'قالب، وليس سياستكم','Delivery fees':'مصاريف التوصيل','Tracking':'تتبّع الطلب','Message us on WhatsApp':'تواصل معنا عبر واتساب','WhatsApp':'واتساب','Email':'البريد الإلكتروني','Hours':'مواعيد العمل','Contact details coming soon':'بيانات التواصل قريبًا','Bust':'الصدر','Waist':'الوسط','Hip':'الأرداف','Length':'الطول','Shoulder':'الكتف','Sleeve':'الكم','How to measure':'طريقة أخذ المقاسات',
 'Measurements in cm.':'المقاسات بالسنتيمتر.','Sample figures: replace them with your real size chart before launch.':'أرقام تجريبية: استبدلها بجدول مقاساتكم الحقيقي قبل الإطلاق.',
 'Your selected size is highlighted.':'المقاس الذي اخترته مميّز في الجدول.',
 'around the fullest part of the chest.':'حول أعرض جزء من الصدر.','around the narrowest part of the waist.':'حول أضيق جزء من الوسط.','around the widest part of the hips.':'حول أعرض جزء من الأرداف.',
@@ -576,7 +583,7 @@ const CP_ERR={invalid:'This code is not valid',expired:'This code has expired',u
 // The catalogue (products, colours, photos, texts, prices, stock) comes from the database and is managed
 // from the admin. The last copy is kept on the device, so repeat visits show instantly while it refreshes.
 const CAT_KEY='elouve-catalogue-v1';
-const CAT_COLS='id,name,name_ar,category,price,compare_at_price,colors,sizes,sold_out_sizes,is_preorder,out_of_stock,description,description_ar,fabric,fabric_ar,collection,is_new,is_best,eta,eta_ar,images,fit';
+const CAT_COLS='id,name,name_ar,category,price,compare_at_price,colors,sizes,sold_out_sizes,is_preorder,out_of_stock,description,description_ar,fabric,fabric_ar,collection,is_new,is_best,eta,eta_ar,images,fit,last_one,video';
 function applyCatalogue(d){
  Object.keys(COLORS).forEach(k=>delete COLORS[k]);
  (d.colors||[]).forEach(c=>{COLORS[c.key]=[c.name_en,c.hex];if(c.name_ar)AR[c.name_en]=c.name_ar});
@@ -584,7 +591,7 @@ function applyCatalogue(d){
  (d.products||[]).forEach(r=>{const colors=(r.colors||[]).filter(c=>COLORS[c]);if(!colors.length)return;
   const sizes=r.sizes&&r.sizes.length?r.sizes:SIZES,so=r.sold_out_sizes||[],pre=!!r.is_preorder,all=!pre&&sizes.every(z=>so.includes(z));
   const p={id:r.id,name:r.name,cat:r.category||'',price:r.price,was:r.compare_at_price||undefined,colors,sizes,pre,eta:r.eta||'',desc:r.description||'',fabric:r.fabric||'',
-   images:r.images||{},fit:r.fit||{},best:!!r.is_best,isNew:!!r.is_new||(!pre&&!all),oos:r.out_of_stock||{},soldOut:all,soldSizes:all?[]:so,season:pre?'Upcoming':(r.collection||'')};
+   images:r.images||{},fit:r.fit||{},last1:r.last_one||{},video:r.video&&r.video.src?r.video:null,best:!!r.is_best,isNew:!!r.is_new||(!pre&&!all),oos:r.out_of_stock||{},soldOut:all,soldSizes:all?[]:so,season:pre?'Upcoming':(r.collection||'')};
   if(!img(p,colors[0]))return;
   if(r.name_ar)AR[p.name]=r.name_ar;if(r.description_ar&&p.desc)AR[p.desc]=r.description_ar;if(r.fabric_ar&&p.fabric)AR[p.fabric]=r.fabric_ar;if(r.eta_ar&&p.eta)AR[p.eta]=r.eta_ar;
   P.push(p)});
@@ -770,10 +777,11 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
   let raf=0;tr.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(upd)},{passive:true});
   if(pv)pv.onclick=()=>go(cur()-1);if(nx)nx.onclick=()=>go(cur()+1);dots.forEach((d,k)=>d.onclick=()=>go(k));
   const L=[...tr.children];L.forEach((im,k)=>im.onclick=()=>openLB(L.map(x=>x.currentSrc||x.src),k,im.alt));upd()};
- app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gallery" id="gallery">${gallery(st.c)}</div>
+ app.innerHTML=`<div class="wrap"><p class="crumb"><a href="#shop">${t('Shop')}</a> / ${t(p.cat)}</p><div class="pdp"><div class="gwrap"><div class="gallery" id="gallery">${gallery(st.c)}</div>${p.video?`<button type="button" class="livebtn" id="liveBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>${t('See it live')}</button>`:''}</div>
  <div class="info"><div style="display:grid;gap:10px"><span class="caps">Elouve</span><h1>${esc(t(p.name))}</h1>${price(p)}</div><p class="lede">${esc(t(p.desc))}</p>
  <fieldset><legend>${t('Colour')}: <b id="colorName">${cn(st.c)}</b></legend><div class="opts">${p.colors.map((c,i)=>`<label class="swatch"><input type="radio" name="pc" value="${c}" ${i?'':'checked'} aria-label="${cn(c)}"><span style="background:${COLORS[c][1]}"></span></label>`).join('')}</div></fieldset>
  <fieldset><legend>${t('Size')}</legend><div class="opts">${SZ.map(s=>{const off=isOut(s);return `<label class="size"><input type="radio" name="ps" value="${s}" ${off?'data-out':''} ${s===st.s?'checked':''} aria-label="${s}${off?(AR_ON()?'، نفد':', sold out'):''}"><span>${s}</span></label>`}).join('')}</div>${fitReady(p)||fitMeas(p)||CT.sizes.charts[p.cat]?`<div class="fitlinks">${fitReady(p)?`<button type="button" class="linkbtn sglink" id="fitBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg>${t('Find my size')}</button>`:''}${fitMeas(p)||CT.sizes.charts[p.cat]?`<button type="button" class="linkbtn sglink" id="sgBtn">${t('Size guide')}</button>`:''}</div>`:''}</fieldset>
+ <p class="lastone" id="lastOne" hidden></p>
  <p class="prenote" id="preNote" hidden></p>
  <div class="buy"><div class="stepper" id="stepper"><button type="button" id="qm" aria-label="${t('Decrease quantity')}">−</button><output id="qv" class="tnum">1</output><button type="button" id="qp" aria-label="${t('Increase quantity')}">+</button></div>
  <button class="btn" id="add">${t('Add to bag')}</button><button class="btn ghost full" id="now">${t('Buy it now')}</button></div>
@@ -781,13 +789,15 @@ function product(p){const outIn=(c,s)=>!p.pre&&(p.soldOut||p.soldSizes.includes(
  ${(r=>r.length?`<section class="block"><div class="head"><h2>${t('Wear it with')}</h2></div><div class="grid">${r.map(x=>card(x)).join('')}</div></section>`:'')(P.filter(x=>x.id!==p.id&&!x.soldOut&&!x.pre&&x.cat!==p.cat).slice(0,4))}</div>`;initGal();
  $$('input[name=pc]').forEach(i=>i.onchange=()=>{st.c=i.value;$('#gallery').innerHTML=gallery(st.c);initGal();$('#colorName').textContent=cn(st.c);
   $$('input[name=ps]').forEach(r=>{const off=isOut(r.value);r.toggleAttribute('data-out',off);r.setAttribute('aria-label',r.value+(off?(AR_ON()?'، نفد':', sold out'):''))});if(typeof sync==='function')sync()});
- const sync=()=>{const pre=p.pre||isOut(st.s),add=$('#add'),note=$('#preNote');
+ const sync=()=>{const pre=p.pre||isOut(st.s),add=$('#add'),note=$('#preNote'),lo=$('#lastOne');
+  if(lo){const one=!pre&&((p.last1||{})[st.c]||[]).includes(st.s);lo.hidden=!one;lo.textContent=one?t('Only one left in this size.'):''}
   $('#stepper').hidden=pre;$('#now').hidden=pre;add.classList.toggle('full',pre);
   add.textContent=pre?((p.pre||p.soldOut)?t('Pre-order'):t('Pre-order this size')):t('Add to bag');
   note.hidden=!pre;note.textContent=!pre?'':p.pre?(AR_ON()?`غير متوفر بعد، ومتوقع وصوله ${t(p.eta)}. احجز مقاسك وسنرسل لك رسالة عند وصوله.`:`Not in stock yet. Expected ${p.eta}. Reserve your size and we'll message you when it arrives.`):p.soldOut?(AR_ON()?'هذا الموديل نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This piece is sold out. Pre-order it and we'll message you when it's back.`):(AR_ON()?'هذا المقاس نفد. اطلبه مسبقًا وسنرسل لك رسالة عند توفره.':`This size is sold out. Pre-order it and we'll message you when it's back.`)};
  $$('input[name=ps]').forEach(i=>i.onchange=()=>{st.s=i.value;sync()});sync();
  const pickSize=z=>{const r=$(`input[name=ps][value="${CSS.escape(z)}"]`);if(r){r.checked=true;st.s=z;sync()}};
  const sg=$('#sgBtn');if(sg)sg.onclick=()=>fitMeas(p)?openFitChart(p,st.s):openSizeGuide(p,st.s);
+ const lb=$('#liveBtn');if(lb)lb.onclick=()=>openLive(p);
  const fb=$('#fitBtn');if(fb)fb.onclick=()=>openFinder(p,z=>pickSize(z),s=>isOut(s));
  $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);$('#qv').textContent=st.q};$('#qp').onclick=()=>{st.q=Math.min(9,st.q+1);$('#qv').textContent=st.q};
  const add=()=>{const l=bag.find(x=>x.id===p.id&&x.c===st.c&&x.s===st.s);if(l)l.q=Math.min(9,l.q+st.q);else bag.push({id:p.id,c:st.c,s:st.s,q:st.q});save()};
@@ -1068,6 +1078,11 @@ function openLB(srcs,start,alt){
  $('.lb-x',lb).onclick=closeLB;
  tr.scrollLeft=start*tr.clientWidth;upd();$('.lb-x',lb).focus({preventScroll:true});
 }
+function openLive(p){closeLB();const lb=document.createElement('div');lb.className='lb';lb.id='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label',t('See it live'));
+ lb.innerHTML=`<div class="lb-bar"><span class="lb-n">${esc(t(p.name))}</span><button type="button" class="lb-x" aria-label="${t('Close')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="lb-v"><video src="${esc(psrc(p.video.src))}" poster="${esc(psrc(p.video.poster))}" autoplay muted loop playsinline controls preload="auto"></video></div>`;
+ document.body.appendChild(lb);document.documentElement.style.overflow='hidden';$('.lb-x',lb).onclick=closeLB;$('.lb-x',lb).focus({preventScroll:true});
+ const v=$('video',lb);v.play().catch(()=>{})}
 function closeLB(){const lb=$('#lb');if(!lb)return;lb.remove();document.documentElement.style.overflow=''}
 window.addEventListener('hashchange',closeLB);
 document.addEventListener('keydown',e=>{const lb=$('#lb');if(lb){if(e.key==='Escape'){closeLB();return}if(e.key==='ArrowRight')$('.next',lb)?.click();if(e.key==='ArrowLeft')$('.prev',lb)?.click()}});

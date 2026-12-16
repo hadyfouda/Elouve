@@ -26,6 +26,12 @@ const OPS_ERR=[[/^out_of_stock:([^:]+):([^:]*):(.+)$/,m=>`${prodName(m[1])} ${cn
  [/^run_pieces_sold:(.+)$/,m=>`قطع ${m[1]} من التشغيلة دي اتباعت أو محجوزة لأوردرات، فمينفعش تقلّل عددها`],
  [/^fit_out_of_range:([^:]+):(\w+)$/,m=>`رقم مش منطقي في مقاس ${m[1]} (${{wmin:'الوزن',wmax:'الوزن',hmin:'الطول',hmax:'الطول',chest:'عرض الصدر',length:'طول القطعة',shoulder:'الكتف',sleeve:'الكم'}[m[2]]||m[2]})`],
  [/^fit_range:(.+)$/,m=>`"من" أكبر من "إلى" في مقاس ${m[1]}`],
+ [/^video_too_long/,()=>'الفيديو أطول من 45 ثانية. قصّه الأول وارفعه تاني'],
+ [/^video_too_big/,()=>'الفيديو كبير أوي بعد التصغير. قصّره شوية وجرّب تاني'],
+ [/^video_unsupported/,()=>'المتصفح ده مش بيقدر يجهّز الفيديو. جرّب من كروم أو سفاري بنسخة حديثة، أو ارفع فيديو MP4 أقل من 30 ميجا'],
+ [/^(bad_video_file|video_failed)/,()=>'مش قادر أقرا الفيديو ده. جرّب فيديو تاني أو صوّره من الكاميرا العادية'],
+ [/^video_lib/,()=>'مقدرتش أحمّل أداة تجهيز الفيديو. اتأكد من النت وجرّب تاني'],
+ [/^bad_video/,()=>'بيانات الفيديو مش مظبوطة'],
  [/^run_has_payments/,()=>'فيه دفعات متسجلة للورشة دي على التشغيلة، فمينفعش تغيّر الورشة. امسح الدفعات من صفحة الورشة الأول'],
  [/^need_workshop/,()=>'اختار الورشة عشان تسجّل الدفعة'],[/^bad_vault/,()=>'اختار الخزنة'],[/^same_vault/,()=>'اختار خزنتين مختلفين'],
  [/^need_category/,()=>'اختار نوع المصروف'],[/^deduct_too_big/,()=>'الخصم أكبر من السلفة أو المرتب'],[/^bad_date/,()=>'التاريخ مش مظبوط'],
@@ -156,6 +162,41 @@ async function shrinkPair(file){
  if(!a||!b){a=await toBlob(big,'image/jpeg',0.85);b=await toBlob(small,'image/jpeg',0.85)}
  big.width=big.height=small.width=small.height=0;
  if(!a||!b)throw new Error('bad_image');return [a,b]}
+// Video for "See it live": made smaller in the browser (720 on the short side, H.264 MP4, no sound) before upload.
+const loadScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('video_lib'));document.head.appendChild(s)});
+async function processVideo(file,onProg){
+ const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;
+ const once=(el,ev)=>new Promise((ok,no)=>{const f=()=>{el.removeEventListener(ev,f);ok()};el.addEventListener(ev,f);el.addEventListener('error',()=>no(new Error('bad_video_file')),{once:true})});
+ try{
+  await once(v,'loadeddata');const dur=v.duration;if(!(dur>0)||!v.videoWidth)throw new Error('bad_video_file');if(dur>46)throw new Error('video_too_long');
+  const sc=Math.min(1,720/Math.min(v.videoWidth,v.videoHeight)),W=Math.max(2,Math.round(v.videoWidth*sc/2)*2),H=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+  v.currentTime=Math.min(0.4,dur/3);await once(v,'seeked');cx.drawImage(v,0,0,W,H);
+  const poster=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));if(!poster)throw new Error('bad_video_file');
+  const plain=()=>{if(file.type==='video/mp4'&&file.size<=30*1024*1024)return {mp4:file,poster,w:W,h:H,kept:true};throw new Error('video_unsupported')};
+  if(!('VideoEncoder' in window)||!('VideoFrame' in window)||!v.requestVideoFrameCallback)return plain();
+  let cfg=null;for(const c of ['avc1.640028','avc1.4d0028','avc1.42e028','avc1.42001f']){const t={codec:c,width:W,height:H,bitrate:2000000,framerate:30,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(t)).supported){cfg=t;break}}catch(e){}}
+  if(!cfg)return plain();
+  if(!window.Mp4Muxer)await loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js');
+  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+  let encErr=null,n=0,last=-1;const enc=new VideoEncoder({output:(ch,meta)=>muxer.addVideoChunk(ch,meta),error:e=>{encErr=e}});enc.configure(cfg);
+  v.currentTime=0;await once(v,'seeked');
+  const drain=()=>new Promise(r=>{const c=()=>enc.encodeQueueSize<3?r():setTimeout(c,15);c()});
+  await new Promise((ok,no)=>{let done=false;const fin=()=>{if(!done){done=true;ok()}};
+   const step=(now,md)=>{if(encErr){done=true;return no(encErr)}const t=md.mediaTime;
+    if(t-last>=1/30-0.004){cx.drawImage(v,0,0,W,H);const f=new VideoFrame(cv,{timestamp:Math.round(t*1e6),duration:33333});enc.encode(f,{keyFrame:n%60===0});f.close();n++;last=t;onProg&&onProg(Math.min(0.99,t/dur))}
+    if(v.ended)return fin();v.requestVideoFrameCallback(step);
+    if(enc.encodeQueueSize>6){v.pause();drain().then(()=>v.play().catch(no))}};
+   v.requestVideoFrameCallback(step);v.addEventListener('ended',()=>setTimeout(fin,80));v.play().catch(no)});
+  await enc.flush();enc.close();if(encErr)throw encErr;if(n<5)throw new Error('video_failed');muxer.finalize();
+  return {mp4:new Blob([muxer.target.buffer],{type:'video/mp4'}),poster,w:W,h:H}}
+ finally{v.removeAttribute('src');v.load();URL.revokeObjectURL(url)}}
+async function uploadVideo(productId,file,onProg){
+ const r=await processVideo(file,onProg);if(r.mp4.size>30*1024*1024)throw new Error('video_too_big');
+ const base=`p/${productId}/video-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+ const up=async(path,blob)=>{const {error}=await sb.storage.from('products').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false});if(error)throw error};
+ await up(`${base}.mp4`,r.mp4);await up(`${base}-poster.jpg`,r.poster);
+ return {src:`${base}.mp4`,poster:`${base}-poster.jpg`,size:r.mp4.size}}
 async function uploadPhoto(productId,color,file){
  const [big,small]=await shrinkPair(file);
  const ext=big.type==='image/webp'?'webp':'jpg',base=`p/${productId}/${color}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
@@ -207,6 +248,9 @@ function openProduct(p){
    ${v?`<div class="small ${v.available<=0?'err':'muted'}" style="margin-top:2px">متاح ${v.available}${held>0?` · محجوز ${held}`:''}</div>`:''}</td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>
   <p class="err" id="sErr"></p><button class="btn ghost" id="sSave" style="margin-top:8px">حفظ الكميات</button></div>`}
+ ${isNew?'':`<div class="card"><h2 style="margin-top:0">فيديو «شوفها لايف»</h2>
+  <p class="small muted">فيديو قصير للقطعة وهي ملبوسة (أقصى حاجة 45 ثانية). بيظهر على الموقع كزرار "شوفها لايف" فوق صور الموديل. البرنامج بيصغّره قبل الرفع وبيشيل الصوت.</p>
+  <div id="vidBox"></div></div>`}
  ${isNew?'':`<div class="card"><h2 style="margin-top:0">المقاسات و«اعرف مقاسك»</h2>
   <p class="small muted">لكل مقاس اكتب مين اللي بيلبسه (الوزن بالكيلو والطول بالسنتي)، ومقاسات القطعة نفسها بالسنتي وهي مفرودة. عرض الصدر من تحت الإبط للإبط. سيب أي خانة مش عارفها فاضية.</p>
   <p class="small muted">زرار «اعرف مقاسك» بيظهر في صفحة الموديل على الموقع لما تكتب الوزن من/إلى لمقاسين على الأقل، و«دليل المقاسات» بيظهر لما تكتب أي مقاس للقطعة.</p>
@@ -252,6 +296,21 @@ function openProduct(p){
   const id=await act(e.target,err,()=>rpc('owner_save_product',{p:body}),isNew?'اتضاف الموديل. ارفع صوره دلوقتي':'اتحفظ');
   if(id){p.id=id;await reopen()}};
 
+ // "See it live" video
+ const vb=$('#vidBox',sh);
+ const drawVid=()=>{if(!vb)return;const v=p.video;
+  vb.innerHTML=`${v&&v.src?`<video src="${psrc(v.src)}" poster="${psrc(v.poster)}" controls muted playsinline preload="metadata" style="width:100%;max-width:260px;border-radius:10px;background:#000;display:block"></video>`:''}
+   <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><label class="btn ghost small" style="cursor:pointer">${v&&v.src?'غيّر الفيديو':'ارفع فيديو'}<input type="file" accept="video/*" id="vidIn" hidden></label>${v&&v.src?`<button type="button" class="btn ghost small" id="vidDel">شيل الفيديو</button>`:''}</div>
+   <p class="small muted" id="vidSt" style="margin:6px 0 0"></p><p class="err" id="vidErr"></p>`;
+  const old=v&&v.src?{...v}:null,stE=$('#vidSt',vb),errE=$('#vidErr',vb);
+  const rmFiles=o=>{if(o)sb.storage.from('products').remove([o.src,o.poster].filter(x=>x&&x.startsWith('p/'))).catch(()=>{})};
+  const setVid=async val=>{const {data,error}=await rpc('owner_set_video',{p_product:p.id,p_video:val});if(error)throw error;p.video=data;const op=O.products.find(x=>x.id===p.id);if(op)op.video=data};
+  $('#vidIn',vb).onchange=async e=>{const f=e.target.files[0];if(!f)return;$$('button,input',vb).forEach(b=>b.disabled=true);errE.textContent='';stE.textContent='بيتجهز الفيديو… خليك على الصفحة دي';
+   let nv=null;try{nv=await uploadVideo(p.id,f,x=>{stE.textContent=`بيتجهز الفيديو… ${Math.round(x*100)}%`});stE.textContent='بيترفع…';
+    await setVid({src:nv.src,poster:nv.poster});rmFiles(old);toast(`اترفع الفيديو (${(nv.size/1048576).toFixed(1)} ميجا)`);drawVid()}
+   catch(x){if(nv)rmFiles(nv);stE.textContent='';errE.textContent=opsErr(x);$$('button,input',vb).forEach(b=>b.disabled=false)}};
+  const d=$('#vidDel',vb);if(d)d.onclick=async()=>{d.disabled=true;try{await setVid(null);rmFiles(old);toast('اتشال الفيديو');drawVid()}catch(x){errE.textContent=opsErr(x);d.disabled=false}}};
+ drawVid();
  // size finder data
  if($('#fitSave',sh))$('#fitSave',sh).onclick=async e=>{const err=$('#fitErr',sh),ok=$('#fitOk',sh);err.textContent='';ok.textContent='';const body={};
   for(const tr of $$('#fitT tbody tr',sh)){const z=tr.dataset.z,r={};for(const i of $$('input',tr)){const v=i.value.trim();if(v==='')continue;const n=N(v);if(n==null||n<=0)return err.textContent=`رقم مش مظبوط في مقاس ${z}`;r[i.dataset.k]=n}
